@@ -1,0 +1,18 @@
+# Netlify build settings. These values override whatever is typed into the
+# Netlify UI.
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Next.js 16 needs Node 20.9 or newer; 22 is the current LTS.
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Next.js runtime. Netlify only adds this automatically if it detects Next.js
+# when the project is created; this project was linked while the repo was
+# empty, so without this line the raw .next folder was published and every
+# page returned 404. Declaring it here makes every build use it.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
