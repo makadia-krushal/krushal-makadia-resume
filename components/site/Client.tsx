@@ -204,30 +204,57 @@ export function ScrollFX() {
       });
 
 
-      // "How I think": a pinned stage on desktop. Scroll progress picks the step
-      // (0 to 6); rings up to that step draw in and only that step's text shows.
-      // On small screens everything is shown at once.
+      // "How I think": scroll progress through the section picks the step (0 to 6);
+      // that step's drawing draws in and only that step's text shows.
+      //  - Desktop: the whole stage (heading, drawing, step) is pinned.
+      //  - Tablets and phones: the heading scrolls by, then the drawing and the step
+      //    are pinned together under the header (.think__pin).
       const think = document.querySelector<HTMLElement>(".think");
       if (think) {
         const panels = Array.from(think.querySelectorAll<HTMLElement>("[data-i]"));
-        const pinned = window.matchMedia("(min-width: 900px)").matches;
-        think.classList.toggle("all", !pinned);
-        if (pinned) {
+        const desktop = window.matchMedia("(min-width: 900px)").matches;
+        const top = think.getBoundingClientRect().top;
+        let prog = 0;
+        if (desktop) {
           const stage = think.querySelector<HTMLElement>(".think__stage");
           const stageH = stage ? stage.offsetHeight : vh();
           const total = Math.max(1, think.offsetHeight - 150 - stageH);
           // 150 is the section's top padding; the stage pins when it reaches its sticky offset.
           const stickyTop = stage ? parseFloat(getComputedStyle(stage).top) || 0 : 0;
-          const prog = Math.min(0.9999, Math.max(0, (-think.getBoundingClientRect().top + 150 - stickyTop) / total));
-          const count = think.querySelectorAll(".think__panel").length || 1;
-          const step = Math.min(count - 1, Math.floor(prog * count));
-          panels.forEach((el) => {
-            const i = Number(el.dataset.i);
-            el.classList.toggle("on", i <= step);
-            el.classList.toggle("cur", i === step);
-          });
-          think.classList.toggle("fin", step === count - 1);
+          prog = (-top + 150 - stickyTop) / total;
+        } else {
+          const intro = think.querySelector<HTMLElement>(".think__intro");
+          const pin = think.querySelector<HTMLElement>(".think__pin");
+          if (intro && pin) {
+            // The section's height is built from these (see .think in the CSS), so
+            // the pinned stretch is exactly seven equal steps long.
+            const secTop = parseFloat(getComputedStyle(think).paddingTop) || 0;
+            const introH = intro.offsetHeight;
+            const pinH = pin.offsetHeight;
+            const set = (name: string, px: number) => {
+              const v = `${Math.round(px)}px`;
+              if (think.style.getPropertyValue(name) !== v) think.style.setProperty(name, v);
+            };
+            set("--sec-top", secTop);
+            set("--intro-h", introH);
+            set("--pin-h", pinH);
+            const stickyTop = parseFloat(getComputedStyle(pin).top) || 0;
+            // The pin is held from when it reaches its sticky offset until the
+            // section's end pushes it up.
+            const start = secTop + introH - stickyTop;
+            const total = Math.max(1, think.offsetHeight - secTop - introH - pinH);
+            prog = (-top - start) / total;
+          }
         }
+        prog = Math.min(0.9999, Math.max(0, prog));
+        const count = think.querySelectorAll(".think__panel").length || 1;
+        const step = Math.min(count - 1, Math.floor(prog * count));
+        panels.forEach((el) => {
+          const i = Number(el.dataset.i);
+          el.classList.toggle("on", i <= step);
+          el.classList.toggle("cur", i === step);
+        });
+        think.classList.toggle("fin", step === count - 1);
       }
     };
     const onScroll = () => {

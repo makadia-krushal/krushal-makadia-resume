@@ -271,7 +271,8 @@ export function Story() {
 /**
  * "How I think". The pinned stage shows one step at a time on the left and, on the
  * right, a drawing made for that step (see Scenes.tsx). Scrolling advances the step;
- * the drawing changes with it. On small screens each drawing sits under its step.
+ * the drawing changes with it. On tablets and phones the heading scrolls by and the
+ * drawing and step are pinned together under it, stepping through the same way.
  */
 export function Think() {
   const { headline, steps } = thinking;
@@ -287,30 +288,33 @@ export function Think() {
           </h2>
         </div>
 
-        <SceneFrame className="think__rings">
-          {SCENES.map((scene, i) => (
-            <g key={i} className="scn" data-i={i}>
-              {scene}
-            </g>
-          ))}
-        </SceneFrame>
+        {/* The drawing and the steps: on desktop they are cells of the stage grid; on
+            tablets and phones they are pinned together under the heading. */}
+        <div className="think__pin">
+          <SceneFrame className="think__rings">
+            {SCENES.map((scene, i) => (
+              <g key={i} className="scn" data-i={i}>
+                {scene}
+              </g>
+            ))}
+          </SceneFrame>
 
-        <ol className="think__steps">
-          {steps.map((s, i) => (
-            <li key={s.title} className="think__panel" data-i={i}>
-              <div className="think__row">
-                <span className="think__no">{pad(i + 1)}</span>
-                <h3>{s.title}</h3>
-              </div>
-              <p>{s.body}</p>
-              <span className="tagpill">{s.evidence}</span>
-              <svg className="think__fig" viewBox="0 0 400 400" aria-hidden="true">
-                <g className="scn">{SCENES[i]}</g>
-              </svg>
-            </li>
-          ))}
-        </ol>
-
+          <ol className="think__steps">
+            {steps.map((s, i) => (
+              <li key={s.title} className="think__panel" data-i={i}>
+                <div className="think__row">
+                  <span className="think__no">{pad(i + 1)}</span>
+                  <h3>{s.title}</h3>
+                </div>
+                <p>{s.body}</p>
+                <span className="tagpill">{s.evidence}</span>
+                <svg className="think__fig" viewBox="0 0 400 400" aria-hidden="true">
+                  <g className="scn">{SCENES[i]}</g>
+                </svg>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

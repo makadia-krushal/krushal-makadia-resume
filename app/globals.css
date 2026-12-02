@@ -1520,47 +1520,109 @@ a {
   .fx .think__fig {
     display: none;
   }
-  /* Only the current drawing shows. Its strokes draw themselves in, one after
-     another, and its fills and labels settle in behind them. */
-  .fx .scn {
+}
+
+/* All screens, once the stage is pinned: only the current drawing shows. Its strokes
+   draw themselves in, one after another, and its fills and labels settle in behind them. */
+.fx .scn {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.6s var(--ease);
+  transform: translate(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 5px));
+}
+.fx .scn.cur {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.5s ease 0.15s, transform 0.6s var(--ease);
+}
+.fx .scn .d {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.4s ease;
+}
+.fx .scn.cur .d {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.2s var(--ease) calc(0.25s + var(--i, 0) * 60ms);
+}
+.fx .scn .a {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.fx .scn.cur .a {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.7s var(--ease) calc(0.5s + var(--i, 0) * 60ms), transform 0.8s var(--ease) calc(0.5s + var(--i, 0) * 60ms);
+}
+.fx .scn .runner {
+  opacity: 0;
+}
+.fx .scn.cur .runner {
+  opacity: 1;
+  animation: runner-go 2.2s var(--ease) 1.1s both;
+}
+.fx .scn.cur .runner--track {
+  animation: runner-loop 4.6s ease-in-out 1.2s infinite;
+}
+
+/* Tablets and phones: the same sequence, laid out for a narrow screen. The heading
+   scrolls by first; then the drawing and the current step are pinned together under
+   the header, and scrolling steps through 01 to 07 exactly as on desktop. ScrollFX
+   measures the heading and the pinned block (--intro-h, --pin-h), so each step gets
+   the same scroll distance and the section ends right under the last step. */
+.think__pin {
+  display: contents; /* desktop: the drawing and steps are cells of the stage grid */
+}
+@media (max-width: 899px) {
+  .fx .think {
+    --step: 55svh;
+    display: flex;
+    flex-direction: column;
+    height: calc(var(--sec-top, 0px) + var(--intro-h, 320px) + var(--pin-h, 100svh) + 7 * var(--step));
+  }
+  .fx .think__stage {
+    flex: 1;
+  }
+  .fx .think__pin {
+    position: sticky;
+    top: calc(var(--bar) + var(--nav) + 6px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 26px;
+  }
+  .fx .think__rings {
+    display: block;
+    align-self: center;
+    width: min(100%, 420px, calc(100svh - var(--bar) - var(--nav) - 300px));
+    min-width: 200px;
+    height: auto;
+    margin: 0;
+  }
+  .fx .think__fig {
+    display: none;
+  }
+  /* The steps share one cell, so the block is as tall as the longest step and
+     nothing below it moves when the step changes. */
+  .fx .think__steps {
+    display: grid;
+  }
+  .fx .think__panel {
+    grid-area: 1 / 1;
+    padding: 0;
+    border: 0;
     opacity: 0;
+    transform: translateY(14px);
     pointer-events: none;
-    transition: opacity 0.4s ease, transform 0.6s var(--ease);
-    transform: translate(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 5px));
+    transition: opacity 0.5s var(--ease), transform 0.7s var(--ease);
   }
-  .fx .scn.cur {
-    opacity: 1;
-    pointer-events: auto;
-    transition: opacity 0.5s ease 0.15s, transform 0.6s var(--ease);
-  }
-  .fx .scn .d {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    transition: stroke-dashoffset 0.4s ease;
-  }
-  .fx .scn.cur .d {
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset 1.2s var(--ease) calc(0.25s + var(--i, 0) * 60ms);
-  }
-  .fx .scn .a {
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.3s, transform 0.3s;
-  }
-  .fx .scn.cur .a {
+  .fx .think__panel.cur {
     opacity: 1;
     transform: none;
-    transition: opacity 0.7s var(--ease) calc(0.5s + var(--i, 0) * 60ms), transform 0.8s var(--ease) calc(0.5s + var(--i, 0) * 60ms);
+    pointer-events: auto;
   }
-  .fx .scn .runner {
-    opacity: 0;
-  }
-  .fx .scn.cur .runner {
-    opacity: 1;
-    animation: runner-go 2.2s var(--ease) 1.1s both;
-  }
-  .fx .scn.cur .runner--track {
-    animation: runner-loop 4.6s ease-in-out 1.2s infinite;
+  .fx .think__panel p {
+    margin: 10px 0 12px;
   }
 }
 
@@ -2086,9 +2148,14 @@ html.px-cursor :is(a[href], button, [role="button"], summary, label, select) * {
   cursor: var(--px-hand), pointer !important;
 }
 
+/* Project names stay red in every state, on every screen. */
+.xh__name {
+  color: var(--red);
+}
+
 /* ── Heading colour ──────────────────────────────────────────────────────────
-   Section headings are ink by default and turn red while the pointer is anywhere
-   inside their own section (not only over the heading), then fade back to ink. */
+   Section headings are red in every state, on every screen. The small bracketed
+   label above some of them stays ink. */
 .state__copy h2,
 .work__title,
 .sec__title,
@@ -2096,36 +2163,11 @@ html.px-cursor :is(a[href], button, [role="button"], summary, label, select) * {
 .think__title,
 .think__a,
 .think__b,
-.chart h3.display,
-.xh__name {
-  color: var(--ink);
-  transition: color 0.4s var(--ease);
-}
-/* Headings that also reveal on scroll keep their reveal transitions. */
-.fx .state__copy[data-reveal] h2,
-.fx .work__title[data-reveal],
-.fx .sec__title[data-reveal],
-.fx .faq__title[data-reveal],
-.fx .think__title[data-reveal],
-.fx .chart h3.display[data-reveal] {
-  transition: opacity 0.9s var(--ease), transform 1s var(--ease), color 0.4s var(--ease);
+.chart h3.display {
+  color: var(--red);
 }
 .sec__title small {
   color: var(--ink);
-}
-@media (hover: hover) {
-  .state:hover .state__copy h2,
-  .work:hover .work__title,
-  .xh:hover .xh__name,
-  #journey:hover .sec__title,
-  #toolkit:hover .sec__title,
-  #details:hover .sec__title,
-  #details:hover .chart h3.display,
-  .faq:hover .faq__title,
-  .think:hover .think__a,
-  .think:hover .think__b {
-    color: var(--red);
-  }
 }
 
 /* ══ Responsive: tablet and phone ═══════════════════════════════════════════
