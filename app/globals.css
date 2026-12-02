@@ -1457,10 +1457,6 @@ a {
   font: 400 11px var(--mono);
   text-transform: uppercase;
 }
-.think__side {
-  margin: 18px 0 0;
-  font-size: var(--h8);
-}
 
 @media (min-width: 900px) {
   .fx .think {
@@ -1558,21 +1554,13 @@ a {
   .fx .scn.cur .runner--track {
     animation: runner-loop 4.6s ease-in-out 1.2s infinite;
   }
-  .fx .think__side {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    margin: 0;
-    max-width: 14em;
-    text-align: right;
-    opacity: 0;
-    transition: opacity 0.9s var(--ease);
-  }
-  .fx .think.fin .think__side {
-    opacity: 1;
-  }
 }
 
+
+/* 200px between the last "How I think" step and the toolkit label. */
+#toolkit {
+  padding-top: 200px;
+}
 
 /* ── Toolkit ─────────────────────────────────────────────────────────────────
    Five drawers. One opens at a time; the height eases open and the pills follow. */

@@ -274,7 +274,7 @@ export function Story() {
  * the drawing changes with it. On small screens each drawing sits under its step.
  */
 export function Think() {
-  const { headline, steps, sideNote } = thinking;
+  const { headline, steps } = thinking;
   const R0 = 46;
   const GAP = 24;
   return (
@@ -311,7 +311,6 @@ export function Think() {
           ))}
         </ol>
 
-        <p className="hand think__side">{sideNote}</p>
       </div>
     </section>
   );

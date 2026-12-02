@@ -453,7 +453,6 @@ export const thinking = {
       evidence: "Claude · ChatGPT · Codex · Google Flow",
     },
   ],
-  sideNote: "the brand is the product, even on a lanyard",
 };
 
 /* ── Toolkit (straight from the resume, no % bars) ───────── */
