@@ -397,9 +397,11 @@ a {
   padding: 4px 0;
   transition: color 0.2s, transform 0.4s var(--ease);
 }
-.menu li a:hover {
-  color: var(--red);
-  transform: translateX(14px);
+@media (hover: hover) {
+  .menu li a:hover {
+    color: var(--red);
+    transform: translateX(14px);
+  }
 }
 .menu li a small {
   font: 400 12px var(--mono);
@@ -418,8 +420,10 @@ a {
   display: block;
   transition: transform 0.4s var(--pop);
 }
-.mailfab:hover {
-  transform: rotate(-8deg) scale(1.1);
+@media (hover: hover) {
+  .mailfab:hover {
+    transform: rotate(-8deg) scale(1.1);
+  }
 }
 .mailfab svg {
   width: 100%;
@@ -930,9 +934,11 @@ a {
 .fx .xh.in .xh__img .frame img {
   transform: none;
 }
-.fx .xh.in .xh__link:hover .xh__img .frame img,
-.xh__link:hover .xh__img .frame img {
-  transform: scale(1.03);
+@media (hover: hover) {
+  .fx .xh.in .xh__link:hover .xh__img .frame img,
+  .xh__link:hover .xh__img .frame img {
+    transform: scale(1.03);
+  }
 }
 
 /* A round "view" cue follows the pointer over the picture (mouse and pen only). */
@@ -1153,8 +1159,10 @@ a {
   transition: color 0.4s var(--ease);
 }
 /* The whole row is the trigger: the title turns red while the pointer is anywhere in it. */
-.row:hover .row__role {
-  color: var(--red);
+@media (hover: hover) {
+  .row:hover .row__role {
+    color: var(--red);
+  }
 }
 .row__org {
   margin: 8px 0 0;
@@ -1603,11 +1611,11 @@ a {
   color: var(--ink);
 }
 /* Ink until the pointer is anywhere inside this drawer, then red; it fades back on leaving. */
-.drw__item:hover .drw__name {
-  color: var(--red);
-}
-.drw__item:hover .drw__name {
-  transform: translateX(8px);
+@media (hover: hover) {
+  .drw__item:hover .drw__name {
+    color: var(--red);
+    transform: translateX(8px);
+  }
 }
 .drw__count {
   font: 400 11px/1 var(--mono);
@@ -1682,9 +1690,11 @@ a {
   transform: none;
   transition-delay: calc(0.12s + var(--i) * 28ms), calc(0.12s + var(--i) * 28ms), 0s, 0s;
 }
-.drw__item.open .chips li:hover {
-  background: var(--ink);
-  color: var(--spring);
+@media (hover: hover) {
+  .drw__item.open .chips li:hover {
+    background: var(--ink);
+    color: var(--spring);
+  }
 }
 @media (max-width: 899px) {
   .drw__head button {
@@ -2115,5 +2125,264 @@ html.px-cursor :is(a[href], button, [role="button"], summary, label, select) * {
   .think:hover .think__a,
   .think:hover .think__b {
     color: var(--red);
+  }
+}
+
+/* ══ Responsive: tablet and phone ═══════════════════════════════════════════
+   One set of breakpoints for the whole site (desktop, 1200px and up, is the
+   design as drawn and is not changed here):
+     phone            up to 599px
+     tablet portrait  600px to 899px
+     tablet landscape 900px to 1199px  (keeps the desktop layout, scaled)
+   Section by section, in page order. */
+
+/* Tablet landscape: headings scale from 60px up to the desktop 80px. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  :root {
+    --heading: clamp(60px, 6.6vw, 80px);
+  }
+}
+
+/* Small screens: the gaps between sections keep their rhythm but scale down,
+   so a phone is not mostly empty paper. */
+@media (max-width: 899px) {
+  .note {
+    padding-top: clamp(96px, 17vw, 150px);
+  }
+  .state {
+    margin-top: clamp(96px, 17vw, 150px);
+  }
+  .work {
+    padding-top: clamp(120px, 21vw, 190px);
+  }
+  .sec,
+  .contact {
+    padding-top: clamp(96px, 15vw, 130px);
+  }
+  #toolkit {
+    padding-top: clamp(110px, 18vw, 160px);
+  }
+}
+
+/* ── Hero ── the portrait is sized so both lines and the picture fit the first
+   screen; on tablets the sentence sits in two columns under it. */
+@media (max-width: 899px) {
+  .hero {
+    --pw: min(
+      calc(var(--sw) * 0.62),
+      calc((100svh - var(--bar) - var(--nav) - var(--sw) * 0.34 - 150px) / 1.5)
+    );
+  }
+  .hero__photo {
+    min-width: min(52vw, calc(var(--sw) * 0.62));
+  }
+  .hero__side {
+    font-size: 11px;
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .hero__stage {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--gutter);
+  }
+  .hero__row,
+  .hero__photo {
+    grid-column: 1 / -1;
+  }
+  .hero__side {
+    font-size: 12px;
+  }
+  .hero__side--l {
+    grid-column: 1;
+  }
+  .hero__side--r {
+    grid-column: 2;
+    margin-top: 28px;
+    text-align: right;
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .hero__side {
+    font-size: 11px;
+  }
+}
+
+/* ── Statement ── the paragraph reads as running text wherever its four lines
+   cannot each stay whole (they do from 1200px). The disciplines are sized to
+   their column so even the longest one stays on one line. */
+@media (max-width: 1199px) {
+  .state__copy p {
+    white-space: normal;
+    text-wrap: pretty;
+  }
+}
+@media (min-width: 900px) {
+  .state__list li {
+    font-size: min(80px, calc((100vw - 3 * var(--gutter)) * 0.545 / 8.3));
+  }
+}
+@media (max-width: 899px) {
+  .state__copy {
+    max-width: 34em;
+  }
+  .state__list li {
+    font-size: clamp(30px, calc((100vw - 2 * var(--gutter)) / 8.4), 72px);
+  }
+}
+
+/* ── Work ── */
+@media (max-width: 899px) {
+  .work__title {
+    text-wrap: balance;
+  }
+}
+@media (max-width: 999px) {
+  .xh {
+    margin-bottom: clamp(80px, 13vw, 120px);
+  }
+}
+/* Tablet portrait: the caption sits in two columns under the picture. */
+@media (min-width: 600px) and (max-width: 999px) {
+  .xh .xh__cap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--gutter);
+    max-width: none;
+  }
+  /* meta, then "The idea" | "My contributions" side by side, then the link */
+  .xh__cap > * {
+    grid-column: 1 / -1;
+  }
+  .xh__cap > :nth-child(2),
+  .xh__cap > :nth-child(3) {
+    grid-column: 1;
+  }
+  .xh__cap > :nth-child(4),
+  .xh__cap > :nth-child(5) {
+    grid-column: 2;
+  }
+  .xh__cap > :nth-child(2),
+  .xh__cap > :nth-child(4) {
+    grid-row: 2;
+  }
+  .xh__cap > :nth-child(3),
+  .xh__cap > :nth-child(5) {
+    grid-row: 3;
+  }
+  .xh__cap > .bracket {
+    justify-self: start;
+  }
+}
+
+/* ── Journey ── tablet portrait: dates on the left, the role and its work on the right. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .row {
+    grid-template-columns: minmax(120px, 0.32fr) 1fr;
+    column-gap: var(--gutter);
+    row-gap: 14px;
+  }
+  .row > :first-child {
+    grid-row: span 2;
+  }
+}
+/* The narrowest phones let the longest title lines wrap instead of overflowing. */
+@media (max-width: 359px) {
+  .row__line {
+    white-space: normal;
+  }
+}
+
+/* ── Before you ask ── tablets: the questions in two columns. */
+@media (min-width: 640px) and (max-width: 999px) {
+  .faq__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(32px, 5vw, 56px);
+  }
+}
+
+/* ── Toolkit ── phones: a narrower number column gives the pills more room. */
+@media (max-width: 599px) {
+  .drw__head button {
+    grid-template-columns: 30px minmax(0, 1fr) 20px;
+    column-gap: 12px;
+    padding: 18px 0;
+  }
+  .drw__inner {
+    padding-left: 42px;
+  }
+  .chips {
+    gap: 6px;
+    padding-bottom: 22px;
+  }
+  .chips li {
+    padding: 6px 11px;
+    font-size: 11px;
+  }
+}
+
+/* ── Details ── tablets: three numbers a row. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stat__n {
+    font-size: clamp(64px, 10vw, 90px);
+  }
+}
+@media (max-width: 399px) {
+  .stat__n {
+    font-size: 60px;
+  }
+}
+
+/* ── Footer ── room for the floating mail button under the last line. */
+@media (max-width: 899px) {
+  .contact__legal {
+    padding-right: 76px;
+  }
+}
+
+/* ── Case study pages ── */
+@media (max-width: 599px) {
+  /* the facts sit two to a row instead of one long list */
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 600px) and (max-width: 899px) {
+  .blk {
+    grid-template-columns: 80px 1fr;
+  }
+  .blk > :nth-child(n + 3) {
+    grid-column: 2;
+  }
+}
+
+/* ── Touch screens ──────────────────────────────────────────────────────────
+   Hover effects are kept for mouse and trackpad (see the (hover: hover) blocks
+   above). On touch, a tap gives a brief pressed state instead, and the grey tap
+   flash is replaced by it. */
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) {
+  .menu li a:active,
+  .drw__head button:active .drw__name,
+  .row:active .row__role,
+  .bracket:active,
+  .socials a:active,
+  .fnav a:active {
+    color: var(--red);
+  }
+  .mailfab:active {
+    transform: scale(0.92);
+  }
+  .xh__link:active .xh__img .frame img {
+    transform: scale(1.03);
+  }
+  .drw__item.open .chips li:active {
+    background: var(--ink);
+    color: var(--spring);
   }
 }
