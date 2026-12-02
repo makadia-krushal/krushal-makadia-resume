@@ -45,7 +45,6 @@ export const nav = [
   { id: "story", title: "Before you ask" },
   { id: "think", title: "How I think" },
   { id: "toolkit", title: "Toolkit" },
-  { id: "details", title: "Details" },
   { id: "contact", title: "Say hi" },
 ] as const;
 
@@ -57,7 +56,16 @@ export const hero = {
   tag: "PIXEL",
   meet: "Meet",
   descriptor: "A UI/UX designer, product designer, visual designer and graphic designer with 4+ years of experience.",
-  ticker: "Open to new projects",
+  // Project names in the marquee strip above the menu, in this order.
+  ticker: [
+    "Laracon India",
+    "Million Mind Tech City",
+    "Highgrove Beds",
+    "Centroid – Sanghavi Realty",
+    "Rajyash Group",
+    "Ratna Group",
+    "Adani",
+  ],
   // The handwritten line under the hero. The face reveals after the phrase.
   note: { before: "I design the screen, the system and, sometimes, ", phrase: "the event collateral", after: "." },
   portraitAlt: "Temporary portrait. Replace with your own photo in content/assets.ts.",
@@ -230,6 +238,8 @@ export type Project = {
   workTitle: string;
   client: string;
   sector: string;
+  /** Sector tag on the homepage card, when it differs from `sector` (used by the case pages). */
+  workSector?: string;
   platform: string;
   status: "Delivered" | "In progress";
   role: string;
@@ -353,6 +363,7 @@ export const projects: Project[] = [
     workTitle: "Legal Discovery",
     client: "Unada Labs · real-estate clients",
     sector: "Real estate · Immersive",
+    workSector: "Legal tech · Information design",
     platform: "Interactive virtual experiences",
     status: "Delivered",
     role: "UI/UX Designer at Unada Labs",
@@ -513,42 +524,9 @@ export const toolkit = [
   },
 ];
 
-/* ── Details that matter ─────────────────────────────────── */
-
-export const stats: { value: number; prefix?: string; suffix?: string; label: string; source: string }[] = [
-  { value: 4, suffix: "+", label: "years designing digital products, brands and events", source: "Resume" },
-  { value: 2, label: "designers I mentored as Design Team Lead for over a year", source: "Resume, Syndell" },
-  { value: 2, label: "editions of Laracon India whose visual identity I lead: 2026 and 2027", source: "Resume" },
-  { value: 8, label: "client accounts mapped for UI/UX at Unada Labs", source: "Resume" },
-  { value: 4, label: "AI tools in my design workflow: Claude, ChatGPT, Codex, Google Flow", source: "Resume" },
-  { value: 2, label: "degrees: a BCA and an MSc.IT from Sardar Patel University", source: "Resume" },
-];
-
-/** Whole months between two year/month points, counting both ends. */
-const monthsBetween = (y1: number, m1: number, y2: number, m2: number) => (y2 - y1) * 12 + (m2 - m1) + 1;
-const now = new Date();
-
-/**
- * Months at each stop, computed from the resume's dates (both end months
- * counted). ViitorCloud runs to the current month.
- */
-export const tenureChart = {
-  title: "Where the time went",
-  note: "Months in each role, from the resume's dates. Approximate.",
-  rows: [
-    { label: "Design Team Lead path", project: "Syndell", value: monthsBetween(2022, 12, 2024, 5) },
-    { label: "Design lead", project: "ViitorCloud, to date", value: monthsBetween(2025, 8, now.getFullYear(), now.getMonth() + 1) },
-    { label: "Product & POS design", project: "Zorior", value: monthsBetween(2024, 8, 2025, 2) },
-    { label: "Immersive real estate", project: "Unada Labs", value: monthsBetween(2025, 3, 2025, 8) },
-    { label: "Trainee", project: "Tata STRIVE", value: monthsBetween(2022, 7, 2022, 11) },
-    { label: "Freelance", project: "Independent", value: monthsBetween(2024, 6, 2024, 7) },
-  ],
-};
-
 /* ── Contact ──────────────────────────────────────────────────────────── */
 
 export const finale = {
-  lead: "i’m even better in conversation. say hi at",
+  lead: "Curious minds make great things together. say hi at",
   slogan: "Design it whole",
-  credits: "Temporary photography: Unsplash. Source: resume.",
 };

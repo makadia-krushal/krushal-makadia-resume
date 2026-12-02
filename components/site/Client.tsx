@@ -1,7 +1,64 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { hero, profile } from "@/content/profile";
+
+/**
+ * Keeps the section gaps even where content can hang past its section's box by
+ * an amount CSS cannot know. Two such places, each measured and handed to CSS:
+ *  - Work: the last project's name sits off its picture and can hang below the
+ *    project (depends on caption and picture heights) → --tail on that project,
+ *    added as its bottom margin (see .xh:last-of-type in globals.css).
+ *  - How I think, desktop: on short windows the last step's text can be taller
+ *    than the pinned stage → --think-tail on #toolkit, added to its top padding.
+ * Both rects of each pair are read at the same moment, so the difference is
+ * layout only. Runs with or without reduced motion.
+ */
+export function SectionGaps() {
+  useEffect(() => {
+    const items = document.querySelectorAll<HTMLElement>("#work .xh");
+    const last = items[items.length - 1];
+    const name = last?.querySelector<HTMLElement>(".xh__name");
+    const media = last?.querySelector<HTMLElement>(".xh__media");
+    const stage = document.querySelector<HTMLElement>("#think .think__stage");
+    // The step panels sit on the bottom edge of this list. Measure the list, not a
+    // panel: panels that are not the current step are nudged down for their fade-in.
+    const steps = document.querySelector<HTMLElement>("#think .think__steps");
+    const toolkit = document.getElementById("toolkit");
+    const desktop = window.matchMedia("(min-width: 900px)");
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      if (last && name) {
+        const tail = Math.max(0, name.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom);
+        last.style.setProperty("--tail", `${tail.toFixed(1)}px`);
+      }
+      if (stage && steps && toolkit) {
+        // Only the desktop stage is pinned as one block; on smaller screens the
+        // steps live inside the stage, so nothing hangs out.
+        const over = desktop.matches
+          ? Math.max(0, steps.getBoundingClientRect().bottom - stage.getBoundingClientRect().bottom)
+          : 0;
+        toolkit.style.setProperty("--think-tail", `${over.toFixed(1)}px`);
+      }
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    // Re-measure whenever any of these change size (window resize, a picture
+    // loading, the web font arriving, the stage following the window height).
+    const ro = new ResizeObserver(schedule);
+    [last, name, media, stage, steps].forEach((el) => el && ro.observe(el));
+    desktop.addEventListener("change", schedule);
+    measure();
+    return () => {
+      ro.disconnect();
+      desktop.removeEventListener("change", schedule);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return null;
+}
 
 /** Dark ticker bar. Closing it hands its height back to the layout. */
 export function Ticker() {
@@ -9,10 +66,16 @@ export function Ticker() {
   useEffect(() => {
     document.documentElement.style.setProperty("--bar", open ? "36px" : "0px");
   }, [open]);
+  // One pass of the project names, each followed by a square pixel (the last
+  // one included) so the spacing stays even where copies join.
   const line = (k: number) => (
     <span key={k}>
-      {hero.ticker} <b aria-hidden="true">♥</b> {profile.location} <b aria-hidden="true">♥</b> UI/UX · Product · Visual{" "}
-      <b aria-hidden="true">♥</b>
+      {hero.ticker.map((name) => (
+        <Fragment key={name}>
+          {name}
+          <i className="ticker__px" />
+        </Fragment>
+      ))}
     </span>
   );
   return (
@@ -20,9 +83,7 @@ export function Ticker() {
       <div className="ticker__track" aria-hidden="true">
         {[0, 1, 2, 3, 4, 5, 6, 7].map(line)}
       </div>
-      <p className="sr-only">
-        {hero.ticker}. {profile.location}.
-      </p>
+      <p className="sr-only">Projects: {hero.ticker.join(", ")}.</p>
       <button className="ticker__close" onClick={() => setOpen(false)} aria-label="Close announcement">
         ×
       </button>
@@ -30,14 +91,158 @@ export function Ticker() {
   );
 }
 
-/** Floating red envelope that opens an email to Krushal. */
+/**
+ * Floating envelope that opens an email to Krushal.
+ *
+ * One continuous sequence: the closed envelope drops in from the top and lands
+ * with a small bounce, its flap folds open on the top hinge, then a small
+ * line-art "pixel buddy" climbs out, smiles, waves and says hello, and stays
+ * with a slow idle sway and the odd blink.
+ *
+ * Layers, back to front (so it really comes out of the envelope):
+ *   open flap + inside of the envelope → the buddy (clipped at the envelope
+ *   floor) → front pocket → closed flap → the hand gripping the rim → bubble.
+ * The flap is two shapes sharing one hinge: the closed half folds up to
+ * edge-on, then the open half carries on upward behind the buddy.
+ *
+ * All motion is CSS (see "Floating mail button" in globals.css). This component
+ * only adds classes: `is-in` once the button is on screen, and a fresh wave and
+ * bubble (remounted by key) on hover or when the contact section scrolls in.
+ * Only the envelope and the buddy take clicks; the rest of the box lets clicks
+ * through to the page.
+ */
 export function MailFab() {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [on, setOn] = useState(false);
+  const [greet, setGreet] = useState(0);
+  const last = useRef(0);
+
+  // Wave again, at most once every few seconds so it never nags.
+  const wave = () => {
+    const now = Date.now();
+    if (now - last.current < 4500) return;
+    last.current = now;
+    setGreet((g) => g + 1);
+  };
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // Start the story as soon as the button is on screen (it always is: it's fixed).
+    const self = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        // The first greeting lands ~3.6s in; hold any replay until it's done.
+        last.current = Date.now() + 3500;
+        setOn(true);
+        self.disconnect();
+      }
+    });
+    self.observe(el);
+    // Greet again when the visitor reaches the "say hi" section.
+    const lead = document.querySelector(".contact__lead");
+    const hi = new IntersectionObserver(([e]) => e.isIntersecting && wave(), { threshold: 0.6 });
+    if (lead) hi.observe(lead);
+    return () => {
+      self.disconnect();
+      hi.disconnect();
+    };
+  }, []);
+
+  const again = greet > 0 ? " re" : "";
+
   return (
-    <a className="mailfab" href={`mailto:${profile.email}`} aria-label="Email Krushal">
-      <svg viewBox="0 0 62 46" aria-hidden="true">
-        <rect x="1" y="1" width="60" height="44" rx="8" fill="#e33529" />
-        <path d="M4 6 L31 27 L58 6" fill="none" stroke="#f3f3e9" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M31 37c-6-4-9-7-9-10.500a4.800 4.800 0 0 1 9-2.300 4.800 4.800 0 0 1 9 2.300c0 3.500-3 6.500-9 10.500z" fill="#f3f3e9" />
+    <a
+      ref={ref}
+      className={`mailfab${on ? " is-in" : ""}`}
+      href={`mailto:${profile.email}`}
+      aria-label="Email Krushal"
+      onPointerEnter={(e) => e.pointerType === "mouse" && on && wave()}
+    >
+      <svg viewBox="0 0 150 124" aria-hidden="true">
+        <defs>
+          {/* Nothing of the buddy shows below the envelope floor. */}
+          <clipPath id="mf-floor">
+            <rect x="0" y="0" width="150" height="118" />
+          </clipPath>
+          <filter id="mf-shadow" x="-20%" y="-20%" width="140%" height="160%">
+            <feDropShadow dx="0" dy="5" stdDeviation="4.5" floodColor="#e33529" floodOpacity="0.32" />
+          </filter>
+        </defs>
+
+        {/* Back: the open flap and the inside of the envelope. */}
+        <g className="mf__hit">
+          <g className="mf__flap-open">
+            <path d="M88 80 L117 56 L146 80 Z" fill="#e33529" stroke="#e33529" strokeWidth="4" strokeLinejoin="round" />
+            <path d="M117 62 L96 79" stroke="#f3f3e9" strokeWidth="1.4" strokeLinecap="round" opacity="0.55" />
+          </g>
+          <rect x="86" y="76" width="62" height="46" rx="7" fill="#b9261c" />
+        </g>
+
+        {/* The buddy. Clipped at the floor, starts hidden inside the pocket. */}
+        <g clipPath="url(#mf-floor)">
+          <g className="mf__rise">
+            <g className="mf__idle mf__hit">
+              {/* Waving arm sits behind the body, so when lowered it tucks away. */}
+              <g key={`arm${greet}`} className={`mf__arm${again}`}>
+                <path className="mf__line" d="M104 77 Q95 74 92 63" />
+                <g className="mf__hand">
+                  <circle className="mf__skin" cx="91" cy="59.5" r="3.6" />
+                  <path className="mf__line mf__thin" d="M88.4 57.2 L87.4 55.6 M90.6 56 L90.4 54.2 M92.9 56.4 L93.6 54.8" />
+                </g>
+              </g>
+              {/* Other arm reaches down to the rim (its hand is drawn in front). */}
+              <path className="mf__line" d="M131 79 Q137.5 81 137.5 90" />
+              {/* Body: a soft, tall pixel. */}
+              <rect className="mf__skin" x="102" y="44" width="30" height="72" rx="11" />
+              {/* Red pixel tuft. */}
+              <rect className="mf__red" x="110.5" y="39.5" width="4" height="4" rx="0.6" />
+              <rect className="mf__red" x="114.8" y="39.5" width="4" height="4" rx="0.6" />
+              <rect className="mf__red" x="114.8" y="35.2" width="4" height="4" rx="0.6" />
+              {/* Face. */}
+              <ellipse className="mf__blush" cx="108" cy="65.5" rx="2.6" ry="1.5" />
+              <ellipse className="mf__blush" cx="126" cy="65.5" rx="2.6" ry="1.5" />
+              <g className="mf__eyes">
+                <ellipse className="mf__ink" cx="112.2" cy="58.5" rx="1.5" ry="2.1" />
+                <ellipse className="mf__ink" cx="121.8" cy="58.5" rx="1.5" ry="2.1" />
+              </g>
+              <path className="mf__line mf__smile" d="M114.2 65.6 Q117 66.9 119.8 65.6" />
+              <path className="mf__line mf__grin" d="M112.6 64.6 Q117 70 121.4 64.6" />
+            </g>
+          </g>
+        </g>
+
+        {/* Front pocket. */}
+        <g className="mf__hit" filter="url(#mf-shadow)">
+          <path className="mf__pocket" d="M86 84 L117 104 L148 84 L148 115 Q148 122 141 122 L93 122 Q86 122 86 115 Z" fill="#e33529" />
+          <path d="M86.6 84.4 L117 104 L147.4 84.4" fill="none" stroke="#f3f3e9" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.6" />
+        </g>
+
+        {/* Closed flap, hinged on the top edge; it folds up and hands over to the open flap. */}
+        <g className="mf__flap-shut mf__hit">
+          <path d="M86 83 Q86 76 93 76 H141 Q148 76 148 83 L120.6 105.4 Q117 108 113.4 105.4 Z" fill="#e33529" />
+          <path d="M87.6 83.4 L117 105.6 L146.4 83.4" fill="none" stroke="#f3f3e9" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.85" />
+        </g>
+
+        {/* The hand holding the rim, in front of the pocket. */}
+        <g className="mf__grip mf__hit">
+          <path className="mf__skin" d="M134 93.4 Q134 88.6 137.6 88.6 Q141.2 88.6 141.2 93 Q138 95.4 134 93.4 Z" />
+          <path className="mf__line mf__thin" d="M136.2 92.8 L136.2 94.6 M138.6 92.6 L138.6 94.4" />
+        </g>
+
+        {/* Invisible click area: the whole envelope box plus the open flap, so a
+            click anywhere on the envelope (rounded corners included) opens mail. */}
+        <path className="mf__area" d="M86 122 V76 H93 L117 54 L141 76 H148 V122 Z" />
+
+        {/* Speech bubble. */}
+        <g key={`hi${greet}`} className={`mf__bubble${again}`}>
+          <path
+            className="mf__skin"
+            d="M14 8 H66 Q74 8 74 16 V28 Q74 36 66 36 H64 L72 45 L56 36 H14 Q6 36 6 28 V16 Q6 8 14 8 Z"
+          />
+          <text x="40" y="28" textAnchor="middle" className="mf__hello">
+            Hello!
+          </text>
+        </g>
       </svg>
     </a>
   );

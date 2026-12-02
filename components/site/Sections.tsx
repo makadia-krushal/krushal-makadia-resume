@@ -8,9 +8,7 @@ import {
   nav,
   profile,
   projects,
-  stats,
   statement,
-  tenureChart,
   thinking,
   toolkit,
 } from "@/content/profile";
@@ -186,7 +184,7 @@ export function Work() {
           <div className="xh__cap">
             <p className="xh__meta">
               <span>No. {pad(i + 1)}</span>
-              <span>{p.sector}</span>
+              <span>{p.workSector ?? p.sector}</span>
             </p>
             <p className="xh__label">The idea</p>
             <p className="xh__text">{p.blurb.idea}</p>
@@ -334,48 +332,6 @@ export function Toolkit() {
   );
 }
 
-export function Details() {
-  const max = Math.max(...tenureChart.rows.map((r) => r.value));
-  return (
-    <section id="details" className="sec" aria-labelledby="details-title">
-      <h2 id="details-title" className="display sec__title" data-reveal>
-        <small>[ 06 · numbers, only from the resume ]</small>
-        The details that matter.
-      </h2>
-      <ul className="stats">
-        {stats.map((s, i) => (
-          <li key={s.label} className="stat" data-reveal style={{ ["--d" as string]: i % 3 }}>
-            <span className="stat__n" data-count data-to={s.value} data-prefix={s.prefix ?? ""} data-suffix={s.suffix ?? ""}>
-              {s.prefix}
-              {s.value}
-              {s.suffix}
-            </span>
-            <p>{s.label}</p>
-            <small>Source: {s.source}</small>
-          </li>
-        ))}
-      </ul>
-
-      <figure className="chart" style={{ margin: "clamp(60px, 9vw, 130px) 0 0" }}>
-        <h3 className="display" data-reveal>
-          {tenureChart.title}
-        </h3>
-        <p data-reveal>{tenureChart.note}</p>
-        {tenureChart.rows.map((r, i) => (
-          <div key={`${r.label}-${r.project}`} className="bar" data-reveal style={{ ["--w" as string]: `${(r.value / max) * 100}%`, ["--d" as string]: i }}>
-            <span>
-              {r.label} <em>{r.project}</em>
-            </span>
-            <span className="bar__track">
-              <span className="bar__fill" />
-            </span>
-            <b>{r.value} mo</b>
-          </div>
-        ))}
-      </figure>
-    </section>
-  );
-}
 
 export function Contact() {
   const { links } = profile;
@@ -418,7 +374,6 @@ export function Contact() {
         </ul>
       </div>
       <div className="contact__legal">
-        <span>{finale.credits}</span>
         <span>© {new Date().getFullYear()} {profile.name}, all rights reserved.</span>
       </div>
       <span className="contact__big" aria-hidden="true">
