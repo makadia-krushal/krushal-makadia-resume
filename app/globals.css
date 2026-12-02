@@ -1698,11 +1698,6 @@ a {
   background: var(--ink);
   color: var(--spring);
 }
-.drw__item--ai .chips li {
-  background: var(--red);
-  border-color: var(--red);
-  color: var(--spring);
-}
 @media (max-width: 899px) {
   .drw__head button {
     grid-template-columns: 40px minmax(0, 1fr) 24px;
