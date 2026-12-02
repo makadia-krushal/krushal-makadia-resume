@@ -4,6 +4,7 @@ import { Header } from "@/components/site/Header";
 import { PixelCursor } from "@/components/site/PixelCursor";
 import { MailFab, ScrollFX, Ticker } from "@/components/site/Client";
 import { profile } from "@/content/profile";
+import { site } from "@/content/site";
 import "./globals.css";
 
 /* Type system
@@ -16,13 +17,29 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swa
 const mono = Geist_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-geist-mono", display: "swap" });
 const hand = Caveat({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-hand", display: "swap" });
 
+/* Title, description and the link preview (Open Graph and X cards). These are in
+   the first HTML response, so WhatsApp, LinkedIn and other crawlers can read them.
+   The preview image itself is app/opengraph-image.tsx (1200 x 630). */
 export const metadata: Metadata = {
-  title: `meet ${profile.firstName}. a UI/UX and product designer.`,
-  description: `${profile.name} is a ${profile.role} in ${profile.location}, designing products, brands and events that feel like one experience.`,
+  metadataBase: new URL(site.url),
+  title: site.title,
+  description: site.description,
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: site.url }],
+  creator: profile.name,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: `meet ${profile.firstName}. a UI/UX and product designer.`,
-    description: "Four years of designing the screen, the system and the stage backdrop.",
+    title: site.title,
+    description: site.description,
+    url: "/",
+    siteName: profile.name,
     type: "website",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
   },
 };
 
