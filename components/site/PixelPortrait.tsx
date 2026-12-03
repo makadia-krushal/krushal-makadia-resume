@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { afterIntro } from "./introScript";
 
 /**
  * The hero portrait, built from pixels. It is a grid of 12 x 18 square cells. The
@@ -130,6 +131,7 @@ export function PixelPortrait({
       wake();
     };
 
+    let release = () => {};
     let loaded = 0;
     const onLoad = () => {
       if (++loaded < 2) return;
@@ -138,10 +140,13 @@ export function PixelPortrait({
       paint();
       cv.style.opacity = "1";
       // the intro wave starts after the portrait has finished appearing
-      window.setTimeout(() => {
-        introStart = performance.now();
-        wake();
-      }, 1700);
+      // (held until the homepage loading screen has cleared)
+      release = afterIntro(() => {
+        window.setTimeout(() => {
+          introStart = performance.now();
+          wake();
+        }, 1700);
+      });
     };
     a.onload = onLoad;
     b.onload = onLoad;
@@ -156,6 +161,7 @@ export function PixelPortrait({
     el.addEventListener("pointerleave", leave);
     el.addEventListener("pointerup", leave);
     return () => {
+      release();
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", onResize);
       el.removeEventListener("pointermove", move);

@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────
- *  IMAGE REGISTRY — the only place image sources live.
+ *  IMAGE REGISTRY - the only place image sources live.
  * ─────────────────────────────────────────────────────────────────────────
  *  Every image on the site is referenced by its key below. To swap in a
  *  final asset:

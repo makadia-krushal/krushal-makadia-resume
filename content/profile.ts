@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────
- *  SITE CONTENT — every word on the site lives here.
+ *  SITE CONTENT - every word on the site lives here.
  * ─────────────────────────────────────────────────────────────────────────
  *  Single source of truth: public/Krushal_Makadia_UIUX_4Years.pdf
  *  Nothing here is invented: every fact, date and number maps to the resume.
@@ -61,7 +61,7 @@ export const hero = {
     "Laracon India",
     "Million Mind Tech City",
     "Highgrove Beds",
-    "Centroid – Sanghavi Realty",
+    "Centroid - Sanghavi Realty",
     "Rajyash Group",
     "Ratna Group",
     "Adani",
@@ -138,18 +138,18 @@ export type Milestone = {
 
 export const journey: Milestone[] = [
   {
-    when: "Jun 2017 – May 2022",
+    when: "Jun 2017 - May 2022",
     org: "Sardar Patel University",
     role: "BCA & MSc.IT",
     place: "Anand",
     kind: "education",
     points: [
-      "Bachelor of Computer Applications, Jun 2017 – Apr 2020.",
-      "Master of Science in Information Technology, Jun 2020 – May 2022.",
+      "Bachelor of Computer Applications, Jun 2017 - Apr 2020.",
+      "Master of Science in Information Technology, Jun 2020 - May 2022.",
     ],
   },
   {
-    when: "Jul – Nov 2022",
+    when: "Jul - Nov 2022",
     org: "Tata STRIVE",
     role: "Trainee",
     place: "Anand",
@@ -159,7 +159,7 @@ export const journey: Milestone[] = [
     ],
   },
   {
-    when: "Dec 2022 – May 2024",
+    when: "Dec 2022 - May 2024",
     org: "Syndell Technologies",
     role: "UI/UX Designer, Graphic Designer\nand Video Editor",
     place: "Ahmedabad",
@@ -174,7 +174,7 @@ export const journey: Milestone[] = [
     asset: "team",
   },
   {
-    when: "Jun – Jul 2024",
+    when: "Jun - Jul 2024",
     org: "Independent Projects",
     role: "Freelance Designer",
     place: "Ahmedabad",
@@ -182,7 +182,7 @@ export const journey: Milestone[] = [
     points: ["Freelance design work during a short transition between full-time roles."],
   },
   {
-    when: "Aug 2024 – Feb 2025",
+    when: "Aug 2024 - Feb 2025",
     org: "Zorior",
     role: "UI/UX Designer, Graphic Designer\nand Video Editor",
     place: "Ahmedabad",
@@ -193,7 +193,7 @@ export const journey: Milestone[] = [
     ],
   },
   {
-    when: "Mar – Aug 2025",
+    when: "Mar - Aug 2025",
     org: "Unada Labs",
     role: "UI/UX Designer",
     place: "Ahmedabad",
@@ -204,7 +204,7 @@ export const journey: Milestone[] = [
     ],
   },
   {
-    when: "Aug 2025 – Present",
+    when: "Aug 2025 - Present",
     org: "ViitorCloud Technologies",
     role: "UI/UX Designer, Graphic Designer &\nAI-assisted creative workflows",
     place: "Ahmedabad",

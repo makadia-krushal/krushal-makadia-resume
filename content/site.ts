@@ -7,7 +7,7 @@
  */
 export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://krushal-makadia.vercel.app").replace(/\/+$/, ""),
-  title: "Meet Krushal — A UI/UX & Product Designer.",
+  title: "Meet Krushal - A UI/UX & Product Designer.",
   description: "Designing digital experiences, visual identities, and meaningful interactions with a multidisciplinary approach.",
-  imageAlt: "Meet Krushal — A UI/UX & Product Designer. Krushal Makadia's portfolio.",
+  imageAlt: "Meet Krushal - A UI/UX & Product Designer. Krushal Makadia's portfolio.",
 };

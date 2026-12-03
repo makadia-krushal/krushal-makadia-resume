@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { hero, profile } from "@/content/profile";
+import { afterIntro } from "./introScript";
 
 /**
  * Keeps the section gaps even where content can hang past its section's box by
@@ -277,7 +278,10 @@ export function ScrollFX() {
       counters.set(el, requestAnimationFrame(step));
     };
 
+    // While the homepage loading screen is up, reveals wait, so they play in view.
+    let held = root.classList.contains("is-loading");
     const show = (el: Element) => {
+      if (held) return;
       el.classList.add("in");
       el.querySelectorAll<HTMLElement>("[data-count]").forEach(count);
       if (el instanceof HTMLElement && el.dataset.count !== undefined) count(el);
@@ -293,7 +297,7 @@ export function ScrollFX() {
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => {
-          if (e.isIntersecting) {
+          if (e.isIntersecting && !held) {
             show(e.target);
             io.unobserve(e.target);
           }
@@ -352,12 +356,15 @@ export function ScrollFX() {
         // sits on the baseline of the left block's final line (the "see the work"
         // link). The pinned stretch ends right there, so the page moves on at that
         // exact point with both sides leaving together.
-        const cta = document.querySelector<HTMLElement>(".state__copy .bracket");
+        const cta = document.querySelector<HTMLElement>(".state__copy .pxb");
         const lastLi = focus[focus.length - 1];
         const copyEl = document.querySelector<HTMLElement>(".state__copy");
         let end = bandMid - centre(lastLi);
         if (cta && copyEl) {
-          const ctaBase = cta.offsetTop + cta.offsetHeight + baseOffset(cta);
+          // The baseline of the button label (the chip itself is centred on it).
+          const label = cta.querySelector<HTMLElement>(".pxb__label") ?? cta;
+          const ctaBase =
+            cta.offsetTop + cta.offsetHeight + (label.getBoundingClientRect().bottom - cta.getBoundingClientRect().bottom) + baseOffset(label);
           const lastBase = list.offsetTop + lastLi.offsetTop + lastLi.offsetHeight + baseOffset(lastLi);
           end = ctaBase - lastBase;
           // The pinned stage is only as tall as its text block (down to the CTA line),
@@ -466,9 +473,16 @@ export function ScrollFX() {
       if (!raf) raf = requestAnimationFrame(update);
     };
     update();
+    const release = afterIntro(() => {
+      held = false;
+      targets.forEach((el) => {
+        if (!el.classList.contains("in") && el.getBoundingClientRect().top < vh()) show(el);
+      });
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      release();
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);

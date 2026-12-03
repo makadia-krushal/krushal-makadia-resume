@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { Contact } from "@/components/site/Sections";
 import { Img } from "@/components/site/Img";
+import { PxButton } from "@/components/site/PxButton";
 import { caseStudies, getCaseStudy, type Block } from "@/content/caseStudies";
 import { profile, projects } from "@/content/profile";
 import { site } from "@/content/site";
@@ -146,9 +147,9 @@ export default async function WorkPage({ params }: Params) {
         {/* Opening: back link, kicker, title, intro and facts rise in one after
             another on load (see "Case study page" in globals.css). */}
         <header className="case__head">
-          <a className="case__back" href="/#work">
-            [ ← all work ]
-          </a>
+          <PxButton className="case__back" href="/#work" icon="arrow-left">
+            all work
+          </PxButton>
           <p className="mono case__kicker">{study.kicker}</p>
           <h1 className="display">
             {study.headline.before} <em>{study.headline.mark}</em>
@@ -208,9 +209,9 @@ export default async function WorkPage({ params }: Params) {
         </div>
         {project.link && (
           <p className="case__live">
-            <a className="bracket" href={project.link.href} target="_blank" rel="noopener noreferrer">
-              see it live: {project.link.label}
-            </a>
+            <PxButton href={project.link.href} icon="eyes" external>
+              {`see it live: ${project.link.label}`}
+            </PxButton>
           </p>
         )}
 

@@ -13,6 +13,7 @@ import {
   toolkit,
 } from "@/content/profile";
 import { Drawers, FollowLink, SceneFrame } from "./Client";
+import { PxButton } from "./PxButton";
 import { Img } from "./Img";
 import { PixelPortrait } from "./PixelPortrait";
 import { Km } from "./Km";
@@ -135,9 +136,9 @@ export function Statement() {
         <div className="state__copy" data-reveal>
           <h2 className="display">{statement.title}</h2>
           <p>{statement.body}</p>
-          <a className="bracket" href="#work">
+          <PxButton href="#work" icon="hammer">
             {statement.cta}
-          </a>
+          </PxButton>
         </div>
         <ul className="state__list" aria-label="Disciplines">
           {disciplines.map((d) => (
@@ -190,9 +191,9 @@ export function Work() {
             <p className="xh__text">{p.blurb.idea}</p>
             <p className="xh__label">My contributions</p>
             <p className="xh__text">{p.blurb.part}</p>
-            <a className="bracket" href={"/work/" + p.id}>
+            <PxButton href={"/work/" + p.id} icon="arrow-right">
               read the case file
-            </a>
+            </PxButton>
           </div>
         </article>
       ))}
@@ -343,9 +344,9 @@ export function Contact() {
   return (
     <footer id="contact" className="contact">
       <div className="contact__top">
-        <a className="bracket" href="#main">
+        <PxButton href="#main" icon="arrow-up">
           back to top
-        </a>
+        </PxButton>
       </div>
       <div className="contact__grid">
         <div>

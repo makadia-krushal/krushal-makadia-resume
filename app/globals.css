@@ -142,24 +142,177 @@ a {
   line-height: 1.05;
 }
 
-/* [ BRACKETED LINK ] */
-.bracket {
-  display: inline-block;
+/* ── Pixel button (components/site/PxButton.tsx) ─────────────────────────────
+   A chip of soft ink with one-pixel notched corners, a pixel icon and the label
+   in mono caps. It takes up the same line height as the old bracket link it
+   replaces (36px drawn, -4px margins: 28px in the flow), so nothing around it
+   moves; an invisible strip makes the click and touch area 44px tall.
+
+   Motion: data-phase (rest / wind / strike) moves the icon, is-knock snaps the
+   letters to their knocked places, and without it they spring home one by one. */
+.pxb {
+  --fill: rgba(28, 27, 26, 0.06);
+  --cut: 3px;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  margin-block: -4px;
+  padding: 0 14px 0 12px;
   font: 400 12px/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--red);
   text-decoration: none;
-  padding: 8px 0;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.2s ease,
+    transform 0.18s var(--ease);
 }
-.bracket::before {
-  content: "[ ";
+/* The chip itself, drawn behind so its notched clip never trims the hit area. */
+.pxb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill);
+  clip-path: polygon(
+    0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
+    calc(100% - var(--cut)) 0, calc(100% - var(--cut)) var(--cut), 100% var(--cut),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
+    0 calc(100% - var(--cut))
+  );
+  transition: background-color 0.16s ease;
 }
-.bracket::after {
-  content: " ]";
+.pxb::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
 }
-.bracket:hover {
+.pxb:hover,
+.pxb:focus-visible {
+  --fill: rgba(28, 27, 26, 0.13);
   color: var(--ink);
+}
+.pxb:active {
+  transform: scale(0.97);
+}
+.pxb:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Icon: ink at rest, red while hovered (the label goes the other way). */
+.pxb__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--ink);
+  transform: translate(var(--ix, 0), var(--iy, 0)) rotate(var(--ir, 0deg));
+  /* home again with a small overshoot */
+  transition:
+    transform 0.34s cubic-bezier(0.25, 1.6, 0.45, 1),
+    color 0.2s ease;
+}
+.pxb:hover .pxb__icon,
+.pxb:focus-visible .pxb__icon {
+  color: var(--red);
+}
+.pxb__svg {
+  display: block;
+  fill: currentColor;
+}
+.pxb--arrow-up .pxb__svg {
+  transform: rotate(-90deg);
+}
+.pxb--arrow-left .pxb__svg {
+  transform: rotate(180deg);
+}
+.pxb--hammer .pxb__icon {
+  transform-origin: 50% 100%;
+}
+
+/* Wind-up (ease out, leaning away), then the strike (fast, ease in). */
+.pxb[data-phase="wind"] .pxb__icon {
+  transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.pxb[data-phase="strike"] .pxb__icon {
+  transition: transform 0.06s cubic-bezier(0.6, 0, 0.9, 0.4);
+}
+.pxb--hammer[data-phase="wind"] { --ir: -28deg; }
+.pxb--hammer[data-phase="strike"] { --ir: 52deg; }
+.pxb--arrow-right[data-phase="wind"] { --ix: -3px; }
+.pxb--arrow-right[data-phase="strike"] { --ix: 5px; }
+.pxb--arrow-left[data-phase="wind"] { --ix: 3px; }
+.pxb--arrow-left[data-phase="strike"] { --ix: -5px; }
+.pxb--arrow-up[data-phase="wind"] { --iy: 3px; }
+.pxb--arrow-up[data-phase="strike"] { --iy: -5px; }
+
+/* Idle: a one-pixel hiccup every few seconds, each button on its own clock. */
+.pxb__idle {
+  display: inline-flex;
+  animation: pxb-idle 4s steps(1, end) var(--idle-delay, 0s) infinite;
+}
+.pxb:hover .pxb__idle {
+  animation-play-state: paused;
+}
+.pxb--eyes .pxb__idle {
+  animation: none;
+}
+@keyframes pxb-idle {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  95%,
+  97% {
+    transform: translateY(-1px);
+  }
+}
+
+/* Eyes: pupils step a pixel toward the cursor; a blink is one line of pixels. */
+.pxb__pupil {
+  transform: translate(var(--px, 0), var(--py, 0));
+}
+.pxb__lid {
+  visibility: hidden;
+}
+.pxb.is-blink .pxb__lid {
+  visibility: visible;
+}
+.pxb.is-blink .pxb__ring,
+.pxb.is-blink .pxb__pupil {
+  visibility: hidden;
+}
+
+/* Letters: snapped into place on a strike, sprung home one by one after. */
+.pxb__label {
+  display: inline-block;
+}
+.pxb__l {
+  display: inline-block;
+  white-space: pre;
+  transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg));
+  transition: transform 0.42s cubic-bezier(0.3, 1.55, 0.5, 1) calc(var(--i) * 16ms);
+}
+.pxb.is-knock .pxb__l {
+  transition: transform 0.07s cubic-bezier(0.2, 0.8, 0.3, 1) 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pxb,
+  .pxb__icon,
+  .pxb__l {
+    transition-property: color, background-color;
+  }
+  .pxb__idle {
+    animation: none;
+  }
 }
 
 .wrap {
@@ -352,26 +505,51 @@ a {
 }
 
 /*
- * Pixel menu button: a 3 x 3 grid of 5px red pixels on a 3px gap (21px square).
+ * Pixel menu button: a 3 x 3 grid of red pixels, each gap half a pixel, so the
+ * icon is always 4 pixels wide and every size lands on whole pixels:
+ *   desktop 40px (10px pixels, 5px gaps), tablet 32px (8 / 4), phone 24px (6 / 3).
+ * The button box is the icon itself (so it sits flush with the gutter and the
+ * menu wave starts from its exact centre); an invisible 48px square around it
+ * is the click and touch area at every size.
  * Open: the four edge pixels (2nd, 4th, 6th, 8th) fly outward and vanish; the
  * corners and centre that stay read as a pixel "x". Closing brings them home at
  * the very end, as the last tiles converge on the button. Timing variables come
  * from Header.tsx.
  */
 .pxbtn {
-  /* 48px icon: 12px pixels on a 6px gap, 3 x 12 + 2 x 6 */
-  width: 48px;
-  height: 48px;
+  --px: 10px; /* one pixel; the gap is half of it */
+  --nudge: 2px; /* hover lean of the corners */
+  position: relative;
+  flex: none;
+  width: calc(var(--px) * 4);
+  height: calc(var(--px) * 4);
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
   display: grid;
-  grid-template-columns: repeat(3, 12px);
-  grid-auto-rows: 12px;
-  gap: 6px;
+  grid-template-columns: repeat(3, var(--px));
+  grid-auto-rows: var(--px);
+  gap: calc(var(--px) / 2);
   place-content: center;
   -webkit-tap-highlight-color: transparent;
+}
+/* The hit area: 48px square, centred on the icon (comfortably over 44px). */
+.pxbtn::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--px) * 4 - 48px) / 2);
+}
+@media (max-width: 1023px) {
+  .pxbtn {
+    --px: 8px;
+  }
+}
+@media (max-width: 599px) {
+  .pxbtn {
+    --px: 6px;
+    --nudge: 1px;
+  }
 }
 .pxbtn__px {
   display: block;
@@ -392,16 +570,16 @@ a {
 }
 /* Each edge pixel's way out. */
 .pxbtn__px:nth-child(2) {
-  --out: translateY(-18px);
+  --out: translateY(calc(-1.5 * var(--px)));
 }
 .pxbtn__px:nth-child(4) {
-  --out: translateX(-18px);
+  --out: translateX(calc(-1.5 * var(--px)));
 }
 .pxbtn__px:nth-child(6) {
-  --out: translateX(18px);
+  --out: translateX(calc(1.5 * var(--px)));
 }
 .pxbtn__px:nth-child(8) {
-  --out: translateY(18px);
+  --out: translateY(calc(1.5 * var(--px)));
 }
 .pxbtn[data-phase="open"] .pxbtn__px:nth-child(even) {
   transform: var(--out) scale(0);
@@ -416,16 +594,16 @@ a {
 /* Hover: the corners lean out by a pixel, a small breath before the click. */
 @media (hover: hover) {
   .pxbtn[data-phase="closed"]:hover .pxbtn__px:nth-child(1) {
-    transform: translate(-2px, -2px);
+    transform: translate(calc(-1 * var(--nudge)), calc(-1 * var(--nudge)));
   }
   .pxbtn[data-phase="closed"]:hover .pxbtn__px:nth-child(3) {
-    transform: translate(2px, -2px);
+    transform: translate(calc(1 * var(--nudge)), calc(-1 * var(--nudge)));
   }
   .pxbtn[data-phase="closed"]:hover .pxbtn__px:nth-child(7) {
-    transform: translate(-2px, 2px);
+    transform: translate(calc(-1 * var(--nudge)), calc(1 * var(--nudge)));
   }
   .pxbtn[data-phase="closed"]:hover .pxbtn__px:nth-child(9) {
-    transform: translate(2px, 2px);
+    transform: translate(calc(1 * var(--nudge)), calc(1 * var(--nudge)));
   }
 }
 .pxbtn:focus-visible {
@@ -2450,21 +2628,6 @@ a {
 }
 
 /* Opening */
-.case__back {
-  display: inline-block;
-  padding: 6px 0;
-  font: 400 12px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--red);
-  text-decoration: none;
-  transition: transform 0.4s var(--ease);
-}
-@media (hover: hover) {
-  .case__back:hover {
-    transform: translateX(-4px);
-  }
-}
 .case__kicker {
   margin: var(--c2) 0 0;
   color: var(--grey);
@@ -3002,7 +3165,7 @@ html.px-cursor :is(a[href], button, [role="button"], summary, label, select) * {
   .xh__cap > :nth-child(5) {
     grid-row: 3;
   }
-  .xh__cap > .bracket {
+  .xh__cap > .pxb {
     justify-self: start;
   }
 }
@@ -3073,7 +3236,6 @@ button {
   .menu li a:active,
   .drw__head button:active .drw__name,
   .row:active .row__role,
-  .bracket:active,
   .socials a:active,
   .fnav a:active {
     color: var(--red);
@@ -3089,4 +3251,68 @@ button {
     background: var(--ink);
     color: var(--spring);
   }
+}
+
+/* ── Homepage loading screen (components/site/Intro.tsx) ─────────────────────
+   `is-loading` is set on <html> before first paint, only on a first open or a
+   refresh of the homepage. While it is on, the overlay covers the page in solid
+   ink (so nothing flashes), the page cannot scroll, and every CSS animation on
+   the page waits at its first frame, so the homepage entrance plays only once
+   the overlay has cleared. */
+.intro {
+  display: none;
+}
+html.is-loading {
+  overflow: hidden;
+  /* paints the kept scrollbar gutter too, so the whole window is ink */
+  background: #1c1b1a;
+}
+html.is-loading .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 9000; /* above the header and menu, under the cursor trail */
+  background: #1c1b1a;
+  touch-action: none;
+  user-select: none;
+}
+html.is-loading .intro.is-drawing {
+  background: transparent;
+}
+html.is-loading body *,
+html.is-loading body *::before,
+html.is-loading body *::after {
+  animation-play-state: paused !important;
+}
+.intro__cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Only shown for reduced motion: the word, still, then a short fade. */
+.intro__word {
+  display: none;
+}
+.intro.is-still .intro__word {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-family: var(--display);
+  font-size: min(18vw, 30vh, 260px);
+  line-height: 1;
+  color: #f3f3e9;
+}
+.intro.is-still {
+  transition: opacity 0.3s ease;
+}
+.intro.is-still.is-gone {
+  opacity: 0;
+}
+
+/* The back link keeps the 24px line it had as a plain link. */
+.pxb.case__back {
+  margin-block: -6px;
 }
