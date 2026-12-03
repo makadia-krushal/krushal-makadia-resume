@@ -359,16 +359,17 @@ a {
  * from Header.tsx.
  */
 .pxbtn {
-  width: 44px;
-  height: 44px; /* same 44px tap target and centre as the old three-bar button */
+  /* 48px icon: 12px pixels on a 6px gap, 3 x 12 + 2 x 6 */
+  width: 48px;
+  height: 48px;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
   display: grid;
-  grid-template-columns: repeat(3, 5px);
-  grid-auto-rows: 5px;
-  gap: 3px;
+  grid-template-columns: repeat(3, 12px);
+  grid-auto-rows: 12px;
+  gap: 6px;
   place-content: center;
   -webkit-tap-highlight-color: transparent;
 }
@@ -391,16 +392,16 @@ a {
 }
 /* Each edge pixel's way out. */
 .pxbtn__px:nth-child(2) {
-  --out: translateY(-9px);
+  --out: translateY(-18px);
 }
 .pxbtn__px:nth-child(4) {
-  --out: translateX(-9px);
+  --out: translateX(-18px);
 }
 .pxbtn__px:nth-child(6) {
-  --out: translateX(9px);
+  --out: translateX(18px);
 }
 .pxbtn__px:nth-child(8) {
-  --out: translateY(9px);
+  --out: translateY(18px);
 }
 .pxbtn[data-phase="open"] .pxbtn__px:nth-child(even) {
   transform: var(--out) scale(0);
@@ -415,16 +416,16 @@ a {
 /* Hover: the corners lean out by a pixel, a small breath before the click. */
 @media (hover: hover) {
   .pxbtn[data-phase="closed"]:hover .pxbtn__px:nth-child(1) {
-    transform: translate(-1px, -1px);
+    transform: translate(-2px, -2px);
   }
   .pxbtn[data-phase="closed"]:hover .pxbtn__px:nth-child(3) {
-    transform: translate(1px, -1px);
+    transform: translate(2px, -2px);
   }
   .pxbtn[data-phase="closed"]:hover .pxbtn__px:nth-child(7) {
-    transform: translate(-1px, 1px);
+    transform: translate(-2px, 2px);
   }
   .pxbtn[data-phase="closed"]:hover .pxbtn__px:nth-child(9) {
-    transform: translate(1px, 1px);
+    transform: translate(2px, 2px);
   }
 }
 .pxbtn:focus-visible {
@@ -1677,13 +1678,6 @@ a {
   font-size: var(--heading);
   margin-bottom: clamp(30px, 5vw, 70px);
 }
-.sec__title small {
-  display: block;
-  font: 400 12px var(--mono);
-  letter-spacing: 0.08em;
-  color: var(--ink);
-  margin-bottom: 14px;
-}
 
 .rows {
   list-style: none;
@@ -1828,12 +1822,10 @@ a {
    advances the step; elsewhere everything is shown at once. */
 .think {
   --th: clamp(600px, 76svh, 760px);
-}
-.think__label {
-  margin: 0 0 18px;
-  font: 400 12px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  /* Top padding, also used by the pinned desktop height below so the steps
+     keep their full scroll distance whatever the gap is. */
+  --think-pad: var(--gap);
+  padding-top: var(--think-pad);
 }
 .think__title {
   margin: 0;
@@ -2029,7 +2021,7 @@ a {
 
 @media (min-width: 900px) {
   .fx .think {
-    height: calc(150px + var(--th) + 7 * 52svh);
+    height: calc(var(--think-pad) + var(--th) + 7 * 52svh);
     padding-bottom: 0;
   }
   .fx .think__stage {
@@ -2342,21 +2334,6 @@ a {
   }
 }
 
-/* ── Numbers (case-page outcomes, see .nums) ─────────────────────────── */
-
-.stat__n {
-  display: block;
-  font-family: var(--display);
-  font-size: var(--h1);
-  line-height: 0.9;
-  color: var(--red);
-}
-.stat p {
-  margin: 10px 0 6px;
-  font-size: 15px;
-  max-width: 22em;
-}
-
 /* ── Contact / footer ─────────────────────────────────────────────────── */
 
 .contact {
@@ -2451,156 +2428,387 @@ a {
   }
 }
 
-/* ── Case study page ──────────────────────────────────────────────────── */
+/* ── Case study pages ─────────────────────────────────────────────────────────
+   One system for all five case files (app/work/[slug]/page.tsx).
+
+   Spacing steps, each scaling with the screen:
+     --c1  inside a group        (kicker → title, label → value)
+     --c2  between related items (stat to stat, list to note)
+     --c3  between parts of the opening (intro → facts → cover)
+     --c4  between chapters      (cover → outcomes → story → next)
+   Type: title = --heading (80px), intro 24px, body 18px everywhere (paragraphs
+   and lists alike), block headings 40px, labels 12px mono. */
 
 .case {
-  padding: calc(var(--bar) + var(--nav) + 40px) var(--gutter) 0;
+  --c1: clamp(12px, 1.2vw, 16px);
+  --c2: clamp(24px, 2.6vw, 36px);
+  --c3: clamp(44px, 5vw, 72px);
+  --c4: clamp(80px, 10vw, 144px);
+  --body: clamp(16px, 1.25vw, 18px);
+  --rule: rgba(28, 27, 26, 0.16);
+  padding: calc(var(--bar) + var(--nav) + clamp(28px, 3.5vw, 48px)) var(--gutter) 0;
 }
+
+/* Opening */
 .case__back {
-  font: 400 12px var(--mono);
+  display: inline-block;
+  padding: 6px 0;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--red);
   text-decoration: none;
+  transition: transform 0.4s var(--ease);
+}
+@media (hover: hover) {
+  .case__back:hover {
+    transform: translateX(-4px);
+  }
+}
+.case__kicker {
+  margin: var(--c2) 0 0;
+  color: var(--grey);
+  letter-spacing: 0.08em;
 }
 .case h1 {
-  font-size: var(--heading);
-  margin: 18px 0 20px;
+  margin: var(--c1) 0 0;
   max-width: 11em;
+  font-size: var(--heading);
+  text-wrap: balance;
 }
 .case h1 em {
   font-style: normal;
   color: var(--ink);
 }
 .case__dek {
-  font-size: clamp(18px, 2vw, 26px);
-  line-height: 1.3;
-  max-width: 30em;
-  margin: 0 0 30px;
+  margin: clamp(20px, 2.2vw, 32px) 0 0;
+  max-width: 34em;
+  font-size: clamp(18px, 1.7vw, 24px);
+  line-height: 1.4;
+  text-wrap: pretty;
 }
+
+/* Facts: a ruled row of label / value pairs, all on one line on wide screens
+   however many a project has. Smaller screens use a fixed column count, and
+   the last fact stretches to close its row, so every rule runs full width. */
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: var(--c3) 0 0;
   border-top: 1px solid var(--line);
-  margin: 0 0 30px;
+}
+@media (max-width: 999px) {
+  .facts {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .facts div:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+  .facts div:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
 }
 .facts div {
-  padding: 14px 16px 14px 0;
+  padding: 16px 20px 18px 0;
   border-bottom: 1px solid var(--line);
 }
 .facts dt {
-  font: 400 11px var(--mono);
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--red);
 }
 .facts dd {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   font-size: 15px;
+  line-height: 1.45;
 }
+
+/* Cover: a calm 16:9 plate, square-cornered like the homepage pictures. */
 .case__cover {
   position: relative;
-  margin: 0 0 clamp(50px, 8vw, 110px);
-  border-radius: 12px;
+  margin: var(--c3) 0 0;
   overflow: hidden;
 }
 .case__cover .frame {
+  aspect-ratio: 16 / 9;
   filter: grayscale(1) contrast(1.05);
+}
+.case__cover .frame img {
+  height: 100%;
+  object-fit: cover;
 }
 .case__cover figcaption {
   position: absolute;
   left: 14px;
   bottom: 14px;
-  background: var(--spring);
-  font: 400 11px var(--mono);
-  text-transform: uppercase;
+  z-index: 2;
   padding: 7px 9px;
+  background: var(--spring);
+  font: 400 11px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Outcomes: each figure sits on its own rule; the unit is set beside the
+   number at a third of its size, so long units never overflow. */
+.case__outcomes {
+  margin-top: var(--c4);
 }
 .nums {
-  list-style: none;
-  margin: 0 0 clamp(50px, 8vw, 110px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--c2) var(--gutter);
+  margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--gutter);
+  list-style: none;
 }
-.nums .stat__n {
-  font-size: var(--h2);
-}
-.blk {
-  display: grid;
-  grid-template-columns: 120px 1fr 1.4fr;
-  gap: var(--gutter);
-  padding: clamp(24px, 3.4vw, 46px) 0;
+.stat {
+  padding-top: var(--c2);
   border-top: 1px solid var(--line);
 }
-.blk__no {
-  font: 400 12px var(--mono);
+.stat__n {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.14em;
+  font-family: var(--display);
+  font-size: clamp(64px, 7.4vw, 112px);
+  line-height: 0.9;
   color: var(--red);
 }
-.blk h2 {
-  margin: 0;
-  font-family: var(--display);
-  text-transform: uppercase;
-  font-weight: 400;
-  font-size: var(--h7);
+.stat__unit {
+  font-size: 0.3em;
   line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink);
 }
-.blk p {
-  margin: 0 0 14px;
-  font-size: clamp(16px, 1.5vw, 20px);
-  line-height: 1.4;
-  max-width: 34em;
+.stat p {
+  margin: var(--c1) 0 0;
+  max-width: 24em;
+  font-size: 15px;
+  line-height: 1.45;
 }
-.blk mark {
+.case__outnote {
+  margin: var(--c2) 0 0;
+  max-width: 62em;
+  line-height: 1.7;
+  color: var(--grey);
+}
+
+/* Story: numbered blocks on one 2 : 3 grid. */
+.case__story {
+  margin-top: var(--c4);
+}
+.case .blk {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  column-gap: var(--gutter);
+  row-gap: 18px;
+  padding: clamp(28px, 3.4vw, 48px) 0 clamp(36px, 4.4vw, 64px);
+  border-top: 1px solid var(--line);
+}
+.case .blk:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.blk__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.blk__no {
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--red);
+}
+.case .blk h2 {
+  margin: 0;
+  max-width: 12em;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(28px, 2.8vw, 40px);
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+/* The body column starts level with the number, so both columns share a top line. */
+.blk__body {
+  max-width: 40em;
+}
+.blk__body p {
+  margin: 0 0 1em;
+  font-size: var(--body);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.blk__body p:last-child {
+  margin-bottom: 0;
+}
+.blk__body mark {
   background: linear-gradient(transparent 55%, #f7d84a 55%);
   color: inherit;
 }
-.blk ul,
-.blk ol {
+.blk__list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.blk li {
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(28, 27, 26, 0.2);
-  font-size: 17px;
+.blk__list li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--body);
+  line-height: 1.5;
 }
-.blk li b {
+.blk__list li:first-child {
+  padding-top: 0;
+}
+.blk__list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.blk__list li b {
+  margin-right: 0.5em;
   font-family: var(--display);
   font-weight: 400;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
   color: var(--red);
-  margin-right: 8px;
+}
+.blk__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--c2) var(--gutter);
+}
+.blk__sub {
+  margin: 0 0 14px;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+/* Notes still to fill in, and the live link. */
+.case__todo {
+  margin: 12px 0 0;
+}
+.case .blk + .case__todo {
+  margin-top: var(--c3);
 }
 .todo {
   display: inline-block;
   background: #f7d84a;
   padding: 10px 14px;
-  font: 400 12px/1.4 var(--mono);
+  font: 400 12px/1.5 var(--mono);
   text-transform: uppercase;
   transform: rotate(-0.8deg);
 }
 .todo b {
   font-weight: 500;
 }
+.case__live {
+  margin: var(--c3) 0 0;
+}
+
+/* Next case file: the title slides a touch on hover, like the menu links. */
 .case__next {
   display: block;
-  margin: clamp(60px, 9vw, 130px) 0 0;
-  padding: 30px 0 0;
+  margin-top: var(--c4);
+  padding-top: var(--c2);
   border-top: 1px solid var(--line);
   text-decoration: none;
 }
+.case__next-label {
+  color: var(--red);
+  letter-spacing: 0.08em;
+}
 .case__next .display {
+  margin-top: var(--c1);
   font-size: var(--heading);
-  margin-top: 8px;
+  transition:
+    color 0.3s ease,
+    transform 0.6s var(--ease);
 }
-.case__next:hover .display {
-  color: var(--ink);
+@media (hover: hover) {
+  .case__next:hover .display {
+    color: var(--ink);
+    transform: translateX(14px);
+  }
 }
-@media (max-width: 899px) {
-  .blk {
-    grid-template-columns: 1fr;
-    gap: 10px;
+
+/* Load: the opening rises in line by line, then the cover wipes open from the
+   top while the picture settles, the same motion as the homepage plates. */
+@media (prefers-reduced-motion: no-preference) {
+  .case__head > *,
+  .case .facts {
+    animation: case-rise 0.9s var(--ease) both;
+  }
+  .case__back {
+    animation-delay: 0.05s;
+  }
+  .case__kicker {
+    animation-delay: 0.12s;
+  }
+  .case h1 {
+    animation-delay: 0.2s;
+  }
+  .case__dek {
+    animation-delay: 0.32s;
+  }
+  .case .facts {
+    animation-delay: 0.44s;
+  }
+  .case__cover {
+    animation: case-wipe 1.3s var(--ease) 0.5s both;
+  }
+  .case__cover .frame img {
+    animation: case-settle 1.6s var(--ease) 0.5s both;
+  }
+}
+@keyframes case-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes case-wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes case-settle {
+  from {
+    transform: scale(1.1);
+  }
+}
+
+/* Tablet portrait and phones: the story stacks; on phones the facts pair up,
+   the cover is a little taller, and the outcomes run one per row. */
+@media (max-width: 699px) {
+  .case .blk {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 20px;
+  }
+}
+@media (max-width: 599px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* two columns: undo the three-column stretch, then an odd fact out takes the
+     whole last row */
+  .facts div:last-child:nth-child(n) {
+    grid-column: auto;
+  }
+  .facts div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .case__cover .frame {
+    aspect-ratio: 3 / 2;
   }
 }
 
@@ -2644,8 +2852,7 @@ html.px-cursor :is(a[href], button, [role="button"], summary, label, select) * {
 }
 
 /* ── Heading colour ──────────────────────────────────────────────────────────
-   Section headings are red in every state, on every screen. The small bracketed
-   label above some of them stays ink. */
+   Section headings are red in every state, on every screen. */
 .state__copy h2,
 .work__title,
 .sec__title,
@@ -2654,9 +2861,6 @@ html.px-cursor :is(a[href], button, [role="button"], summary, label, select) * {
 .think__a,
 .think__b {
   color: var(--red);
-}
-.sec__title small {
-  color: var(--ink);
 }
 
 /* ══ Responsive: tablet and phone ═══════════════════════════════════════════
@@ -2856,21 +3060,6 @@ html.px-cursor :is(a[href], button, [role="button"], summary, label, select) * {
   }
 }
 
-/* ── Case study pages ── */
-@media (max-width: 599px) {
-  /* the facts sit two to a row instead of one long list */
-  .facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 600px) and (max-width: 899px) {
-  .blk {
-    grid-template-columns: 80px 1fr;
-  }
-  .blk > :nth-child(n + 3) {
-    grid-column: 2;
-  }
-}
 
 /* ── Touch screens ──────────────────────────────────────────────────────────
    Hover effects are kept for mouse and trackpad (see the (hover: hover) blocks

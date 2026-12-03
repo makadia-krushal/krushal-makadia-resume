@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { Contact } from "@/components/site/Sections";
 import { Img } from "@/components/site/Img";
@@ -35,33 +36,44 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/**
+ * One numbered story block: number and heading on the left, the body on the
+ * right (stacked on phones). Every block type shares this frame, so all five
+ * case files read as one system.
+ */
+function Blk({ n, heading, children }: { n: number; heading: string; children: ReactNode }) {
+  return (
+    <section className="blk" data-reveal>
+      <header className="blk__head">
+        <span className="blk__no">{pad(n)}</span>
+        <h2>{heading}</h2>
+      </header>
+      <div className="blk__body">{children}</div>
+    </section>
+  );
+}
+
 function BlockView({ block, n }: { block: Block; n?: number }) {
   switch (block.type) {
     case "text": {
       const [before, after] = block.highlight ? splitOnce(block.body[0], block.highlight) : [block.body[0], ""];
       return (
-        <section className="blk" data-reveal>
-          <span className="blk__no">{pad(n ?? 0)}</span>
-          <h2>{block.heading}</h2>
-          <div>
-            <p>
-              {before}
-              {block.highlight && after !== null && <mark>{block.highlight}</mark>}
-              {after}
-            </p>
-            {block.body.slice(1).map((t) => (
-              <p key={t}>{t}</p>
-            ))}
-          </div>
-        </section>
+        <Blk n={n ?? 0} heading={block.heading}>
+          <p>
+            {before}
+            {block.highlight && after !== null && <mark>{block.highlight}</mark>}
+            {after}
+          </p>
+          {block.body.slice(1).map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </Blk>
       );
     }
     case "list":
       return (
-        <section className="blk" data-reveal>
-          <span className="blk__no">{pad(n ?? 0)}</span>
-          <h2>{block.heading}</h2>
-          <ul>
+        <Blk n={n ?? 0} heading={block.heading}>
+          <ul className="blk__list">
             {block.items.map((it) => (
               <li key={it.body}>
                 {it.title && <b>{it.title}</b>}
@@ -69,14 +81,12 @@ function BlockView({ block, n }: { block: Block; n?: number }) {
               </li>
             ))}
           </ul>
-        </section>
+        </Blk>
       );
     case "steps":
       return (
-        <section className="blk" data-reveal>
-          <span className="blk__no">{pad(n ?? 0)}</span>
-          <h2>{block.heading}</h2>
-          <ol>
+        <Blk n={n ?? 0} heading={block.heading}>
+          <ol className="blk__list">
             {block.steps.map((s, i) => (
               <li key={s.title}>
                 <b>{pad(i + 1)}</b>
@@ -84,30 +94,28 @@ function BlockView({ block, n }: { block: Block; n?: number }) {
               </li>
             ))}
           </ol>
-        </section>
+        </Blk>
       );
     case "split":
       return (
-        <section className="blk" data-reveal>
-          <span className="blk__no">{pad(n ?? 0)}</span>
-          <h2>{block.heading}</h2>
-          <div>
+        <Blk n={n ?? 0} heading={block.heading}>
+          <div className="blk__cols">
             {block.columns.map((c) => (
-              <ul key={c.title} style={{ marginBottom: 18 }}>
-                <li>
-                  <b>{c.title}</b>
-                </li>
-                {c.items.map((it) => (
-                  <li key={it}>{it}</li>
-                ))}
-              </ul>
+              <div key={c.title}>
+                <h3 className="blk__sub">{c.title}</h3>
+                <ul className="blk__list">
+                  {c.items.map((it) => (
+                    <li key={it}>{it}</li>
+                  ))}
+                </ul>
+              </div>
             ))}
           </div>
-        </section>
+        </Blk>
       );
     case "todo":
       return (
-        <p data-reveal style={{ margin: "0 0 18px" }}>
+        <p className="case__todo" data-reveal>
           <span className="todo">
             <b>To add:</b> {block.text}
           </span>
@@ -135,17 +143,19 @@ export default async function WorkPage({ params }: Params) {
   return (
     <>
       <main id="main" className="case">
-        <a className="case__back" href="/#work">
-          [ ← all work ]
-        </a>
-        <p className="mono" style={{ margin: "26px 0 0", color: "var(--grey)" }}>
-          {study.kicker}
-        </p>
-        <h1 className="display">
-          {study.headline.before} <em>{study.headline.mark}</em>
-          {study.headline.after ? ` ${study.headline.after}` : null}
-        </h1>
-        <p className="case__dek">{study.dek}</p>
+        {/* Opening: back link, kicker, title, intro and facts rise in one after
+            another on load (see "Case study page" in globals.css). */}
+        <header className="case__head">
+          <a className="case__back" href="/#work">
+            [ ← all work ]
+          </a>
+          <p className="mono case__kicker">{study.kicker}</p>
+          <h1 className="display">
+            {study.headline.before} <em>{study.headline.mark}</em>
+            {study.headline.after ? ` ${study.headline.after}` : null}
+          </h1>
+          <p className="case__dek">{study.dek}</p>
+        </header>
 
         <dl className="facts">
           {[
@@ -163,35 +173,41 @@ export default async function WorkPage({ params }: Params) {
           ))}
         </dl>
 
-        <figure className="case__cover" style={{ margin: "0 0 clamp(50px, 8vw, 110px)" }}>
+        <figure className="case__cover">
           <Img asset={study.cover.asset} sizes="(max-width: 900px) 92vw, 1400px" priority />
           <figcaption>{study.note}</figcaption>
         </figure>
 
-        <ul className="nums">
-          {project.outcomes.map((o) => (
-            <li key={o.label} className="stat" data-reveal>
-              <span className="stat__n" data-count data-to={o.value} data-prefix={o.prefix ?? ""} data-suffix={o.suffix}>
-                {o.prefix}
-                {o.value}
-                {o.suffix}
-              </span>
-              <p>{o.label}</p>
-            </li>
-          ))}
-        </ul>
-        {project.outcomeNote && !project.outcomeNote.startsWith("To add:") && (
-          <p className="mono" style={{ margin: "-40px 0 60px" }}>
-            {project.outcomeNote}
-          </p>
-        )}
+        {/* Outcomes: the figure counts up in display type; its unit sits beside it
+            at a smaller size, so long words like "touchpoints" never overflow. */}
+        <section className="case__outcomes" aria-label="Outcomes">
+          <ul className="nums">
+            {project.outcomes.map((o) => (
+              <li key={o.label} className="stat" data-reveal>
+                <span className="stat__n">
+                  {o.prefix}
+                  <span data-count data-to={o.value}>
+                    {o.value}
+                  </span>
+                  {o.suffix && <span className="stat__unit">{o.suffix.trim()}</span>}
+                </span>
+                <p>{o.label}</p>
+              </li>
+            ))}
+          </ul>
+          {project.outcomeNote && !project.outcomeNote.startsWith("To add:") && (
+            <p className="mono case__outnote">{project.outcomeNote}</p>
+          )}
+        </section>
 
-        {study.blocks.map((b, i) => {
-          if ("heading" in b && b.heading) n += 1;
-          return <BlockView key={i} block={b} n={n} />;
-        })}
+        <div className="case__story">
+          {study.blocks.map((b, i) => {
+            if ("heading" in b && b.heading) n += 1;
+            return <BlockView key={i} block={b} n={n} />;
+          })}
+        </div>
         {project.link && (
-          <p style={{ marginTop: 30 }}>
+          <p className="case__live">
             <a className="bracket" href={project.link.href} target="_blank" rel="noopener noreferrer">
               see it live: {project.link.label}
             </a>
@@ -199,9 +215,7 @@ export default async function WorkPage({ params }: Params) {
         )}
 
         <a className="case__next" href={`/work/${next.id}`}>
-          <span className="mono" style={{ color: "var(--red)" }}>
-            [ next case file ]
-          </span>
+          <span className="mono case__next-label">[ next case file ]</span>
           <p className="display">{next.name}</p>
         </a>
       </main>

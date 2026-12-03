@@ -204,7 +204,6 @@ export function Journey() {
   return (
     <section id="journey" className="sec" aria-labelledby="journey-title">
       <h2 id="journey-title" className="display sec__title" data-reveal>
-        <small>[ 02 · the journey so far ]</small>
         From fixing pixels to shaping the bigger picture.
       </h2>
       <ol className="rows">
@@ -280,7 +279,6 @@ export function Think() {
     <section id="think" className="sec think" aria-labelledby="think-title">
       <div className="think__stage">
         <div className="think__intro">
-          <p className="think__label">[ 04 · how i think ]</p>
           <h2 id="think-title" className="display think__title" data-reveal>
             <span className="think__a">{headline.before}</span> <span className="think__b">{headline.highlight}</span>
           </h2>
@@ -322,7 +320,6 @@ export function Toolkit() {
   return (
     <section id="toolkit" className="sec" aria-labelledby="toolkit-title">
       <h2 id="toolkit-title" className="display sec__title" data-reveal>
-        <small>[ 05 · the toolkit, no percentage bars ]</small>
         Five drawers of things I use.
       </h2>
       <div data-reveal>
