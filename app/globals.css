@@ -431,6 +431,66 @@ a {
   z-index: -1;
   pointer-events: none;
 }
+/*
+ * Status note: a small designer's note centred in the header bar, with one red
+ * pixel that breathes slowly. Muted grey mono, no box, no banner. Each sentence
+ * stays whole, so narrow screens show it on two short lines. It steps aside
+ * while the menu is open.
+ */
+.status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  /* Leaves room for the logo and the menu button on either side. */
+  max-width: calc(100% - 2 * var(--gutter) - 2 * 72px);
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font: 400 11px / 1.5 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--grey);
+  text-wrap: balance;
+  transition: opacity 0.3s ease;
+}
+.status__part {
+  display: inline-block;
+  white-space: nowrap;
+}
+.status__px {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--red);
+  /* Sits on the x-height of the first line. */
+  transform: translateY(-1px);
+  animation: status-pulse 2.8s ease-in-out infinite;
+}
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+.status.is-away {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .status {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status__px {
+    animation: none;
+  }
+}
+
 .logo {
   font-family: var(--hand);
   font-weight: 700;
@@ -2579,11 +2639,169 @@ a {
   text-transform: uppercase;
   color: var(--grey);
 }
-/* Only the copyright is left: keep it right-aligned where it sat at the end of
-   the line, and on the left on narrow screens, where it used to wrap. */
-@media (min-width: 700px) {
-  .contact__legal {
-    justify-content: flex-end;
+/* The sign-off sits on the left, the copyright on the right; on narrow screens
+   the copyright wraps under it, also on the left. */
+.contact__legal {
+  align-items: center;
+}
+
+/* ── Footer sign-off (components/site/Signoff.tsx) ──────────────────────
+   "Handmade with ♥ and 🧠 and 🤖", the marks drawn as pixel glyphs. One
+   unit of a glyph is --p px, so every square lands on whole pixels.
+   Timeline once ScrollFX adds .in: each glyph's squares pop in one by one
+   from --at (heart, then brain, then robot); from 2.2s they idle. */
+.signoff {
+  margin: 0;
+}
+.signoff__line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.signoff__pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.so {
+  --p: 2px;
+  position: relative;
+  display: inline-block;
+  padding: 4px 2px; /* a slightly larger hover target */
+  margin: -4px -2px;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.so svg {
+  display: block;
+  width: calc(var(--w) * var(--p));
+  height: calc(var(--h) * var(--p));
+  overflow: visible;
+}
+.so rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.so--heart .x { fill: var(--red); }
+.so--heart .c { fill: var(--spring); }
+.so--brain .x,
+.so--brain .s,
+.so--robot .x { fill: var(--ink); }
+.so--robot .r { fill: var(--red); }
+.so--robot .e { fill: var(--spring); }
+
+/* What each mark stands for, shown on hover or tap. */
+.so::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  translate: -50% 4px;
+  padding: 3px 6px;
+  white-space: nowrap;
+  font: 500 10px var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--spring);
+  background: var(--ink);
+  clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, translate 0.28s var(--ease);
+}
+.so.is-poke::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (hover: hover) {
+  .so:hover::after {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+
+/* Entrance: squares hidden until the line is revealed, then popped in on a
+   three-frame step (0, half, whole) so they snap like pixels. */
+.fx .signoff:not(.in) .so rect {
+  transform: scale(0);
+}
+.fx .signoff.in .so rect {
+  animation: so-pop 0.3s steps(3, jump-none) calc(var(--at) + var(--i) * 14ms) both;
+}
+
+/* Idle, after the entrance. Each list keeps the pop first so it still plays. */
+.fx .signoff.in .so--heart svg {
+  animation: so-beat 2.6s steps(1, end) 2.2s infinite;
+}
+.fx .signoff.in .so--brain .s {
+  animation:
+    so-pop 0.3s steps(3, jump-none) calc(var(--at) + var(--i) * 14ms) both,
+    so-spark 3.6s steps(1, end) calc(2.2s + var(--k) * 1.2s) infinite;
+}
+.fx .signoff.in .so--robot .r {
+  animation:
+    so-pop 0.3s steps(3, jump-none) calc(var(--at) + var(--i) * 14ms) both,
+    so-light 1.8s steps(1, end) 2.2s infinite;
+}
+.fx .signoff.in .so--robot .e {
+  animation:
+    so-pop 0.3s steps(3, jump-none) calc(var(--at) + var(--i) * 14ms) both,
+    so-blink 4.4s steps(1, end) 2.6s infinite;
+}
+
+/* Awake (hover or tap): the heart races, the brain's sparks run in quick
+   turn, and the robot powers up: red eyes, fast antenna. */
+@media (hover: hover) {
+  .fx .signoff.in .so--heart:hover svg { animation: so-beat 0.9s steps(1, end) infinite; }
+  .fx .signoff.in .so--brain:hover .s {
+    animation-duration: 0.3s, 0.9s;
+    animation-delay: calc(var(--at) + var(--i) * 14ms), calc(var(--k) * 0.3s);
+  }
+  .fx .signoff.in .so--robot:hover .r { animation-duration: 0.3s, 0.4s; }
+  .fx .signoff.in .so--robot:hover .e { animation: none; fill: var(--red); }
+}
+.fx .signoff.in .so--heart.is-poke svg { animation: so-beat 0.9s steps(1, end) infinite; }
+.fx .signoff.in .so--brain.is-poke .s {
+  animation-duration: 0.3s, 0.9s;
+  animation-delay: calc(var(--at) + var(--i) * 14ms), calc(var(--k) * 0.3s);
+}
+.fx .signoff.in .so--robot.is-poke .r { animation-duration: 0.3s, 0.4s; }
+.fx .signoff.in .so--robot.is-poke .e { animation: none; fill: var(--red); }
+
+@keyframes so-pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+/* lub-dub, then rest */
+@keyframes so-beat {
+  0% { transform: scale(1); }
+  8% { transform: scale(1.18); }
+  16% { transform: scale(1); }
+  24% { transform: scale(1.1); }
+  32%, 100% { transform: scale(1); }
+}
+@keyframes so-spark {
+  0% { fill: var(--red); }
+  12%, 100% { fill: var(--ink); }
+}
+@keyframes so-light {
+  0% { fill: var(--red); }
+  55%, 100% { fill: var(--ink); }
+}
+@keyframes so-blink {
+  0% { fill: var(--spring); }
+  94% { fill: var(--ink); }
+  97%, 100% { fill: var(--spring); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so rect,
+  .so svg {
+    animation: none !important;
+    transform: none !important;
+  }
+  .so::after {
+    transition: none;
   }
 }
 .contact__big {
@@ -2613,9 +2831,9 @@ a {
 
    Spacing steps, each scaling with the screen:
      --c1  inside a group        (kicker → title, label → value)
-     --c2  between related items (stat to stat, list to note)
+     --c2  between related items (list to note)
      --c3  between parts of the opening (intro → facts → cover)
-     --c4  between chapters      (cover → outcomes → story → next)
+     --c4  between chapters      (cover → story → next)
    Type: title = --heading (80px), intro 24px, body 18px everywhere (paragraphs
    and lists alike), block headings 40px, labels 12px mono. */
 
@@ -2641,16 +2859,28 @@ a {
   font-size: var(--heading);
   text-wrap: balance;
 }
+/* One-line headline (set per case study): from 1024px up the size shrinks from
+   the usual heading size just enough for the whole line to fit the content
+   width (viewport minus both gutters, with room for a scrollbar). It is not
+   forced with nowrap, so a wider fallback font wraps instead of overflowing. */
+@media (min-width: 1024px) {
+  .case h1.case__h1--line {
+    max-width: none;
+    font-size: min(var(--heading), (100vw - 2 * var(--gutter) - 24px) / var(--line-em));
+  }
+}
 .case h1 em {
   font-style: normal;
   color: var(--ink);
 }
 .case__dek {
   margin: clamp(20px, 2.2vw, 32px) 0 0;
-  max-width: 34em;
+  /* Wide enough that the longest intro (Laracon, needs 38.5em) sets in two
+     lines from tablet up; balance keeps the two lines close in length. */
+  max-width: 40em;
   font-size: clamp(18px, 1.7vw, 24px);
   line-height: 1.4;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 /* Facts: a ruled row of label / value pairs, all on one line on wide screens
@@ -2715,52 +2945,6 @@ a {
   font: 400 11px/1.2 var(--mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-
-/* Outcomes: each figure sits on its own rule; the unit is set beside the
-   number at a third of its size, so long units never overflow. */
-.case__outcomes {
-  margin-top: var(--c4);
-}
-.nums {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: var(--c2) var(--gutter);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.stat {
-  padding-top: var(--c2);
-  border-top: 1px solid var(--line);
-}
-.stat__n {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 0.14em;
-  font-family: var(--display);
-  font-size: clamp(64px, 7.4vw, 112px);
-  line-height: 0.9;
-  color: var(--red);
-}
-.stat__unit {
-  font-size: 0.3em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.stat p {
-  margin: var(--c1) 0 0;
-  max-width: 24em;
-  font-size: 15px;
-  line-height: 1.45;
-}
-.case__outnote {
-  margin: var(--c2) 0 0;
-  max-width: 62em;
-  line-height: 1.7;
-  color: var(--grey);
 }
 
 /* Story: numbered blocks on one 2 : 3 grid. */
@@ -2953,7 +3137,7 @@ a {
 }
 
 /* Tablet portrait and phones: the story stacks; on phones the facts pair up,
-   the cover is a little taller, and the outcomes run one per row. */
+   the cover is a little taller. */
 @media (max-width: 699px) {
   .case .blk {
     grid-template-columns: minmax(0, 1fr);

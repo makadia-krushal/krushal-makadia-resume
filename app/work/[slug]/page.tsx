@@ -151,7 +151,10 @@ export default async function WorkPage({ params }: Params) {
             all work
           </PxButton>
           <p className="mono case__kicker">{study.kicker}</p>
-          <h1 className="display">
+          <h1
+            className={`display${study.headlineLineEm ? " case__h1--line" : ""}`}
+            style={study.headlineLineEm ? ({ "--line-em": study.headlineLineEm } as React.CSSProperties) : undefined}
+          >
             {study.headline.before} <em>{study.headline.mark}</em>
             {study.headline.after ? ` ${study.headline.after}` : null}
           </h1>
@@ -178,28 +181,6 @@ export default async function WorkPage({ params }: Params) {
           <Img asset={study.cover.asset} sizes="(max-width: 900px) 92vw, 1400px" priority />
           <figcaption>{study.note}</figcaption>
         </figure>
-
-        {/* Outcomes: the figure counts up in display type; its unit sits beside it
-            at a smaller size, so long words like "touchpoints" never overflow. */}
-        <section className="case__outcomes" aria-label="Outcomes">
-          <ul className="nums">
-            {project.outcomes.map((o) => (
-              <li key={o.label} className="stat" data-reveal>
-                <span className="stat__n">
-                  {o.prefix}
-                  <span data-count data-to={o.value}>
-                    {o.value}
-                  </span>
-                  {o.suffix && <span className="stat__unit">{o.suffix.trim()}</span>}
-                </span>
-                <p>{o.label}</p>
-              </li>
-            ))}
-          </ul>
-          {project.outcomeNote && !project.outcomeNote.startsWith("To add:") && (
-            <p className="mono case__outnote">{project.outcomeNote}</p>
-          )}
-        </section>
 
         <div className="case__story">
           {study.blocks.map((b, i) => {

@@ -14,6 +14,7 @@ import {
 } from "@/content/profile";
 import { Drawers, FollowLink, SceneFrame } from "./Client";
 import { PxButton } from "./PxButton";
+import { Signoff } from "./Signoff";
 import { Img } from "./Img";
 import { PixelPortrait } from "./PixelPortrait";
 import { Km } from "./Km";
@@ -372,6 +373,7 @@ export function Contact() {
         </ul>
       </div>
       <div className="contact__legal">
+        <Signoff />
         <span>© {new Date().getFullYear()} {profile.name}, all rights reserved.</span>
       </div>
       <span className="contact__big" aria-hidden="true">

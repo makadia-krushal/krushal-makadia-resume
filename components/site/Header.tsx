@@ -150,6 +150,15 @@ export function Header() {
     <>
       <header className="head">
         <Km />
+        {/* A quiet designer's note that the site is still being polished. Each
+            sentence is kept whole, so phones show it on two short lines. */}
+        <p className={`status${phase !== "closed" ? " is-away" : ""}`}>
+          <i className="status__px" aria-hidden="true" />
+          <span>
+            <span className="status__part">still aligning a few pixels.</span>{" "}
+            <span className="status__part">feel free to explore.</span>
+          </span>
+        </p>
         <button
           ref={btn}
           className="pxbtn"

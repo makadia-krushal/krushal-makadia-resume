@@ -29,6 +29,13 @@ export type CaseStudy = {
   kicker: string;
   /** Headline; the `mark` part gets the highlighter. */
   headline: { before: string; mark: string; after?: string };
+  /**
+   * Optional: keep the headline on one line on screens 1024px and wider. The
+   * value is the headline's width in em in the display face (measured, plus a
+   * little slack); the size shrinks from 80px just enough to fit. Smaller
+   * screens wrap as usual.
+   */
+  headlineLineEm?: number;
   dek: string;
   cover: Figure;
   /** Hand-written margin note beside the cover. */
@@ -44,6 +51,7 @@ export const caseStudies: CaseStudy[] = [
     slug: "laracon",
     kicker: "Case file 01 · Laracon India · Event design",
     headline: { before: "One identity,", mark: "from the website to the stage" },
+    headlineLineEm: 18.6,
     dek: "I lead the complete visual identity for Laracon India 2026 and 2027, an international Laravel developer conference, across digital and on-ground touchpoints.",
     cover: { asset: "laraconMain", caption: TEMP },
     note: "screen → badge → stage",
