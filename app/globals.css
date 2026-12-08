@@ -764,11 +764,13 @@ a {
   gap: 16px;
   font-family: var(--display);
   text-transform: uppercase;
-  font-size: clamp(44px, 9vw, 120px);
-  line-height: 1;
+  /* Sized by width and by height: seven rows (0.94em line + 6px padding each)
+     always fit between the header and the bottom padding, so nothing scrolls. */
+  font-size: clamp(26px, min(11vw, (100dvh - var(--bar) - var(--nav) - 52px - 42px) / 6.7), 104px);
+  line-height: 0.94;
   color: var(--menu-text);
   text-decoration: none;
-  padding: 4px 0;
+  padding: 3px 0;
   transition: color 0.2s, transform 0.4s var(--ease);
 }
 @media (hover: hover) {
@@ -3264,8 +3266,14 @@ button {
 }
 html.is-loading {
   overflow: hidden;
-  /* paints the kept scrollbar gutter too, so the whole window is ink */
-  background: #1c1b1a;
+  /* Only the kept scrollbar gutter (outside the root box) turns ink; the page
+     area itself stays cream. A plain ink background would also show above the
+     body, whose box starts below the hero's collapsed top margin, and that band
+     flashed dark under the header fade as the tiles cleared. */
+  background: #1c1b1a linear-gradient(var(--spring), var(--spring)) no-repeat;
+}
+html.is-loading.is-revealing {
+  background: var(--spring);
 }
 html.is-loading .intro {
   display: block;
@@ -3304,6 +3312,9 @@ html.is-loading body *::after {
   font-size: min(18vw, 30vh, 260px);
   line-height: 1;
   color: #f3f3e9;
+}
+.intro__bang {
+  color: var(--red);
 }
 .intro.is-still {
   transition: opacity 0.3s ease;

@@ -1,8 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { nav } from "@/content/profile";
+import { nav as sections, profile } from "@/content/profile";
 import { Km } from "./Km";
+
+/** Menu items: the page sections, with the resume PDF (opens in a new tab)
+    just before "Say hi", which stays last. */
+type Item = { key: string; title: string; href: string; external?: boolean };
+const sectionItems: Item[] = sections.map((s) => ({ key: s.id, title: s.title, href: `/#${s.id}` }));
+const nav: Item[] = [
+  ...sectionItems.slice(0, -1),
+  { key: "resume", title: "Resume", href: profile.links.resume, external: true },
+  ...sectionItems.slice(-1),
+];
 
 /*
  * Logo + pixel menu.
@@ -183,8 +193,13 @@ export function Header() {
         )}
         <ol>
           {nav.map((n, i) => (
-            <li key={n.id} style={{ ["--li" as string]: i }}>
-              <a href={`/#${n.id}`} onClick={closeMenu} tabIndex={open ? 0 : -1}>
+            <li key={n.key} style={{ ["--li" as string]: i }}>
+              <a
+                href={n.href}
+                onClick={closeMenu}
+                tabIndex={open ? 0 : -1}
+                {...(n.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
                 {n.title}
                 <small>{String(i + 1).padStart(2, "0")}</small>
               </a>

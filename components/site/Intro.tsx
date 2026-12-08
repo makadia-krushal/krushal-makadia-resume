@@ -22,6 +22,7 @@ const BG = "#1c1b1a";
 const TEXT = "#f3f3e9";
 const RED = "#e33529";
 const WORD = "Welcome!";
+const LEAD = "Welcome"; // everything before the "!", which is drawn in red
 
 // Timeline in ms, from the first frame.
 const FORM_AT = 120; // first text pixel starts
@@ -39,7 +40,7 @@ const EASE_OUT = (t: number) => 1 - Math.pow(1 - t, 4);
 const EASE_IN = (t: number) => t * t * t;
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 
-type Px = { x: number; y: number; d: number; ox: number; oy: number; d2: number; vx: number; vy: number; red: boolean };
+type Px = { x: number; y: number; d: number; ox: number; oy: number; d2: number; vx: number; vy: number; red: boolean; bang: boolean };
 type Tile = { x: number; y: number; d: number; red: boolean };
 
 function finish(el: HTMLElement | null) {
@@ -49,6 +50,7 @@ function finish(el: HTMLElement | null) {
     n.removeAttribute("inert");
     n.removeAttribute("data-intro-inert");
   });
+  root.classList.remove("is-revealing");
   if (root.classList.contains("is-loading")) {
     root.classList.remove("is-loading");
     window.dispatchEvent(new Event("intro:done"));
@@ -139,6 +141,21 @@ export function Intro() {
       o.fillStyle = "#000";
       o.fillText(WORD, cols / 2, rows / 2);
       const data = o.getImageData(0, 0, cols, rows).data;
+      const on = (x: number, y: number) => data[(y * cols + x) * 4 + 3] > 112;
+
+      // Where the "!" begins: the end of "Welcome", nudged to the nearest empty
+      // column so no pixel of the "e" or the "!" lands on the wrong side.
+      const fullW = o.measureText(WORD).width;
+      const edge = Math.round(cols / 2 - fullW / 2 + o.measureText(LEAD).width);
+      const empty = (x: number) => {
+        for (let y = 0; y < rows; y++) if (on(x, y)) return false;
+        return true;
+      };
+      let bangFrom = edge;
+      for (let i = 0; i <= 3; i++) {
+        if (edge - i >= 0 && empty(edge - i)) { bangFrom = edge - i; break; }
+        if (edge + i < cols && empty(edge + i)) { bangFrom = edge + i; break; }
+      }
 
       const lit: [number, number][] = [];
       let x0 = cols;
@@ -147,7 +164,7 @@ export function Intro() {
       let y1 = 0;
       for (let y = 0; y < rows; y++)
         for (let x = 0; x < cols; x++)
-          if (data[(y * cols + x) * 4 + 3] > 112) {
+          if (on(x, y)) {
             lit.push([x, y]);
             x0 = Math.min(x0, x);
             x1 = Math.max(x1, x);
@@ -174,6 +191,7 @@ export function Intro() {
           vx: (Math.random() - 0.5) * cell * 5,
           vy: -cell * (2 + Math.random() * 6),
           red: Math.random() > 0.92,
+          bang: x > bangFrom,
         };
       });
 
@@ -209,9 +227,10 @@ export function Intro() {
     };
 
     const drawWord = (now: number) => {
-      ctx.fillStyle = TEXT;
       for (const p of px) {
         if (now < p.d) continue;
+        // The "!" is red from its first pixel to its last.
+        ctx.fillStyle = p.bang ? RED : TEXT;
         let x = p.x;
         let y = p.y;
         let s = cell;
@@ -235,7 +254,6 @@ export function Intro() {
         }
         const h = (cell - s) / 2;
         rect(x + h, y + h, s, s);
-        ctx.fillStyle = TEXT;
       }
       ctx.globalAlpha = 1;
     };
@@ -266,6 +284,8 @@ export function Intro() {
       ctx.clearRect(0, 0, cv.width, cv.height);
       drawTiles(now);
       drawWord(now);
+      // The scrollbar gutter (outside the canvas) clears with the edge tiles.
+      if (now >= TILES_AT + SPREAD * 0.75) root.classList.add("is-revealing");
       if (now >= END) {
         stop();
         return;
@@ -328,7 +348,13 @@ export function Intro() {
   return (
     <div ref={wrap} className="intro" aria-hidden="true">
       <canvas ref={canvas} className="intro__cv" />
-      <p className="intro__word">{WORD}</p>
+      {/* Static word for reduced motion; one inner span keeps it a single grid item. */}
+      <p className="intro__word">
+        <span>
+          {LEAD}
+          <span className="intro__bang">{WORD.slice(LEAD.length)}</span>
+        </span>
+      </p>
     </div>
   );
 }
