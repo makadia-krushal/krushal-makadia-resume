@@ -85,8 +85,8 @@ export const assets = {
   shopMain: temp("1556742049-0cfed4f6a45d", "the e-commerce redesign screens", 1600, 1000),
   shopDetail: temp("1556742502-ec7c0e9f34b1", "an e-commerce product page detail", 900, 675),
 
-  vistaMain: temp("1560448204-e02f11c3d0e2", "a Vista 60 virtual property tour", 1600, 1000),
-  vistaDetail: temp("1512917774080-9991f1c4c750", "a Vista 60 amenities or floor-plan view", 900, 675),
+  vistaMain: temp("1560448204-e02f11c3d0e2", "a Vista 360° virtual property tour", 1600, 1000),
+  vistaDetail: temp("1512917774080-9991f1c4c750", "a Vista 360° amenities or floor-plan view", 900, 675),
 
   posMain: temp("1517248135467-4c7edcad34c4", "the restaurant order-management and POS screens", 1600, 1000),
   posDetail: temp("1414235077428-338989a2e8c0", "a POS hardware touchpoint", 900, 675),

@@ -104,24 +104,31 @@ function Glyph({ kind, label, rows, at }: { kind: Kind; label: string; rows: str
   );
 }
 
-export function Signoff() {
+/**
+ * In the footer (the default) the line plays when it scrolls into view. In the
+ * menu (`menu`) it is drawn for the black panel and plays each time the menu
+ * opens: `active` adds the same "in" class ScrollFX would, and `delay` (s)
+ * holds the pixels back until the menu links have risen in.
+ */
+export function Signoff({ menu = false, active = false, delay = 0 }: { menu?: boolean; active?: boolean; delay?: number }) {
+  const cls = menu ? `signoff signoff--menu${active ? " in" : ""}` : "signoff";
   return (
-    <p className="signoff" data-reveal>
+    <p className={cls} {...(menu ? {} : { "data-reveal": true })}>
       <span className="sr-only">Handmade with love, thinking and a little AI.</span>
       <span className="signoff__line" aria-hidden="true">
         {/* Each word stays with its mark, so a narrow screen never leaves a
             mark alone on a line. */}
         <span className="signoff__pair">
           Handmade with
-          <Glyph {...GLYPHS[0]} at={0.25} />
+          <Glyph {...GLYPHS[0]} at={delay + 0.25} />
         </span>
         <span className="signoff__pair">
           and
-          <Glyph {...GLYPHS[1]} at={0.6} />
+          <Glyph {...GLYPHS[1]} at={delay + 0.6} />
         </span>
         <span className="signoff__pair">
           and
-          <Glyph {...GLYPHS[2]} at={0.95} />
+          <Glyph {...GLYPHS[2]} at={delay + 0.95} />
         </span>
       </span>
     </p>

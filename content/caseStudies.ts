@@ -155,12 +155,12 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
 
-  /* ── 04 · Vista 60 virtual property experiences ───────────────────── */
+  /* ── 04 · Vista 360° virtual property experiences ───────────────────── */
   {
     slug: "vista60",
     kicker: "Case file 04 · Unada Labs · Real estate",
     headline: { before: "Walk the property", mark: "before you visit it" },
-    dek: "Immersive Vista 60 virtual property experiences that let prospective buyers explore real-estate projects digitally before visiting the site.",
+    dek: "Immersive Vista 360° virtual property experiences that let prospective buyers explore real-estate projects digitally before visiting the site.",
     cover: { asset: "vistaMain", caption: TEMP },
     note: "sky-high → interiors → amenities",
     blocks: [
@@ -168,7 +168,7 @@ export const caseStudies: CaseStudy[] = [
         type: "text",
         heading: "The brief",
         body: [
-          "At Unada Labs I designed and contributed to Vista 60, immersive virtual property experiences. They let buyers explore a real-estate project digitally before they ever stand on the actual site.",
+          "At Unada Labs I designed and contributed to Vista 360°, immersive virtual property experiences. They let buyers explore a real-estate project digitally before they ever stand on the actual site.",
           "The experiences covered sky-high views, apartments, interiors, amenities, floor layouts and property environments, held together by intuitive navigation and visual storytelling.",
         ],
         highlight: "intuitive navigation and visual storytelling",

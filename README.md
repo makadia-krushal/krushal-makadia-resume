@@ -39,7 +39,7 @@ These are not in the resume, so they show as yellow "To add" notes:
 
 - Your own portrait and real project visuals (see above).
 - Story placeholder: the moment you chose design.
-- Client names, screens and results for each case file (Laracon India, credentialing platform, e-commerce redesign, Vista 60, Zorior).
+- Client names, screens and results for each case file (Laracon India, credentialing platform, e-commerce redesign, Vista 360°, Zorior).
 - `public/Krushal_Makadia_UIUX_4Years.pdf` contains a phone number. Consider a public version without it.
 - Dates: the resume's PDF text is partly garbled; the site reads ViitorCloud as Aug 2025 – Present and Unada Labs as Mar 2025 – Aug 2025. Check them.
 

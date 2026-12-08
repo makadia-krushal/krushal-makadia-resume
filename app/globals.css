@@ -700,7 +700,9 @@ a {
   position: fixed;
   inset: 0;
   z-index: 45;
-  padding: calc(var(--bar) + var(--nav) + 20px) var(--gutter) 32px;
+  /* Room under the links for the bottom bar (.menu__bar). */
+  --menu-foot: 72px;
+  padding: calc(var(--bar) + var(--nav) + 20px) var(--gutter) var(--menu-foot);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -788,11 +790,11 @@ a {
 }
 /* Links rise in one by one once the tiles have covered the screen, and leave
    last-first (quickly) before the tiles collapse. */
-.menu li {
+.menu ol li {
   opacity: 0;
   transform: translateY(28px);
 }
-.menu.is-open li {
+.menu.is-open ol li {
   opacity: 1;
   transform: none;
   transition:
@@ -800,7 +802,7 @@ a {
     transform 0.8s var(--ease);
   transition-delay: calc(var(--links-in) + var(--li) * var(--link-step));
 }
-.menu.is-closing li {
+.menu.is-closing ol li {
   opacity: 0;
   transform: translateY(-12px);
   transition:
@@ -810,7 +812,7 @@ a {
 }
 @media (prefers-reduced-motion: reduce) {
   .pxbtn__px,
-  .menu li {
+  .menu ol li {
     transition: none !important;
   }
   .menu__px i {
@@ -818,15 +820,15 @@ a {
     transform: none;
   }
 }
-.menu li a {
+.menu ol li a {
   display: flex;
   align-items: baseline;
   gap: 16px;
   font-family: var(--display);
   text-transform: uppercase;
   /* Sized by width and by height: seven rows (0.94em line + 6px padding each)
-     always fit between the header and the bottom padding, so nothing scrolls. */
-  font-size: clamp(26px, min(11vw, (100dvh - var(--bar) - var(--nav) - 52px - 42px) / 6.7), 104px);
+     always fit between the header and the bottom bar, so nothing scrolls. */
+  font-size: clamp(26px, min(11vw, (100dvh - var(--bar) - var(--nav) - 20px - var(--menu-foot) - 48px) / 6.7), 104px);
   line-height: 0.94;
   color: var(--menu-text);
   text-decoration: none;
@@ -834,19 +836,95 @@ a {
   transition: color 0.2s, transform 0.4s var(--ease);
 }
 @media (hover: hover) {
-  .menu li a:hover {
+  .menu ol li a:hover {
     color: var(--red);
     transform: translateX(14px);
   }
 }
-.menu li a:focus-visible {
+.menu ol li a:focus-visible {
   color: var(--red);
   outline: 2px solid var(--red);
   outline-offset: 6px;
 }
-.menu li a small {
+.menu ol li a small {
   font: 400 12px var(--mono);
   color: var(--menu-muted);
+}
+
+/*
+ * Bottom bar: where to find me on the left, the handmade sign-off on the right
+ * (the footer's pixel glyphs, drawn cream on the black panel). It rises in just
+ * after the last link, its glyphs then pop in pixel by pixel, and it leaves
+ * with the links when the menu closes. Phones stack the two rows.
+ */
+.menu__bar {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--menu-muted);
+  opacity: 0;
+  transform: translateY(14px);
+}
+.menu.is-open .menu__bar {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s var(--ease);
+  transition-delay: var(--bar-in);
+}
+.menu.is-closing .menu__bar {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.26s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.menu__social {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  margin: 0;
+  padding: 0;
+}
+.menu__social a {
+  padding: 8px 0; /* a taller tap target, same line */
+  margin: -8px 0;
+  color: var(--menu-text);
+}
+.menu__social a:focus-visible {
+  outline-color: var(--red);
+}
+.signoff.signoff--menu {
+  --so-body: var(--menu-text);
+  --so-eye: var(--menu-bg);
+  --so-tip-bg: var(--menu-text);
+  --so-tip-fg: var(--menu-bg);
+}
+@media (max-width: 699px) {
+  .menu {
+    --menu-foot: 104px;
+  }
+  .menu__bar {
+    bottom: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu__bar {
+    transition: none !important;
+  }
 }
 
 /* ── Floating mail button ─────────────────────────────────────────────── */
@@ -2599,15 +2677,87 @@ a {
 .socials {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
+  gap: 14px 26px;
 }
 .socials a {
-  font: 400 13px var(--mono);
+  font: 400 13px/16px var(--mono);
   text-transform: uppercase;
-  text-decoration: none;
 }
-.socials a:hover {
+
+/*
+ * A place to find me (components/site/SocialIcon.tsx): a pixel icon and its
+ * name, one link. Used in the footer and the menu's bottom bar.
+ * Hover / focus: both turn red, the icon hops one pixel-step up and back, and
+ * a dotted pixel rule draws in under the name in four steps.
+ */
+.soc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.soc__i {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.soc__t {
+  position: relative;
+}
+.soc__t::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 2px;
+  background: linear-gradient(90deg, currentColor 2px, transparent 2px) 0 0 / 4px 2px repeat-x;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.24s steps(4, jump-end);
+}
+.soc:focus-visible {
   color: var(--red);
+  outline: 2px solid var(--red);
+  outline-offset: 6px;
+}
+.soc:focus-visible .soc__t::after {
+  transform: none;
+}
+.soc:focus-visible .soc__i {
+  animation: soc-hop 0.36s steps(1, end);
+}
+@media (hover: hover) {
+  .soc:hover {
+    color: var(--red);
+  }
+  .soc:hover .soc__t::after {
+    transform: none;
+  }
+  .soc:hover .soc__i {
+    animation: soc-hop 0.36s steps(1, end);
+  }
+}
+@keyframes soc-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  25%,
+  60% {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soc .soc__i {
+    animation: none !important;
+  }
+  .soc__t::after {
+    transition: none;
+  }
 }
 .fnav {
   list-style: none;
@@ -2651,6 +2801,11 @@ a {
    Timeline once ScrollFX adds .in: each glyph's squares pop in one by one
    from --at (heart, then brain, then robot); from 2.2s they idle. */
 .signoff {
+  /* Colours as variables, so the menu can draw the same glyphs on black. */
+  --so-body: var(--ink);
+  --so-eye: var(--spring);
+  --so-tip-bg: var(--ink);
+  --so-tip-fg: var(--spring);
   margin: 0;
 }
 .signoff__line {
@@ -2688,9 +2843,9 @@ a {
 .so--heart .c { fill: var(--spring); }
 .so--brain .x,
 .so--brain .s,
-.so--robot .x { fill: var(--ink); }
+.so--robot .x { fill: var(--so-body); }
 .so--robot .r { fill: var(--red); }
-.so--robot .e { fill: var(--spring); }
+.so--robot .e { fill: var(--so-eye); }
 
 /* What each mark stands for, shown on hover or tap. */
 .so::after {
@@ -2703,8 +2858,8 @@ a {
   white-space: nowrap;
   font: 500 10px var(--mono);
   letter-spacing: 0.04em;
-  color: var(--spring);
-  background: var(--ink);
+  color: var(--so-tip-fg);
+  background: var(--so-tip-bg);
   clip-path: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
   opacity: 0;
   pointer-events: none;
@@ -2783,16 +2938,16 @@ a {
 }
 @keyframes so-spark {
   0% { fill: var(--red); }
-  12%, 100% { fill: var(--ink); }
+  12%, 100% { fill: var(--so-body); }
 }
 @keyframes so-light {
   0% { fill: var(--red); }
-  55%, 100% { fill: var(--ink); }
+  55%, 100% { fill: var(--so-body); }
 }
 @keyframes so-blink {
-  0% { fill: var(--spring); }
-  94% { fill: var(--ink); }
-  97%, 100% { fill: var(--spring); }
+  0% { fill: var(--so-eye); }
+  94% { fill: var(--so-body); }
+  97%, 100% { fill: var(--so-eye); }
 }
 @media (prefers-reduced-motion: reduce) {
   .so rect,
@@ -3419,7 +3574,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: none) {
-  .menu li a:active,
+  .menu ol li a:active,
   .drw__head button:active .drw__name,
   .row:active .row__role,
   .socials a:active,

@@ -26,11 +26,13 @@ export const profile = {
   years: 4,
   email: "makadiakrushal7@gmail.com",
   links: {
-    // All four links come from the resume's header.
+    // LinkedIn, Dribbble, Behance and the Wix portfolio come from the resume’s
+    // header; Instagram was given by Krushal.
     linkedin: "https://www.linkedin.com/in/krushal-makadia-167522240/",
     portfolio: "https://makadiakrushal2972.wixsite.com/sparkle297",
     dribbble: "https://dribbble.com/Krushal-Makadia",
     behance: "https://www.behance.net/krushalmakadia",
+    instagram: "https://www.instagram.com/its_krushal/",
     // The PDF lives in /public. It contains a phone number: consider a
     // public version without it.
     resume: "/Krushal_Makadia_UIUX_4Years.pdf",
@@ -199,7 +201,7 @@ export const journey: Milestone[] = [
     place: "Ahmedabad",
     kind: "job",
     points: [
-      "Immersive Vista 60 virtual property experiences for real-estate projects.",
+      "Immersive Vista 360° virtual property experiences for real-estate projects.",
       "UI/UX across projects for eight client accounts.",
     ],
   },
@@ -359,7 +361,7 @@ export const projects: Project[] = [
   },
   {
     id: "vista60",
-    name: "Vista 60 Virtual Property Experiences",
+    name: "Vista 360° Virtual Property Experiences",
     workTitle: "Legal Discovery",
     client: "Unada Labs · real-estate clients",
     sector: "Real estate · Immersive",
@@ -372,7 +374,7 @@ export const projects: Project[] = [
     problem:
       "Buyers had to understand a property they could not yet walk through. Navigation needed to be intuitive and the story of the space visual.",
     contribution: [
-      "Designed and contributed to Vista 60 experiences for multiple real-estate projects",
+      "Designed and contributed to Vista 360° experiences for multiple real-estate projects",
       "Built intuitive navigation and visual storytelling across apartments, amenities and floor layouts",
       "Mapped UI/UX across projects for eight client accounts",
     ],

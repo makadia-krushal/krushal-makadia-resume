@@ -15,6 +15,7 @@ import {
 import { Drawers, FollowLink, SceneFrame } from "./Client";
 import { PxButton } from "./PxButton";
 import { Signoff } from "./Signoff";
+import { SocialIcon, type SocialIconName } from "./SocialIcon";
 import { Img } from "./Img";
 import { PixelPortrait } from "./PixelPortrait";
 import { Km } from "./Km";
@@ -334,13 +335,12 @@ export function Toolkit() {
 
 export function Contact() {
   const { links } = profile;
-  const socials = [
-    { label: "LinkedIn", href: links.linkedin },
-    { label: "Dribbble", href: links.dribbble },
-    { label: "Behance", href: links.behance },
-    { label: "Portfolio", href: links.portfolio },
-    { label: "Mail", href: `mailto:${profile.email}` },
-    { label: "Resume", href: links.resume },
+  const socials: { label: string; href: string; icon: SocialIconName }[] = [
+    { label: "LinkedIn", href: links.linkedin, icon: "linkedin" },
+    { label: "Dribbble", href: links.dribbble, icon: "dribbble" },
+    { label: "Instagram", href: links.instagram, icon: "instagram" },
+    { label: "Behance", href: links.behance, icon: "behance" },
+    { label: "Resume", href: links.resume, icon: "resume" },
   ];
   return (
     <footer id="contact" className="contact">
@@ -355,16 +355,24 @@ export function Contact() {
           <p className="contact__lead">{finale.lead}</p>
           <div className="socials">
             {socials.map((s) => (
-              <a key={s.label} href={s.href} {...(s.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                {s.label}
+              <a
+                key={s.label}
+                className="soc"
+                href={s.href}
+                {...(s.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
+                <SocialIcon name={s.icon} />
+                <span className="soc__t">{s.label}</span>
               </a>
             ))}
           </div>
         </div>
+        {/* Sections link to the homepage ("/#work"), so they work from the
+            case pages too. */}
         <ul className="fnav">
           {nav.map((n, i) => (
             <li key={n.id}>
-              <a href={`#${n.id}`}>
+              <a href={`/#${n.id}`}>
                 {n.title}
                 <small>{pad(i + 1)}</small>
               </a>

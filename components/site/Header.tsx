@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { nav as sections, profile } from "@/content/profile";
 import { Km } from "./Km";
+import { Signoff } from "./Signoff";
+import { SocialIcon, type SocialIconName } from "./SocialIcon";
 
 /** Menu items: the page sections, with the resume PDF (opens in a new tab)
     just before "Say hi", which stays last. */
@@ -12,6 +14,15 @@ const nav: Item[] = [
   ...sectionItems.slice(0, -1),
   { key: "resume", title: "Resume", href: profile.links.resume, external: true },
   ...sectionItems.slice(-1),
+];
+
+/** The menu’s bottom bar: where to find me (the resume is already a menu item, so mail takes its place). */
+const social: { label: string; href: string; icon: SocialIconName }[] = [
+  { label: "LinkedIn", href: profile.links.linkedin, icon: "linkedin" },
+  { label: "Dribbble", href: profile.links.dribbble, icon: "dribbble" },
+  { label: "Instagram", href: profile.links.instagram, icon: "instagram" },
+  { label: "Behance", href: profile.links.behance, icon: "behance" },
+  { label: "Mail", href: `mailto:${profile.email}`, icon: "mail" },
 ];
 
 /*
@@ -38,6 +49,8 @@ const TILE = 420; // ms each tile takes to grow (or shrink)
 const LINKS_IN = 560; // ms after opening when the first link rises
 const LINK_STEP = 60; // ms between links
 const LINKS_OUT = 280; // ms the links take to leave before the tiles collapse
+// ms after opening when the bottom bar rises: just after the last link starts
+const BAR_IN = LINKS_IN + nav.length * LINK_STEP;
 
 /** Small fixed jitter per tile, so the wave reads as handmade, not mechanical. */
 const jitter = (x: number, y: number) => {
@@ -143,6 +156,7 @@ export function Header() {
     "--links-in": `${LINKS_IN}ms`,
     "--link-step": `${LINK_STEP}ms`,
     "--links-out": `${LINKS_OUT}ms`,
+    "--bar-in": `${BAR_IN}ms`,
     "--n": nav.length,
   } as CSSProperties;
 
@@ -215,6 +229,26 @@ export function Header() {
             </li>
           ))}
         </ol>
+        {/* Bottom bar: where to find me, and the handmade sign-off. It rises in
+            after the last link and leaves with the links. */}
+        <div className="menu__bar">
+          <ul className="menu__social" aria-label="Elsewhere">
+            {social.map((s) => (
+              <li key={s.label}>
+                <a
+                  className="soc"
+                  href={s.href}
+                  tabIndex={open ? 0 : -1}
+                  {...(s.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  <SocialIcon name={s.icon} />
+                  <span className="soc__t">{s.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <Signoff menu active={phase !== "closed"} delay={BAR_IN / 1000} />
+        </div>
       </nav>
     </>
   );
