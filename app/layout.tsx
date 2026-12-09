@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Header } from "@/components/site/Header";
 import { PixelCursor } from "@/components/site/PixelCursor";
 import { MailFab, ScrollFX, Ticker } from "@/components/site/Client";
+import { ContactDrawer } from "@/components/site/ContactDrawer";
 import { INTRO_SCRIPT } from "@/components/site/introScript";
 import { PAGE_TRANSITION_SCRIPT, PageTransition } from "@/components/site/PageTransition";
 import { profile } from "@/content/profile";
@@ -73,6 +74,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         {children}
         <MailFab />
+        {/* The contact drawer, opened from the collaboration CTA on any page. */}
+        <ContactDrawer />
         <ScrollFX />
         <PixelCursor />
         <PageTransition />

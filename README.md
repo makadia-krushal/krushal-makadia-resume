@@ -37,23 +37,25 @@ The menu and footer links come from `pages` in `content/profile.ts`. Moving betw
 
 ## Contact form
 
-The form (`components/site/ContactForm.tsx`) sends the enquiry from the visitor’s browser through [Web3Forms](https://web3forms.com), which emails it to the address the access key belongs to. The visitor’s email app is never opened. The email has the name, email, project type and message, and the visitor’s address is the Reply-To, so you can answer with Reply. There are no attachments: Web3Forms only allows them on its paid plan.
+The same form is on the Contact page and in the contact drawer that the "Let’s work together" CTA opens on every other page (`components/site/ContactForm.tsx`, `ContactDrawer.tsx`, `CollabCta.tsx`). It posts to `/api/contact` (`app/api/contact/route.ts`), which emails the enquiry through [Resend](https://resend.com). The visitor’s email app is never opened. The email has the name, email, project types, message, the optional link and the optional attached file, and the visitor’s address is the Reply-To, so you can answer with Reply.
 
-Checks before sending: fields are validated; a hidden honeypot field and a minimum fill time stop simple bots; one browser can send at most 3 messages in 10 minutes (`content/contact.ts` → `web3forms`). Web3Forms runs its own spam check and rate limit as well. A success message only appears after Web3Forms answers `success: true`; anything else keeps what was typed and shows your email address instead.
+**Attachments:** one optional file, PDF, JPG, PNG, WEBP, DOCX, PPTX or ZIP, up to 4 MB. The paperclip opens the device’s own file picker. Anything bigger can be shared as a link in the field below it. The 4 MB cap keeps the request under Vercel’s 4.5 MB limit for a function’s request body. The server checks the kind, the size and the file’s first bytes (a renamed `.exe` is refused). Allowed kinds are in `content/contact.ts` → `attachment`.
+
+**Checks:** fields are validated in the browser and again on the server; a hidden honeypot field and a minimum fill time stop simple bots; requests from other sites are refused; one browser can send at most 3 messages in 10 minutes, and one address at most 3 a minute on the server (per instance, best effort). Nothing is stored, and the logs never contain message content, names or files. A success message only appears after the server answers ok; anything else keeps what was typed (and the file) and shows your email address instead.
 
 **Setup**
 
-1. In Web3Forms, create an access key for the inbox that should receive enquiries.
-2. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_WEB3FORMS_KEY`. Restart `npm run dev`.
-3. On Vercel, add the same variable under Project → Settings → Environment Variables, then redeploy (the value is built into the page, so a redeploy is needed after changing it).
+1. Create a free [Resend](https://resend.com) account **with the address that should receive enquiries** (with Resend’s test sender, mail can only go to the account’s own address). Create an API key with sending access.
+2. Copy `.env.example` to `.env.local` and set `RESEND_API_KEY`. Restart `npm run dev`.
+3. On Vercel, add `RESEND_API_KEY` under Project → Settings → Environment Variables, then redeploy.
+4. Optional: `CONTACT_TO` (another inbox) and `CONTACT_FROM` (a sender on a domain you have verified in Resend).
 
-Without the key the form says it can’t send yet and nothing is sent.
+Without the key the form says it can’t send yet and nothing is sent. The key is only read on the server; never give it a `NEXT_PUBLIC_` prefix. The old `NEXT_PUBLIC_WEB3FORMS_KEY` is no longer used and can be removed from Vercel.
 
 **Limits to know**
 
-- Web3Forms’ free plan only accepts submissions from browsers (server-side sending needs a paid plan), so the key is part of the page. Web3Forms treats access keys as public: someone who copies it can only send email to you. To stop that, Web3Forms offers hCaptcha (free) and domain restriction (paid).
+- Resend’s free plan has daily and monthly sending limits; check your Resend dashboard.
 - The per-browser limit uses localStorage, so it is a courtesy against accidental repeats, not security.
-- Check Web3Forms’ dashboard for your plan’s monthly submission limit.
 
 ## Replacing temporary images
 

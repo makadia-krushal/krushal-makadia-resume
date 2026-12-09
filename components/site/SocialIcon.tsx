@@ -10,9 +10,10 @@
  *  - behance  : the "Bē" letters
  *  - mail     : an envelope
  *  - resume   : a page with a folded corner and two lines of text
+ *  - attach   : a paperclip (the contact form's link to files)
  */
 
-export type SocialIconName = "linkedin" | "dribbble" | "instagram" | "behance" | "mail" | "resume";
+export type SocialIconName = "linkedin" | "dribbble" | "instagram" | "behance" | "mail" | "resume" | "attach";
 
 const GLYPHS: Record<SocialIconName, string[]> = {
   linkedin: [
@@ -74,6 +75,16 @@ const GLYPHS: Record<SocialIconName, string[]> = {
     ".#.###.#",
     ".#.....#",
     ".#######",
+  ],
+  attach: [
+    "....##..",
+    "...#..#.",
+    "..#.#.#.",
+    "..#.#.#.",
+    "..#.#.#.",
+    "..#...#.",
+    "..#..#..",
+    "...##...",
   ],
 };
 

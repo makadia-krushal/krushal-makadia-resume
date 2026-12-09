@@ -163,510 +163,297 @@
   max-width: 14em;
 }
 
-/* ── 02 · How I work: a scroll scene (components/site/Principles.tsx) ───────
-   Three layouts, one markup:
-   · Phones: the principles stack, each opened by a small pixel number and a
-     dotted rule, and each heading inks in word by word as it rises.
-   · 900px and up without script: the same list beside the stage (pixel
-     numeral, meter, typed caption), the stage sticking while you read.
-   · 900px and up with script (.is-pinned): the section holds still and the
-     scroll plays it through one principle at a time. Words come in one
-     after another in pixel steps, the rule is laid out, the sentence follows;
-     the outgoing principle leaves upwards. The rail fills with the progress.
-   Hovering a heading turns it red. */
+/* ── 02 · How I work: a deck of cards (components/site/Principles.tsx) ──────
+   Each principle is a full card in its own colour. Scrolling, each card
+   slides up over the one before and sticks a tab's height lower, so the
+   earlier cards stay in view as a row of tabs: the deck shows how far you
+   have read. A covered card sinks back (--cover, 0 → 1, set by the script).
+   As a card comes in (.is-in), its pixel numeral is laid in along the
+   diagonal, the heading's words rise in pixel steps and the sentence follows.
+   The stacking is plain CSS; without script every card is simply shown. */
 
-/* The pixel number. --k is a cell's diagonal (column + row), used to stagger
-   the flips. */
+.hw {
+  /* The height of a card's tab, and the space above the deck while stuck. */
+  --tab: 46px;
+  --deck-top: calc(var(--bar) + var(--nav) + 12px);
+  /* A card fills the screen below the header, leaving room for every tab. */
+  --card-h: clamp(440px, calc(100svh - var(--deck-top) - 16px - (var(--n) - 1) * var(--tab)), 660px);
+}
+
+.hw__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: clamp(32px, 5vw, 64px);
+}
+.hw__head .ab__h2 {
+  margin: 0;
+}
+.hw__count {
+  margin: 0;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+/* ── The deck ── */
+.hw__deck {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 10vh;
+}
+
+/* Each tone sets the card's colours: ground, text, quiet text, pixels. */
+.hw__card--ink {
+  --bg: var(--ink);
+  --fg: var(--spring);
+  --soft: color-mix(in srgb, var(--spring) 62%, transparent);
+  --px-on: var(--red);
+}
+.hw__card--red {
+  --bg: var(--red);
+  --fg: var(--spring);
+  --soft: color-mix(in srgb, var(--spring) 80%, transparent);
+  --px-on: var(--ink);
+}
+.hw__card--cherub {
+  --bg: var(--cherub);
+  --fg: var(--ink);
+  --soft: color-mix(in srgb, var(--ink) 72%, transparent);
+  --px-on: var(--red);
+}
+.hw__card--sail {
+  --bg: var(--sail);
+  --fg: var(--ink);
+  --soft: color-mix(in srgb, var(--ink) 72%, transparent);
+  --px-on: var(--ink);
+}
+
+.hw__card {
+  --cover: 0;
+  position: sticky;
+  top: calc(var(--deck-top) + var(--i) * var(--tab));
+  display: grid;
+  grid-template-rows: var(--tab) 1fr;
+  min-height: var(--card-h);
+  background: var(--bg);
+  color: var(--fg);
+  /* Sinks back as the next card covers it: a little smaller, a little darker. */
+  transform-origin: 50% 0;
+  transform: scale(calc(1 - var(--cover) * 0.04));
+  transition: transform 0.18s linear;
+}
+.hw__card + .hw__card {
+  margin-top: 14vh;
+}
+.hw__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: calc(var(--cover) * 0.28);
+  pointer-events: none;
+  transition: opacity 0.18s linear;
+}
+
+/* The tab: number, line and count in mono, over a dotted rule. */
+.hw__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 clamp(16px, 2.4vw, 32px);
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hw__tab::after {
+  content: "";
+  position: absolute;
+  left: clamp(16px, 2.4vw, 32px);
+  right: clamp(16px, 2.4vw, 32px);
+  bottom: 0;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--soft) 0 3px, transparent 3px 6px);
+  transform-origin: left;
+}
+.hw__tab-no {
+  flex: none;
+  padding: 4px 6px;
+  background: var(--fg);
+  color: var(--bg);
+}
+.hw__tab-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hw__tab-of {
+  display: none;
+  margin-left: auto;
+  color: var(--soft);
+}
+
+/* The face: numeral at the top, heading and sentence at the foot. */
+.hw__face {
+  display: grid;
+  grid-template-areas:
+    "num"
+    "."
+    "line"
+    "body";
+  grid-template-rows: auto 1fr auto auto;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 44px) clamp(16px, 2.4vw, 32px) clamp(22px, 3vw, 44px);
+}
+
+/* The pixel numeral. Cells keep full size (so the whole matrix answers the
+   pointer); the block is drawn on ::before, the pointer's trail on ::after. */
 .pxn {
-  --px: 6px;
-  --px-gap: 1px;
+  --px: 7px;
+  --px-gap: 2px;
+  grid-area: num;
   display: grid;
   grid-template-columns: repeat(11, var(--px));
   gap: var(--px-gap);
+  justify-self: start;
 }
 .pxn i {
+  position: relative;
   width: var(--px);
   height: var(--px);
 }
-.pxn i.is-on {
-  background: var(--red);
-}
-
-.hw__stage {
-  display: none;
-}
-.hw__list {
-  position: relative;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.hw__item {
-  position: relative;
-  display: grid;
-  justify-items: start;
-  gap: 16px;
-}
-.hw__item + .hw__item {
-  margin-top: clamp(64px, 9vw, 112px);
-}
-
-/* The item's number, and a dotted pixel rule running from it. */
-.hw__no {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-}
-.hw__no::after {
+.pxn i::before,
+.pxn i::after {
   content: "";
-  width: clamp(56px, 14vw, 120px);
-  height: 2px;
-  background: repeating-linear-gradient(90deg, var(--red) 0 4px, transparent 4px 8px);
-  transform-origin: left;
+  position: absolute;
+  inset: 0;
+}
+.pxn i::before {
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+  transform: scale(0.4);
+}
+.pxn i.is-on::before {
+  background: var(--px-on);
+  transform: none;
+}
+.pxn i::after {
+  background: var(--fg);
+  opacity: 0;
+  transition: opacity 0.7s steps(4, end);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .pxn i:hover::after {
+    opacity: 0.9;
+    transition: none;
+  }
 }
 
 .hw__line {
-  display: block;
-  width: fit-content;
-  max-width: 11em;
-  font-size: clamp(40px, 10.5vw, 104px);
+  grid-area: line;
+  max-width: 12em;
+  margin: 0;
+  font-size: clamp(44px, 13vw, 112px);
   line-height: 0.92;
-  color: var(--ink);
+  color: var(--fg);
   text-wrap: balance;
 }
 .hw__w {
   display: inline-block;
-  transition: color 0.35s var(--ease);
 }
 .hw__body {
-  max-width: 26em;
-  margin: 4px 0 0;
-  font-size: clamp(16px, 1.25vw, 18px);
+  grid-area: body;
+  max-width: 28em;
+  margin: 0;
+  font-size: clamp(16px, 1.25vw, 19px);
   line-height: 1.5;
-  color: var(--grey);
-}
-@media (hover: hover) {
-  .hw__item:hover .hw__w {
-    color: var(--red);
-  }
+  color: var(--soft);
 }
 
-/* ── 900px and up: the stage beside the principles ── */
-@media (min-width: 900px) {
-  .hw__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--gutter);
-    align-items: start;
+/* ── 720px and up: heading and sentence side by side at the foot ── */
+@media (min-width: 720px) {
+  .hw {
+    --tab: 54px;
   }
-  .hw__stage {
-    position: sticky;
-    top: calc(var(--bar) + var(--nav) + 12vh);
-    display: grid;
-    justify-items: start;
-    gap: clamp(24px, 2.6vw, 40px);
-    padding-top: 6vh;
+  .hw__tab-of {
+    display: block;
   }
-
-  .hw__count {
-    display: flex;
-    align-items: flex-end;
-    gap: clamp(14px, 1.4vw, 22px);
+  .hw__face {
+    grid-template-areas:
+      "num  num"
+      ".    ."
+      "line body";
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: clamp(28px, 4vw, 72px);
   }
-  /* The numeral fills most of its column. */
-  .pxn--stage {
-    --px: clamp(14px, 2.15vw, 40px);
-    --px-gap: clamp(2px, 0.28vw, 5px);
+  .hw__body {
+    align-self: end;
+    padding-bottom: 0.4em;
   }
-  /* The cell stays full size (so the whole matrix answers the pointer); the
-     visible block is drawn on ::before and shrinks when off. */
-  .pxn--stage i,
-  .pxn--stage i.is-on {
-    position: relative;
-    background: none;
-  }
-  .pxn--stage i::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: color-mix(in srgb, var(--ink) 6%, transparent);
-    transform: scale(0.55);
-    transition:
-      background-color 0.16s steps(2, end) calc(var(--k) * 22ms),
-      transform 0.36s var(--ease) calc(var(--k) * 22ms);
-  }
-  .pxn--stage i.is-on::before {
-    background: var(--red);
-    transform: none;
-  }
-  .hw__of {
-    font: 400 14px/1 var(--mono);
-    color: var(--grey);
-  }
-
-  /* Pointing at the numeral leaves a trail: a cell goes dark at once and
-     fades back in four steps after the pointer moves on. */
-  .pxn--stage i::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--ink);
-    opacity: 0;
-    transition: opacity 0.7s steps(4, end);
-    pointer-events: none;
-  }
-  @media (hover: hover) {
-    .pxn--stage i:hover::after {
-      opacity: 0.85;
-      transition: none;
-    }
-  }
-
-  /* The meter: a row of blocks per principle. Read blocks are ink; the
-     current principle's are red. */
-  .hw__meter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-  .hw__seg {
-    display: flex;
-    gap: 4px;
-  }
-  .hw__seg i {
-    width: 10px;
-    height: 10px;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
-    transition: background-color 0.2s steps(2, end), box-shadow 0.2s steps(2, end);
-  }
-  .hw__seg i.is-full {
-    background: var(--ink);
-    box-shadow: none;
-  }
-  .hw__seg.is-on i.is-full {
-    background: var(--red);
-  }
-
-  /* The current principle, typed out in mono with a red pixel cursor that
-     blinks a few times and then rests. */
-  .hw__now {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    margin: 0;
-    font: 400 13px/1.3 var(--mono);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink);
-  }
-  .hw__type {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    animation: hw-type 0.7s steps(var(--n), end) both;
-  }
-  .hw__now::after {
-    content: "";
-    flex: none;
-    width: 8px;
-    height: 13px;
-    background: var(--red);
-    animation: hw-blink 0.5s steps(1, end) 0.7s 4;
-  }
-  @keyframes hw-type {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-  @keyframes hw-blink {
-    50% {
-      opacity: 0;
-    }
-  }
-
-  /* "Scroll": only in the pinned scene, until it starts moving. */
-  .hw__hint {
-    display: none;
-  }
-
-  /* The list scrolls past along a thin rail; each principle gets most of a
-     screen, so the stage has time to change. */
-  .hw__list {
-    padding-left: clamp(24px, 3vw, 48px);
-    border-left: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
-  }
-  .hw__item {
-    min-height: 58vh;
-    align-content: center;
-  }
-  .hw__item + .hw__item {
-    margin-top: 0;
+  .pxn {
+    --px: clamp(9px, 1.35vw, 22px);
+    --px-gap: clamp(2px, 0.22vw, 4px);
   }
   .hw__line {
-    font-size: clamp(44px, 5.2vw, 92px);
+    font-size: clamp(56px, 6.6vw, 124px);
   }
-  /* The stage carries the number here; the rule stays as a small marker. */
-  .pxn--item {
-    display: none;
+}
+
+/* ── The reveal (only with script: .is-live) ──
+   Pixels are laid in along the diagonal, the words rise one after another in
+   four steps each, the rule runs out in ten, and the sentence follows. */
+@media (prefers-reduced-motion: no-preference) {
+  .hw.is-live .pxn i.is-on::before {
+    transform: scale(0);
+    transition: transform 0.2s steps(2, end) calc(0.1s + var(--k) * 28ms);
   }
-  .hw__no::after {
-    width: clamp(48px, 6vw, 96px);
+  .hw.is-live .hw__card.is-in .pxn i.is-on::before {
+    transform: none;
   }
-  .hw__item::before {
-    content: "";
-    position: absolute;
-    top: 20%;
-    bottom: 20%;
-    left: calc(-1 * clamp(24px, 3vw, 48px) - 2px);
-    width: 3px;
-    background: var(--red);
+
+  .hw.is-live .hw__w {
     clip-path: inset(0 0 100% 0);
-    transition: clip-path 0.45s steps(6, end);
-  }
-  .hw__item.is-on::before {
-    clip-path: inset(0 0 0 0);
-  }
-
-  /* ── The pinned scene ──
-     The track is the scroll distance (a share per principle); the frame
-     inside it sticks under the header for the length of the track. */
-  .hw.is-pinned .hw__track {
-    height: calc(var(--n) * 75vh + 100svh - var(--bar) - var(--nav));
-  }
-  .hw.is-pinned .hw__grid {
-    position: sticky;
-    top: calc(var(--bar) + var(--nav));
-    height: calc(100svh - var(--bar) - var(--nav));
-    align-items: center;
-  }
-  .hw.is-pinned .hw__stage {
-    position: relative;
-    top: auto;
-    padding-top: 0;
-  }
-  .hw.is-pinned .hw__hint {
-    position: absolute;
-    top: calc(100% + clamp(28px, 6vh, 64px));
-    left: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font: 400 12px/1 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--grey);
-    transition: opacity 0.3s steps(3, end);
-  }
-  /* A pixel arrow pointing down. */
-  .hw__hint i {
-    width: 10px;
-    height: 10px;
-    background: var(--red);
-    clip-path: polygon(0 0, 100% 0, 100% 40%, 80% 40%, 80% 60%, 60% 60%, 60% 80%, 40% 80%, 40% 60%, 20% 60%, 20% 40%, 0 40%);
-  }
-  .hw.is-pinned.is-started .hw__hint {
-    opacity: 0;
-  }
-
-  /* The principles share one spot; only the current one shows. */
-  .hw.is-pinned .hw__list {
-    display: grid;
-    align-items: center;
-    height: 62%;
-    border-left-color: color-mix(in srgb, var(--ink) 12%, transparent);
-  }
-  .hw.is-pinned .hw__item {
-    grid-area: 1 / 1;
-    min-height: 0;
-    pointer-events: none;
-  }
-  .hw.is-pinned .hw__item.is-on {
-    pointer-events: auto;
-  }
-  .hw.is-pinned .hw__item::before {
-    display: none;
-  }
-  /* The rail fills with the scene's progress (stepped by the script). */
-  .hw.is-pinned .hw__list::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -2px;
-    width: 3px;
-    height: 100%;
-    background: var(--red);
-    transform-origin: top;
-    transform: scaleY(var(--rail));
-  }
-
-  /* Words leave upwards, and come in one after another, top down, in four
-     pixel steps each. */
-  .hw.is-pinned .hw__w {
-    clip-path: inset(0 0 100% 0);
-    translate: 0 -0.25em;
+    translate: 0 0.3em;
     transition:
-      clip-path 0.24s steps(4, end),
-      translate 0.24s steps(4, end),
-      color 0.35s var(--ease);
+      clip-path 0.4s steps(4, end) calc(0.35s + var(--w) * 80ms),
+      translate 0.4s steps(4, end) calc(0.35s + var(--w) * 80ms);
   }
-  .hw.is-pinned .hw__item.is-on .hw__w {
+  .hw.is-live .hw__card.is-in .hw__w {
     clip-path: inset(-0.1em -0.05em -0.15em -0.05em);
     translate: 0 0;
-    transition:
-      clip-path 0.36s steps(4, end) calc(0.18s + var(--w) * 70ms),
-      translate 0.36s steps(4, end) calc(0.18s + var(--w) * 70ms),
-      color 0.35s var(--ease);
-  }
-  .hw.is-pinned .hw__item:not(.is-on):not(.is-past) .hw__w {
-    translate: 0 0.35em;
   }
 
-  /* The rule is laid out in ten steps; the sentence follows. */
-  .hw.is-pinned .hw__no::after {
+  .hw.is-live .hw__tab::after {
     transform: scaleX(0);
-    transition: transform 0.2s steps(10, end);
+    transition: transform 0.6s steps(10, end) 0.1s;
   }
-  .hw.is-pinned .hw__item.is-on .hw__no::after {
-    transform: none;
-    transition: transform 0.5s steps(10, end) 0.1s;
-  }
-  .hw.is-pinned .hw__body,
-  .hw.is-pinned .hw__line {
-    opacity: 1;
+  .hw.is-live .hw__card.is-in .hw__tab::after {
     transform: none;
   }
-  /* Hidden at once when not current (no fade out), so nothing shows through
-     while the scene sets itself up or the words of the outgoing principle
-     are leaving. */
-  .hw.is-pinned .hw__body {
+
+  .hw.is-live .hw__body {
     opacity: 0;
     translate: 0 14px;
-    transition: none;
+    transition:
+      opacity 0.6s var(--ease) 0.8s,
+      translate 0.6s var(--ease) 0.8s;
   }
-  .hw.is-pinned .hw__item.is-on .hw__body {
+  .hw.is-live .hw__card.is-in .hw__body {
     opacity: 1;
     translate: 0 0;
-    transition:
-      opacity 0.6s var(--ease) 0.55s,
-      translate 0.6s var(--ease) 0.55s;
   }
 }
 
-/* ── Scroll-linked (stacked layouts only): tied to each principle's own trip
-   through the screen. Only where the browser supports it and the visitor
-   hasn't asked for less motion; otherwise every line is simply full ink. */
-@property --ink-a {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .hw:not(.is-pinned) .hw__item {
-      view-timeline: --hw-item block;
-    }
-
-    /* The small number is laid in a pixel at a time, along the diagonal. */
-    .hw:not(.is-pinned) .pxn--item i.is-on {
-      animation: hw-px steps(1, end) both;
-      animation-timeline: --hw-item;
-      animation-range: entry calc(20% + var(--k) * 4%) entry calc(21% + var(--k) * 4%);
-    }
-    @keyframes hw-px {
-      from {
-        opacity: 0;
-      }
-    }
-
-    /* The dotted rule is laid out from the number in ten steps. */
-    .hw:not(.is-pinned) .hw__no::after {
-      animation: hw-rule steps(10, end) both;
-      animation-timeline: --hw-item;
-      animation-range: entry 40% cover 40%;
-    }
-    @keyframes hw-rule {
-      from {
-        transform: scaleX(0);
-      }
-    }
-
-    /* The heading, word by word: each word starts as a faint print a little
-       low and inks in, one after another, as the principle rises. */
-    .hw:not(.is-pinned) .hw__w {
-      color: rgb(28 27 26 / var(--ink-a));
-      animation: hw-word linear both;
-      animation-timeline: --hw-item;
-      animation-range: cover calc(6% + var(--w) * 5%) cover calc(30% + var(--w) * 5%);
-    }
-    @keyframes hw-word {
-      from {
-        --ink-a: 0.1;
-        translate: 0 0.16em;
-      }
-      to {
-        --ink-a: 1;
-        translate: 0 0;
-      }
-    }
-
-    /* Once read, the heading eases back. */
-    .hw:not(.is-pinned) .hw__line {
-      animation: hw-out linear both;
-      animation-timeline: --hw-item;
-      animation-range: cover 66% cover 100%;
-    }
-    @keyframes hw-out {
-      to {
-        opacity: 0.3;
-      }
-    }
-
-    /* The sentence follows a beat behind the heading. */
-    .hw:not(.is-pinned) .hw__body {
-      animation: hw-body linear both;
-      animation-timeline: --hw-item;
-      animation-range: cover 10% cover 100%;
-    }
-    @keyframes hw-body {
-      0% {
-        color: color-mix(in srgb, var(--grey) 25%, transparent);
-      }
-      35%,
-      70% {
-        color: var(--grey);
-      }
-      100% {
-        color: color-mix(in srgb, var(--grey) 55%, transparent);
-      }
-    }
-  }
-}
-
-/* Less motion: the pinned scene still works, but everything simply switches
-   instead of animating. */
+/* Less motion: cards still stack, but nothing animates or sinks back. */
 @media (prefers-reduced-motion: reduce) {
-  .pxn i,
-  .pxn i::before,
-  .pxn i::after,
-  .hw__seg i,
-  .hw__item::before,
-  .hw.is-pinned .hw__w,
-  .hw.is-pinned .hw__item.is-on .hw__w,
-  .hw.is-pinned .hw__no::after,
-  .hw.is-pinned .hw__item.is-on .hw__no::after,
-  .hw.is-pinned .hw__body,
-  .hw.is-pinned .hw__item.is-on .hw__body,
-  .hw.is-pinned .hw__hint {
+  .hw__card,
+  .hw__card::after,
+  .pxn i::after {
     transition: none;
-  }
-  .hw__type,
-  .hw__now::after {
-    animation: none;
   }
 }
 
@@ -676,6 +463,10 @@
   margin: var(--c2) 0 0;
   font-size: clamp(18px, 1.7vw, 24px);
   line-height: 1.4;
+}
+/* "What I do": the lead runs on one line wherever the screen is wide enough. */
+.ab__range .ab__lead {
+  max-width: none;
 }
 .spec__hint {
   display: none;
@@ -741,106 +532,10 @@
     transform 0.8s var(--ease) calc(var(--i) * 70ms);
 }
 
-/* ── The ending: collaboration CTA (components/site/CollabCta.tsx) ─────────── */
-.collab {
-  /* The first line's width in em in the display face (measured, plus a little
-     slack): the size is set so that line just fits the page width. */
-  --fit: 10.9;
-  margin-top: var(--gap);
-}
-.collab__label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 0 clamp(18px, 2.2vw, 30px);
-  font: 400 12px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.collab__dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--red);
-  animation: status-pulse 2.8s ease-in-out infinite;
-}
-.collab__title {
-  font-size: clamp(44px, calc((100vw - 2 * var(--gutter) - 24px) / var(--fit)), 172px);
-  line-height: 0.92;
-  color: var(--ink);
-}
-.collab__line {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-}
-.collab__line--2 {
-  margin-left: auto;
-  text-align: right;
-  color: var(--red);
-}
-/* An upright block cursor after the last full stop, still typing. */
-.collab__caret {
-  display: inline-block;
-  width: 0.09em;
-  height: 0.72em;
-  margin-left: 0.1em;
-  background: var(--red);
-  animation: collab-blink 1.1s steps(1, end) infinite;
-}
-@keyframes collab-blink {
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-.collab__foot {
-  display: grid;
-  gap: 28px;
-  align-items: end;
-  margin-top: clamp(32px, 4vw, 56px);
-}
-.collab__body {
-  max-width: 26em;
-  margin: 0;
-  font-size: clamp(17px, 1.35vw, 20px);
-  line-height: 1.55;
-}
-.collab__act {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
-}
-.collab__mail {
-  font: 400 12px/1.4 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--grey);
-  text-decoration: underline;
-  text-decoration-color: var(--grey-soft);
-  text-underline-offset: 4px;
-  overflow-wrap: anywhere;
-  transition: color 0.2s ease;
-}
-.collab__mail:hover {
-  color: var(--red);
-}
-@media (min-width: 900px) {
-  .collab__foot {
-    grid-template-columns: minmax(0, 26em) auto;
-    justify-content: space-between;
-  }
-  .collab__act {
-    justify-items: end;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ab__tline > span,
   .ab__aside,
-  .ab__photo,
-  .collab__dot,
-  .collab__caret {
+  .ab__photo {
     animation: none;
   }
 }

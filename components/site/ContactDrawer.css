@@ -1,0 +1,267 @@
+/* ── Contact drawer (components/site/ContactDrawer.tsx) ──────────────────────
+   A native modal dialog holding the Contact page's form. On wider screens a
+   panel on the right; under 700px it fills the screen.
+
+   The panel is built from pixels: a grid of cells grows in as ink (a few
+   red) in a sweep from the page's edge and turns to paper, the cells being
+   the panel's own background; then the note fades up on it. Closing runs it
+   back. Timings here match CLOSE_MS in the component. */
+
+.cdr {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  /* clip, not hidden: nothing (not even scrollIntoView) can scroll the frame. */
+  overflow: clip;
+}
+.cdr[open] {
+  display: flex;
+  justify-content: flex-end;
+}
+.cdr::backdrop {
+  background: rgb(28 27 26 / 0.5);
+}
+
+.cdr__panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* Solid paper at rest; see Motion for while it is being built. */
+  background: var(--spring);
+}
+@media (min-width: 700px) {
+  .cdr__panel {
+    width: min(700px, 92vw);
+  }
+}
+
+/* The pixels the panel is built from. Cells overlap by a pixel so no seams
+   show; at rest they are simply the paper. */
+.cdr__px {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+  pointer-events: none;
+}
+.cdr__px i {
+  --c: var(--ink);
+  width: calc(100% + 1px);
+  height: calc(100% + 1px);
+  background: var(--spring);
+}
+.cdr__px i.is-red {
+  --c: var(--red);
+}
+
+/* The content sits on the pixels. Its header stays put; the rest scrolls. */
+.cdr__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+.cdr__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(14px, 2vw, 22px) clamp(20px, 3.4vw, 48px);
+  border-bottom: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.cdr__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cdr__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  animation: status-pulse 2.8s ease-in-out infinite;
+}
+.cdr__scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(28px, 4vw, 48px) clamp(20px, 3.4vw, 48px) clamp(28px, 4vw, 44px);
+}
+/* (Scoped under .cdr so it wins over the global .display reset.) */
+.cdr .cdr__title {
+  margin: 0 0 clamp(28px, 3.6vw, 44px);
+  font-size: clamp(46px, 6vw, 84px);
+  line-height: 0.92;
+  color: var(--red);
+}
+.cdr__title:focus {
+  outline: none;
+}
+.cdr__title::after {
+  /* A red pixel cursor after the full stop, as in the CTA. */
+  content: "";
+  display: inline-block;
+  width: 0.09em;
+  height: 0.72em;
+  margin-left: 0.1em;
+  background: var(--red);
+  animation: cdr-blink 1.1s steps(1, end) infinite;
+}
+@keyframes cdr-blink {
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.cdr__kept {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+}
+.cdr__kept::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--red);
+}
+
+/* The form, a size down from the Contact page so the note fits the panel. */
+.cdr .cf {
+  --line: clamp(19px, 1.65vw, 25px);
+}
+.cdr .cf__hello {
+  font-size: calc(var(--line) * 1.35);
+}
+
+.cdr__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: clamp(36px, 5vw, 56px);
+  padding-top: 20px;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.cdr__direct {
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+
+/* ── Motion ── */
+@media (prefers-reduced-motion: no-preference) {
+  /* The page dims in four steps; on closing, once the panel has gone. */
+  .cdr.is-open::backdrop {
+    animation: cdr-dim 0.28s steps(4, end) both;
+  }
+  .cdr.is-closing::backdrop {
+    animation: cdr-dim 0.24s steps(4, end) 0.44s reverse both;
+  }
+  @keyframes cdr-dim {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* While the pixels build or unbuild the panel, it has no paper of its own;
+     it turns solid once every pixel has landed (so no seams show between
+     cells at rest). */
+  .cdr.is-open .cdr__panel {
+    animation: cdr-solid 0.8s steps(1, end) both;
+  }
+  .cdr.is-closing .cdr__panel {
+    background: transparent;
+  }
+  @keyframes cdr-solid {
+    from {
+      background: transparent;
+    }
+    to {
+      background: var(--spring);
+    }
+  }
+
+  /* Each pixel grows in as ink, holds, and turns to paper. */
+  .cdr.is-open .cdr__px i {
+    animation: cdr-px-in 0.44s steps(3, end) var(--d) both;
+  }
+  /* (The colour flips within 1% of the time, so it never passes through grey.) */
+  @keyframes cdr-px-in {
+    0% {
+      transform: scale(0);
+      background: var(--c);
+    }
+    50%,
+    74% {
+      transform: scale(1);
+      background: var(--c);
+    }
+    75%,
+    100% {
+      transform: scale(1);
+      background: var(--spring);
+    }
+  }
+  /* And back: paper to ink, then shrinks away, towards the page's edge. */
+  .cdr.is-closing .cdr__px i {
+    animation: cdr-px-out 0.32s steps(4, end) calc(0.08s + var(--o)) both;
+  }
+  @keyframes cdr-px-out {
+    0%,
+    24% {
+      transform: scale(1);
+      background: var(--spring);
+    }
+    25%,
+    50% {
+      transform: scale(1);
+      background: var(--c);
+    }
+    100% {
+      transform: scale(0);
+      background: var(--c);
+    }
+  }
+
+  /* The note fades up once the panel is built; it leaves first. */
+  .cdr.is-open .cdr__inner {
+    animation: cdr-content 0.45s var(--ease) 0.5s both;
+  }
+  .cdr.is-closing .cdr__inner {
+    animation: cdr-content 0.12s linear reverse both;
+  }
+  @keyframes cdr-content {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdr__dot,
+  .cdr__title::after {
+    animation: none;
+  }
+}

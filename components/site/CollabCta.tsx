@@ -1,23 +1,31 @@
 import type { CSSProperties } from "react";
-import { about } from "@/content/about";
+import { collab } from "@/content/contact";
 import { profile } from "@/content/profile";
+import { OpenContactButton } from "./ContactDrawer";
 import { PixelVeil } from "./PixelVeil";
-import { PxButton } from "./PxButton";
+import "./CollabCta.css";
 
 /*
- * The About page's ending: an invitation to work together, set as type.
+ * The invitation to work together, set as type. It closes the Home, About,
+ * Portfolio and case study pages, just above the footer (not the Contact
+ * page, where the form already is). Copy: content/contact.ts → collab.
+ *
+ * Look: a quiet panel, a shade darker than the page, with a hairline border
+ * and a short red rule on its top edge, so it reads as the place to act
+ * without shouting.
  *
  * Composition: a "Z" read. The label sits top left, the first line runs from
  * the left, the second (red, with a blinking pixel cursor) is set from the
  * right, and the note and the button close it underneath.
  *
  * Motion: each line is uncovered by a pixel veil when it scrolls in (see
- * PixelVeil). The button is the site's pixel button at its large size; it
- * leads to the Contact page, and the email address sits beside it for anyone
- * who would rather write straight away.
+ * PixelVeil). The button opens the contact drawer over the page
+ * (ContactDrawer.tsx); it is a real link to the Contact page underneath, so
+ * it still works without script or in a new tab. The email address sits
+ * beside it for anyone who would rather write straight away.
  */
 export function CollabCta() {
-  const { label, lines, body, button } = about.collab;
+  const { label, lines, body, button } = collab;
   return (
     <section className="collab" aria-labelledby="collab-title">
       <p className="collab__label" data-reveal>
@@ -38,9 +46,7 @@ export function CollabCta() {
       <div className="collab__foot" data-reveal style={{ "--d": 2 } as CSSProperties}>
         <p className="collab__body">{body}</p>
         <div className="collab__act">
-          <PxButton className="pxb--lg" href="/contact" icon="arrow-right">
-            {button}
-          </PxButton>
+          <OpenContactButton className="pxb--lg">{button}</OpenContactButton>
           <a className="collab__mail" href={`mailto:${profile.email}`}>
             or write to {profile.email}
           </a>

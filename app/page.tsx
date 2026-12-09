@@ -1,4 +1,5 @@
 import { SectionGaps } from "@/components/site/Client";
+import { CollabCta } from "@/components/site/CollabCta";
 import { Intro } from "@/components/site/Intro";
 import { Contact, Hero, Statement, Story, Think, Toolkit, Work } from "@/components/site/Sections";
 
@@ -14,6 +15,7 @@ export default function Home() {
         <Story />
         <Think />
         <Toolkit />
+        <CollabCta />
       </main>
       <Contact />
       <SectionGaps />

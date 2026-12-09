@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { FollowLink } from "@/components/site/Client";
+import { CollabCta } from "@/components/site/CollabCta";
 import { Img } from "@/components/site/Img";
 import { PixelMask } from "@/components/site/PixelMask";
 import { PortfolioIndex } from "@/components/site/Portfolio";
@@ -149,6 +150,8 @@ export default function PortfolioPage() {
             ),
           )}
         </div>
+
+        <CollabCta />
       </main>
       <Contact />
     </>

@@ -208,12 +208,4 @@ export const about = {
       { id: "star", kind: "star", at: { x: 62.5, y: 87, w: 3.6, r: 14 }, tall: { x: 40, y: 60.5, w: 9, r: -10 } },
     ] as BoardSticker[],
   },
-
-  /* The ending (components/site/CollabCta.tsx) */
-  collab: {
-    label: "Available for collaborations",
-    lines: ["Have something in mind?", "Let’s make it happen."],
-    body: "From a rough idea to something ready for the world, I’d love to be part of what you’re building.",
-    button: "Let’s work together",
-  },
 };

@@ -40,8 +40,8 @@ function Chap({ n, children }: { n: number; children: string }) {
  *      Opening: the title set in two lines with a handwritten aside, the
  *      intro, a ledger of facts and the pixel portrait (sketch → colour).
  *  01  The journey: the career timeline, moved here from the homepage.
- *  02  How I work: four lines set large, alternating sides, each uncovered by
- *      a pixel veil, each with the sentence that backs it.
+ *  02  How I work: the principles as a deck of colour cards that stack as you
+ *      scroll, the earlier ones staying in view as tabs.
  *  03  What I do: the disciplines as a type specimen (point at one and the
  *      rest step back).
  *  04  Off the clock: photos, notes and stickers taped to a board; they pin
@@ -49,8 +49,8 @@ function Chap({ n, children }: { n: number; children: string }) {
  *  Then the invitation to work together, and the footer.
  *
  *  Only "How I work" is driven by the scroll itself (components/site/
- *  Principles.tsx): a pinned pixel numeral and meter beside the principles on
- *  wider screens, each line inking in as it rises and easing back once read.
+ *  Principles.tsx): each card slides over the one before and the covered ones
+ *  sink back; pixel numerals and headings are laid in as each card arrives.
  */
 export default function AboutPage() {
   const { hero, approach, range, offClock } = about;

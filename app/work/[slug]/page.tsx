@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { CollabCta } from "@/components/site/CollabCta";
 import { Contact } from "@/components/site/Sections";
 import { Img } from "@/components/site/Img";
 import { PxButton } from "@/components/site/PxButton";
@@ -200,6 +201,8 @@ export default async function WorkPage({ params }: Params) {
           <span className="mono case__next-label">[ next case file ]</span>
           <p className="display">{next.name}</p>
         </a>
+
+        <CollabCta />
       </main>
       <Contact />
     </>

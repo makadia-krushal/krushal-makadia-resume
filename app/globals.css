@@ -3010,7 +3010,8 @@ a {
 }
 .case h1 {
   margin: var(--c1) 0 0;
-  max-width: 11em;
+  /* Case study headline: up to 1600px wide (the page gutters still apply). */
+  max-width: 1600px;
   font-size: var(--heading);
   text-wrap: balance;
 }
@@ -3020,8 +3021,8 @@ a {
    forced with nowrap, so a wider fallback font wraps instead of overflowing. */
 @media (min-width: 1024px) {
   .case h1.case__h1--line {
-    max-width: none;
-    font-size: min(var(--heading), (100vw - 2 * var(--gutter) - 24px) / var(--line-em));
+    max-width: 1600px;
+    font-size: min(var(--heading), min(100vw - 2 * var(--gutter) - 24px, 1600px) / var(--line-em));
   }
 }
 .case h1 em {
@@ -3030,9 +3031,9 @@ a {
 }
 .case__dek {
   margin: clamp(20px, 2.2vw, 32px) 0 0;
-  /* Wide enough that the longest intro (Laracon, needs 38.5em) sets in two
-     lines from tablet up; balance keeps the two lines close in length. */
-  max-width: 40em;
+  /* The intro under the headline: up to 1200px wide; balance keeps its lines
+     close in length. */
+  max-width: 1200px;
   font-size: clamp(18px, 1.7vw, 24px);
   line-height: 1.4;
   text-wrap: balance;

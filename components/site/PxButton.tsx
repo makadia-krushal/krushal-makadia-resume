@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 
 /*
  * PxButton: the portfolio's one button.
@@ -24,7 +24,7 @@ import { useEffect, useRef } from "react";
  * it is skipped for visitors who prefer reduced motion.
  */
 
-export type PxIcon = "hammer" | "arrow-right" | "arrow-up" | "arrow-left" | "eyes";
+export type PxIcon = "hammer" | "arrow-right" | "arrow-up" | "arrow-left" | "eyes" | "close";
 
 // The way each icon strikes, which is also the way the letters get knocked.
 const STRIKE: Record<PxIcon, [number, number]> = {
@@ -33,6 +33,7 @@ const STRIKE: Record<PxIcon, [number, number]> = {
   "arrow-up": [0, -1],
   "arrow-left": [-1, 0],
   eyes: [0, 0],
+  close: [0, 0],
 };
 
 const WIND = 330; // ms leaning back before the strike
@@ -59,7 +60,17 @@ function Glyph({ icon }: { icon: PxIcon }) {
     );
   }
   const shapes =
-    icon === "hammer" ? (
+    icon === "close" ? (
+      // a pixel cross
+      <>
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <g key={i}>
+            <rect x={i} y={i} width="1" height="1" />
+            {i !== 3 && <rect x={6 - i} y={i} width="1" height="1" />}
+          </g>
+        ))}
+      </>
+    ) : icon === "hammer" ? (
       // head across the top, handle down the middle
       <path d="M0 0h6v1h1v1h-7z M3 2h1v5h-1z" />
     ) : (
@@ -91,6 +102,7 @@ export function PxButton({
   type = "button",
   disabled = false,
   onClick,
+  aria,
 }: {
   href?: string;
   icon: PxIcon;
@@ -99,7 +111,10 @@ export function PxButton({
   external?: boolean;
   type?: "button" | "submit";
   disabled?: boolean;
-  onClick?: () => void;
+  /** Clicks on the button or link (a link can call preventDefault to stay put). */
+  onClick?: (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void;
+  /** Extra attributes, e.g. aria-haspopup on a link that opens a dialog. */
+  aria?: { "aria-haspopup"?: "dialog"; "aria-controls"?: string; "aria-expanded"?: boolean };
 }) {
   const ref = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
 
@@ -322,7 +337,7 @@ export function PxButton({
   const cls = `pxb pxb--${icon} ${className}`.trim();
   if (!href) {
     return (
-      <button ref={ref} type={type} className={cls} data-phase="rest" aria-label={children} disabled={disabled} onClick={onClick}>
+      <button ref={ref} type={type} className={cls} data-phase="rest" aria-label={children} disabled={disabled} onClick={onClick} {...aria}>
         {inner}
       </button>
     );
@@ -334,6 +349,8 @@ export function PxButton({
       className={cls}
       data-phase="rest"
       aria-label={children}
+      onClick={onClick}
+      {...aria}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
       {inner}
