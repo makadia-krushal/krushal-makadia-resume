@@ -9,8 +9,8 @@ import { profile } from "@/content/profile";
  * to Krushal through Resend's HTTP API (plain fetch, no extra package), with
  * the file attached and the visitor's address as Reply-To.
  *
- * Configuration, server-side only (Netlify → Site configuration → Environment
- * variables; locally in .env.local). Never put these in client code.
+ * Configuration, server-side only (Vercel → Project → Settings → Environment
+ * Variables; locally in .env.local). Never put these in client code.
  *
  *   RESEND_API_KEY   required. Without it the route answers 503
  *                    "not_configured" and nothing is sent.
