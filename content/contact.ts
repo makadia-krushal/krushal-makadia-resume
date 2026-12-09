@@ -4,7 +4,9 @@
  * ─────────────────────────────────────────────────────────────────────────
  *  The words on the Contact page and its form. The project types come from
  *  the disciplines on the site (content/profile.ts), plus "something else".
- *  The form posts to /api/contact (app/api/contact/route.ts).
+ *  The form sends through Web3Forms from the browser
+ *  (components/site/ContactForm.tsx); its access key comes from
+ *  NEXT_PUBLIC_WEB3FORMS_KEY (see .env.example).
  */
 
 export const projectTypes = [
@@ -18,38 +20,20 @@ export const projectTypes = [
 ] as const;
 
 /**
- * The optional attachment. The browser checks these first for a quick answer;
- * the API route checks them again, plus the file's first bytes, because
- * anything sent from a browser can be faked.
+ * Web3Forms (https://web3forms.com) delivers the form to Krushal's inbox.
+ * The free plan accepts submissions from browsers only, and has no file
+ * attachments, so the form has none.
  */
-export const attachment = {
-  maxBytes: 10 * 1024 * 1024, // 10 MB
-  // Extension → MIME types browsers report for it (some report none for .zip).
-  types: {
-    pdf: ["application/pdf"],
-    jpg: ["image/jpeg"],
-    jpeg: ["image/jpeg"],
-    png: ["image/png"],
-    docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
-    zip: ["application/zip", "application/x-zip-compressed", "application/x-zip", "multipart/x-zip"],
-  } as Record<string, string[]>,
-  accept: ".pdf,.jpg,.jpeg,.png,.docx,.zip",
+export const web3forms = {
+  endpoint: "https://api.web3forms.com/submit",
+  /** The email's subject starts with this, then the name and project type. */
+  subject: "New enquiry from the portfolio",
+  /** Shown as the sender's name in the inbox. */
+  fromName: "Krushal Makadia · Portfolio",
+  /** A courtesy limit per browser: this many sends in this window. */
+  limitPerWindow: 3,
+  limitWindowMs: 10 * 60 * 1000,
 };
-
-/** The file's extension, lower case, or "" when it has none. */
-export const extOf = (name: string) => {
-  const m = /\.([a-z0-9]+)$/i.exec(name);
-  return m ? m[1].toLowerCase() : "";
-};
-
-/** Why a file can't be attached, or null when it can. */
-export function attachmentProblem(file: { name: string; size: number; type: string }): string | null {
-  const allowed = attachment.types[extOf(file.name)];
-  if (!allowed || (file.type && !allowed.includes(file.type))) return "Only PDF, JPG, PNG, DOCX or ZIP files, please.";
-  if (file.size === 0) return "That file looks empty.";
-  if (file.size > attachment.maxBytes) return "That file is over 10 MB. Try a smaller one.";
-  return null;
-}
 
 export const contact = {
   meta: {
@@ -69,11 +53,6 @@ export const contact = {
     email: { before: "and you can reach me at", placeholder: "email address" },
     type: { before: "I’m thinking about" },
     idea: { before: "Here’s the idea:", placeholder: "Tell me about your idea: what it is, who it’s for, and anything you already know." },
-    attach: {
-      label: "Attach a file (optional)",
-      hint: "PDF, JPG, PNG, DOCX or ZIP · up to 10 MB",
-      remove: "Remove file",
-    },
     send: "send it over",
     sending: "sending",
     privacy: "Your details are only used to reply to you.",
@@ -85,11 +64,10 @@ export const contact = {
     },
     errors: {
       not_configured: "The form can’t send messages just yet. Nothing was sent. Please email me directly instead:",
-      rate_limited: "That’s a few messages in a row. Try again in a minute, or email me directly:",
-      send_failed: "Something went wrong on my side and the message wasn’t sent. Try again in a moment, or email me directly:",
-      too_large: "That file is too big to send. Keep it under 10 MB, or email it to me directly:",
+      rate_limited: "That’s a few messages in a row. Try again in a few minutes, or email me directly:",
+      send_failed: "Something went wrong and the message wasn’t sent. Try again in a moment, or email me directly:",
       too_fast: "That was quick! Give it a second and press send again.",
-      network: "Couldn’t reach the server, so nothing was sent. Check your connection and try again, or email me directly:",
+      network: "Couldn’t reach the mail service, so nothing was sent. Check your connection and try again, or email me directly:",
     },
   },
 };

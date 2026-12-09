@@ -37,24 +37,23 @@ The menu and footer links come from `pages` in `content/profile.ts`. Moving betw
 
 ## Contact form
 
-The form posts to `app/api/contact/route.ts`, which emails the enquiry from the server through [Resend](https://resend.com). The visitor’s email app is never opened. The email includes every field and the optional attachment, and the visitor’s address is the Reply-To, so you can answer with Reply.
+The form (`components/site/ContactForm.tsx`) sends the enquiry from the visitor’s browser through [Web3Forms](https://web3forms.com), which emails it to the address the access key belongs to. The visitor’s email app is never opened. The email has the name, email, project type and message, and the visitor’s address is the Reply-To, so you can answer with Reply. There are no attachments: Web3Forms only allows them on its paid plan.
 
-Checks on the server: requests must come from this site; fields are validated; the file must be PDF, JPG, PNG, DOCX or ZIP, at most 10 MB, and its first bytes must match its type; a hidden honeypot field and a minimum fill time stop simple bots; each IP gets 3 sends a minute. Nothing is stored.
+Checks before sending: fields are validated; a hidden honeypot field and a minimum fill time stop simple bots; one browser can send at most 3 messages in 10 minutes (`content/contact.ts` → `web3forms`). Web3Forms runs its own spam check and rate limit as well. A success message only appears after Web3Forms answers `success: true`; anything else keeps what was typed and shows your email address instead.
 
 **Setup**
 
-1. Create a Resend account and an API key (Sending access is enough).
-2. Copy `.env.example` to `.env.local` and set `RESEND_API_KEY`. Restart `npm run dev`.
-3. To send from your own address, verify a domain in Resend and set `CONTACT_FROM` (for example `Portfolio <hello@yourdomain.com>`). Until then Resend’s test sender `onboarding@resend.dev` only delivers to your Resend account’s email, so `CONTACT_TO` must be that address.
-4. Optionally set `CONTACT_TO` (defaults to the email in `content/profile.ts`).
-5. On Vercel, add the same variables under Project → Settings → Environment Variables and redeploy.
+1. In Web3Forms, create an access key for the inbox that should receive enquiries.
+2. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_WEB3FORMS_KEY`. Restart `npm run dev`.
+3. On Vercel, add the same variable under Project → Settings → Environment Variables, then redeploy (the value is built into the page, so a redeploy is needed after changing it).
 
-Without `RESEND_API_KEY` the route answers `503 not_configured` and the form says the message was not sent, with your address to write to instead. A success message only appears after Resend accepts the email.
+Without the key the form says it can’t send yet and nothing is sent.
 
 **Limits to know**
 
-- Vercel Functions accept request bodies up to about 4.5 MB, so on Vercel, files between ~4.5 MB and 10 MB are refused by the platform (the form shows “too big to send”). Locally, 10 MB works. To allow 10 MB in production, upload the file to storage first (for example Vercel Blob) and attach it from there.
-- The rate limit lives in memory per server instance. For a hard limit, use a shared store such as Upstash Redis.
+- Web3Forms’ free plan only accepts submissions from browsers (server-side sending needs a paid plan), so the key is part of the page. Web3Forms treats access keys as public: someone who copies it can only send email to you. To stop that, Web3Forms offers hCaptcha (free) and domain restriction (paid).
+- The per-browser limit uses localStorage, so it is a courtesy against accidental repeats, not security.
+- Check Web3Forms’ dashboard for your plan’s monthly submission limit.
 
 ## Replacing temporary images
 

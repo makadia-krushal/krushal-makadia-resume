@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Caveat, Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import { Header } from "@/components/site/Header";
 import { PixelCursor } from "@/components/site/PixelCursor";
 import { MailFab, ScrollFX, Ticker } from "@/components/site/Client";
 import { INTRO_SCRIPT } from "@/components/site/introScript";
 import { PAGE_TRANSITION_SCRIPT, PageTransition } from "@/components/site/PageTransition";
 import { profile } from "@/content/profile";
-import { site } from "@/content/site";
+import { analytics, site } from "@/content/site";
 import "./globals.css";
 
 /* Type system
@@ -30,6 +31,8 @@ export const metadata: Metadata = {
   authors: [{ name: profile.name, url: site.url }],
   creator: profile.name,
   alternates: { canonical: "/" },
+  // Search Console ownership check (content/site.ts).
+  verification: { google: site.googleVerification },
   openGraph: {
     title: site.title,
     description: site.description,
@@ -69,6 +72,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ScrollFX />
         <PixelCursor />
         <PageTransition />
+        {/* Analytics (Umami Cloud, content/site.ts). Loads after the page is
+            interactive, so it never delays it; counts live-domain visits only. */}
+        <Script
+          src={analytics.umami.src}
+          data-website-id={analytics.umami.websiteId}
+          data-domains={analytics.umami.domains}
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

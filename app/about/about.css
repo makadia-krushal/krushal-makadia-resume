@@ -164,17 +164,19 @@
 }
 
 /* ── 02 · How I work: a scroll scene (components/site/Principles.tsx) ───────
-   Phones: the principles stack, each opened by a small pixel number and a
-   dotted rule. 900px and up: two columns. The stage on the left stays pinned
-   while you read: the current number on an 11 × 7 pixel matrix (only the
-   pixels that differ flip, in a diagonal cascade) and a meter of blocks that
-   fills as each principle is read. The principles pass on the right along a
-   thin rail that lights red beside the current one.
-   Everywhere, each heading inks in word by word as it rises and eases back
-   once read (the end of this block). Hovering a line turns it red. */
+   Three layouts, one markup:
+   · Phones: the principles stack, each opened by a small pixel number and a
+     dotted rule, and each heading inks in word by word as it rises.
+   · 900px and up without script: the same list beside the stage (pixel
+     numeral, meter, typed caption), the stage sticking while you read.
+   · 900px and up with script (.is-pinned): the section holds still and the
+     scroll plays it through one principle at a time. Words come in one
+     after another in pixel steps, the rule is laid out, the sentence follows;
+     the outgoing principle leaves upwards. The rail fills with the progress.
+   Hovering a heading turns it red. */
 
 /* The pixel number. --k is a cell's diagonal (column + row), used to stagger
-   the flips. Off cells are a faint ghost of the matrix. */
+   the flips. */
 .pxn {
   --px: 6px;
   --px-gap: 1px;
@@ -249,7 +251,7 @@
   }
 }
 
-/* ── Two columns: the pinned stage ── */
+/* ── 900px and up: the stage beside the principles ── */
 @media (min-width: 900px) {
   .hw__grid {
     display: grid;
@@ -262,7 +264,7 @@
     top: calc(var(--bar) + var(--nav) + 12vh);
     display: grid;
     justify-items: start;
-    gap: clamp(28px, 3vw, 44px);
+    gap: clamp(24px, 2.6vw, 40px);
     padding-top: 6vh;
   }
 
@@ -271,12 +273,13 @@
     align-items: flex-end;
     gap: clamp(14px, 1.4vw, 22px);
   }
+  /* The numeral fills most of its column. */
   .pxn--stage {
-    --px: clamp(13px, 1.55vw, 24px);
-    --px-gap: clamp(2px, 0.22vw, 4px);
+    --px: clamp(14px, 2.15vw, 40px);
+    --px-gap: clamp(2px, 0.28vw, 5px);
   }
-  /* The cell itself stays full size (so the whole matrix answers the
-     pointer); the visible block is drawn on ::before and shrinks when off. */
+  /* The cell stays full size (so the whole matrix answers the pointer); the
+     visible block is drawn on ::before and shrinks when off. */
   .pxn--stage i,
   .pxn--stage i.is-on {
     position: relative;
@@ -317,6 +320,31 @@
       opacity: 0.85;
       transition: none;
     }
+  }
+
+  /* The meter: a row of blocks per principle. Read blocks are ink; the
+     current principle's are red. */
+  .hw__meter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .hw__seg {
+    display: flex;
+    gap: 4px;
+  }
+  .hw__seg i {
+    width: 10px;
+    height: 10px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+    transition: background-color 0.2s steps(2, end), box-shadow 0.2s steps(2, end);
+  }
+  .hw__seg i.is-full {
+    background: var(--ink);
+    box-shadow: none;
+  }
+  .hw__seg.is-on i.is-full {
+    background: var(--red);
   }
 
   /* The current principle, typed out in mono with a red pixel cursor that
@@ -360,33 +388,13 @@
     }
   }
 
-  /* The meter: a row of blocks per principle. Read blocks are ink; the
-     current principle's are red. */
-  .hw__meter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-  }
-  .hw__seg {
-    display: flex;
-    gap: 4px;
-  }
-  .hw__seg i {
-    width: 10px;
-    height: 10px;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
-    transition: background-color 0.2s steps(2, end), box-shadow 0.2s steps(2, end);
-  }
-  .hw__seg i.is-full {
-    background: var(--ink);
-    box-shadow: none;
-  }
-  .hw__seg.is-on i.is-full {
-    background: var(--red);
+  /* "Scroll": only in the pinned scene, until it starts moving. */
+  .hw__hint {
+    display: none;
   }
 
-  /* The list: each principle gets most of a screen, so the stage has time to
-     change, and a rail runs down its left edge. */
+  /* The list scrolls past along a thin rail; each principle gets most of a
+     screen, so the stage has time to change. */
   .hw__list {
     padding-left: clamp(24px, 3vw, 48px);
     border-left: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
@@ -408,8 +416,6 @@
   .hw__no::after {
     width: clamp(48px, 6vw, 96px);
   }
-
-  /* The rail lights red beside the current principle, drawn top down. */
   .hw__item::before {
     content: "";
     position: absolute;
@@ -424,11 +430,135 @@
   .hw__item.is-on::before {
     clip-path: inset(0 0 0 0);
   }
+
+  /* ── The pinned scene ──
+     The track is the scroll distance (a share per principle); the frame
+     inside it sticks under the header for the length of the track. */
+  .hw.is-pinned .hw__track {
+    height: calc(var(--n) * 75vh + 100svh - var(--bar) - var(--nav));
+  }
+  .hw.is-pinned .hw__grid {
+    position: sticky;
+    top: calc(var(--bar) + var(--nav));
+    height: calc(100svh - var(--bar) - var(--nav));
+    align-items: center;
+  }
+  .hw.is-pinned .hw__stage {
+    position: relative;
+    top: auto;
+    padding-top: 0;
+  }
+  .hw.is-pinned .hw__hint {
+    position: absolute;
+    top: calc(100% + clamp(28px, 6vh, 64px));
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font: 400 12px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--grey);
+    transition: opacity 0.3s steps(3, end);
+  }
+  /* A pixel arrow pointing down. */
+  .hw__hint i {
+    width: 10px;
+    height: 10px;
+    background: var(--red);
+    clip-path: polygon(0 0, 100% 0, 100% 40%, 80% 40%, 80% 60%, 60% 60%, 60% 80%, 40% 80%, 40% 60%, 20% 60%, 20% 40%, 0 40%);
+  }
+  .hw.is-pinned.is-started .hw__hint {
+    opacity: 0;
+  }
+
+  /* The principles share one spot; only the current one shows. */
+  .hw.is-pinned .hw__list {
+    display: grid;
+    align-items: center;
+    height: 62%;
+    border-left-color: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .hw.is-pinned .hw__item {
+    grid-area: 1 / 1;
+    min-height: 0;
+    pointer-events: none;
+  }
+  .hw.is-pinned .hw__item.is-on {
+    pointer-events: auto;
+  }
+  .hw.is-pinned .hw__item::before {
+    display: none;
+  }
+  /* The rail fills with the scene's progress (stepped by the script). */
+  .hw.is-pinned .hw__list::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -2px;
+    width: 3px;
+    height: 100%;
+    background: var(--red);
+    transform-origin: top;
+    transform: scaleY(var(--rail));
+  }
+
+  /* Words leave upwards, and come in one after another, top down, in four
+     pixel steps each. */
+  .hw.is-pinned .hw__w {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 -0.25em;
+    transition:
+      clip-path 0.24s steps(4, end),
+      translate 0.24s steps(4, end),
+      color 0.35s var(--ease);
+  }
+  .hw.is-pinned .hw__item.is-on .hw__w {
+    clip-path: inset(-0.1em -0.05em -0.15em -0.05em);
+    translate: 0 0;
+    transition:
+      clip-path 0.36s steps(4, end) calc(0.18s + var(--w) * 70ms),
+      translate 0.36s steps(4, end) calc(0.18s + var(--w) * 70ms),
+      color 0.35s var(--ease);
+  }
+  .hw.is-pinned .hw__item:not(.is-on):not(.is-past) .hw__w {
+    translate: 0 0.35em;
+  }
+
+  /* The rule is laid out in ten steps; the sentence follows. */
+  .hw.is-pinned .hw__no::after {
+    transform: scaleX(0);
+    transition: transform 0.2s steps(10, end);
+  }
+  .hw.is-pinned .hw__item.is-on .hw__no::after {
+    transform: none;
+    transition: transform 0.5s steps(10, end) 0.1s;
+  }
+  .hw.is-pinned .hw__body,
+  .hw.is-pinned .hw__line {
+    opacity: 1;
+    transform: none;
+  }
+  /* Hidden at once when not current (no fade out), so nothing shows through
+     while the scene sets itself up or the words of the outgoing principle
+     are leaving. */
+  .hw.is-pinned .hw__body {
+    opacity: 0;
+    translate: 0 14px;
+    transition: none;
+  }
+  .hw.is-pinned .hw__item.is-on .hw__body {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 0.6s var(--ease) 0.55s,
+      translate 0.6s var(--ease) 0.55s;
+  }
 }
 
-/* ── Scroll-linked: tied to each principle's own trip through the screen ──
-   Only where the browser supports it and the visitor hasn't asked for less
-   motion; otherwise every line is simply full ink. */
+/* ── Scroll-linked (stacked layouts only): tied to each principle's own trip
+   through the screen. Only where the browser supports it and the visitor
+   hasn't asked for less motion; otherwise every line is simply full ink. */
 @property --ink-a {
   syntax: "<number>";
   inherits: false;
@@ -437,12 +567,12 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .hw__item {
+    .hw:not(.is-pinned) .hw__item {
       view-timeline: --hw-item block;
     }
 
     /* The small number is laid in a pixel at a time, along the diagonal. */
-    .pxn--item i.is-on {
+    .hw:not(.is-pinned) .pxn--item i.is-on {
       animation: hw-px steps(1, end) both;
       animation-timeline: --hw-item;
       animation-range: entry calc(20% + var(--k) * 4%) entry calc(21% + var(--k) * 4%);
@@ -454,7 +584,7 @@
     }
 
     /* The dotted rule is laid out from the number in ten steps. */
-    .hw__no::after {
+    .hw:not(.is-pinned) .hw__no::after {
       animation: hw-rule steps(10, end) both;
       animation-timeline: --hw-item;
       animation-range: entry 40% cover 40%;
@@ -467,7 +597,7 @@
 
     /* The heading, word by word: each word starts as a faint print a little
        low and inks in, one after another, as the principle rises. */
-    .hw__w {
+    .hw:not(.is-pinned) .hw__w {
       color: rgb(28 27 26 / var(--ink-a));
       animation: hw-word linear both;
       animation-timeline: --hw-item;
@@ -484,9 +614,8 @@
       }
     }
 
-    /* Once read, the heading eases back, so the principle in the middle of
-       the screen is always the clearest. */
-    .hw__line {
+    /* Once read, the heading eases back. */
+    .hw:not(.is-pinned) .hw__line {
       animation: hw-out linear both;
       animation-timeline: --hw-item;
       animation-range: cover 66% cover 100%;
@@ -497,9 +626,8 @@
       }
     }
 
-    /* The sentence follows a beat behind the heading. It only fades, so the
-       page's own reveal still lifts it into place. */
-    .hw__body {
+    /* The sentence follows a beat behind the heading. */
+    .hw:not(.is-pinned) .hw__body {
       animation: hw-body linear both;
       animation-timeline: --hw-item;
       animation-range: cover 10% cover 100%;
@@ -519,12 +647,21 @@
   }
 }
 
+/* Less motion: the pinned scene still works, but everything simply switches
+   instead of animating. */
 @media (prefers-reduced-motion: reduce) {
   .pxn i,
   .pxn i::before,
   .pxn i::after,
   .hw__seg i,
-  .hw__item::before {
+  .hw__item::before,
+  .hw.is-pinned .hw__w,
+  .hw.is-pinned .hw__item.is-on .hw__w,
+  .hw.is-pinned .hw__no::after,
+  .hw.is-pinned .hw__item.is-on .hw__no::after,
+  .hw.is-pinned .hw__body,
+  .hw.is-pinned .hw__item.is-on .hw__body,
+  .hw.is-pinned .hw__hint {
     transition: none;
   }
   .hw__type,

@@ -10,4 +10,26 @@ export const site = {
   title: "Meet Krushal - A UI/UX & Product Designer.",
   description: "Designing digital experiences, visual identities, and meaningful interactions with a multidisciplinary approach.",
   imageAlt: "Meet Krushal - A UI/UX & Product Designer. Krushal Makadia's portfolio.",
+  /**
+   * Google Search Console ownership token, published as
+   * <meta name="google-site-verification"> on every page (app/layout.tsx).
+   * Public by design. Keep it after verifying: removing it un-verifies the site.
+   */
+  googleVerification: "ZNtOK0j9PJMMVWwd-RM90RgzpNF3WuDGLPKJJzu50lg",
+};
+
+/**
+ * Visitor analytics: Umami Cloud (https://cloud.umami.is). Cookieless and
+ * privacy-friendly; the website ID is public by design (it is in every page).
+ *
+ * Only visits on the live domain (the host of `site.url`) are counted, so
+ * local development and Vercel preview deployments don't skew the numbers.
+ * If the site moves to a custom domain, NEXT_PUBLIC_SITE_URL updates this too.
+ */
+export const analytics = {
+  umami: {
+    src: "https://cloud.umami.is/script.js",
+    websiteId: "2c8e0b4f-9cda-4363-bea9-46edeea596ef",
+    domains: new URL(site.url).hostname,
+  },
 };

@@ -399,155 +399,7 @@
   text-underline-offset: 3px;
 }
 
-/* ── Attachment (optional) ─────────────────────────────────────────────────── */
-.cf__file {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-top: 18px;
-}
-/* The real file input stays in the page (and the tab order) but unseen; its
-   label is the visible control. */
-.cf__file-input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.cf__attach {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 0;
-  font: 400 13px/16px var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink);
-  cursor: pointer;
-}
-.cf__attach-i,
-.cf__tag-i {
-  width: 16px;
-  height: 16px;
-  flex: none;
-  color: var(--red);
-}
-.cf__attach-t {
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  padding-bottom: 2px;
-  transition:
-    background-size 0.3s var(--ease),
-    color 0.2s ease;
-}
-@media (hover: hover) {
-  /* The clip gives a little two-step wiggle; the words underline. */
-  .cf__attach:hover .cf__attach-i {
-    animation: cf-clip 0.5s steps(1, end);
-  }
-  .cf__attach:hover .cf__attach-t {
-    color: var(--red);
-    background-size: 100% 1px;
-  }
-}
-.cf__file-input:focus-visible + .cf__attach {
-  outline: 2px solid var(--red);
-  outline-offset: 4px;
-}
-@keyframes cf-clip {
-  0% { transform: rotate(-12deg); }
-  33% { transform: rotate(12deg); }
-  66% { transform: rotate(-6deg); }
-  100% { transform: none; }
-}
-.cf__file-hint {
-  font: 400 11px/1.4 var(--mono);
-  letter-spacing: 0.04em;
-  color: var(--grey);
-}
-.cf__file.has-file .cf__file-hint {
-  display: none;
-}
-
-/* The chosen file, as a pixel-notched tag that steps in from the left. */
-.cf__tag {
-  --cut: 3px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 6px 6px 6px 12px;
-  background: rgba(28, 27, 26, 0.06);
-  clip-path: polygon(
-    0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
-    calc(100% - var(--cut)) 0, calc(100% - var(--cut)) var(--cut), 100% var(--cut),
-    100% calc(100% - var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
-    0 calc(100% - var(--cut))
-  );
-  font: 400 13px/16px var(--mono);
-  animation: cf-tag-in 0.36s steps(6, end) both;
-}
-.cf__tag.is-leaving {
-  animation: cf-tag-out 0.26s steps(4, end) both;
-}
-@keyframes cf-tag-in {
-  from { clip-path: inset(0 100% 0 0); }
-  to { clip-path: inset(0 0 0 0); }
-}
-@keyframes cf-tag-out {
-  to { clip-path: inset(0 0 0 100%); opacity: 0.4; }
-}
-.cf__tag-name {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--ink);
-}
-.cf__tag-size {
-  flex: none;
-  color: var(--grey);
-}
-.cf__tag-x {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  transition:
-    background-color 0.16s ease,
-    color 0.16s ease;
-}
-.cf__tag-xi {
-  width: 12px;
-  height: 12px;
-  transition: transform 0.2s steps(2, end);
-}
-.cf__tag-x:hover,
-.cf__tag-x:focus-visible {
-  background: var(--ink);
-  color: var(--spring);
-  outline: none;
-}
-.cf__tag-x:hover .cf__tag-xi {
-  transform: rotate(90deg);
-}
-.cf__tag-x:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-/* ── Sending: a pixel bar that fills with the upload ──────────────────────── */
+/* ── Sending: a light runs along a pixel bar ─────────────────────────────── */
 .cf__progress {
   display: inline-flex;
   align-items: center;
@@ -570,16 +422,11 @@
   /* While waiting, a light runs along the empty cells. */
   animation: cf-wait 0.84s steps(1, end) infinite;
 }
-.cf__bar i.is-lit {
-  background: var(--red);
-  animation: none;
-}
 @keyframes cf-wait {
   0% { background: var(--ink); }
   12% { background: rgba(28, 27, 26, 0.14); }
 }
-.cf.is-sending .cf__line,
-.cf.is-sending .cf__file {
+.cf.is-sending .cf__line {
   opacity: 0.55;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -727,10 +574,7 @@
   .ct__avail i,
   .cf__done,
   .cf__stamp,
-  .cf__tag,
-  .cf__tag.is-leaving,
   .cf__bar i,
-  .cf__attach:hover .cf__attach-i,
   .cf__blank:focus-within::after {
     animation: none;
   }
