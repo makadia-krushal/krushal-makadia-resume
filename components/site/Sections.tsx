@@ -351,7 +351,7 @@ export function Contact() {
   return (
     <footer id="contact" className="contact">
       <div className="contact__top">
-        <PxButton href="#main" icon="arrow-up">
+        <PxButton size="s" href="#main" icon="arrow-up">
           back to top
         </PxButton>
       </div>

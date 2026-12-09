@@ -46,7 +46,7 @@ export function CollabCta() {
       <div className="collab__foot" data-reveal style={{ "--d": 2 } as CSSProperties}>
         <p className="collab__body">{body}</p>
         <div className="collab__act">
-          <OpenContactButton className="pxb--lg">{button}</OpenContactButton>
+          <OpenContactButton>{button}</OpenContactButton>
           <a className="collab__mail" href={`mailto:${profile.email}`}>
             or write to {profile.email}
           </a>

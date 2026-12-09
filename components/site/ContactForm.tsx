@@ -518,7 +518,7 @@ export function ContactForm() {
       </div>
 
       <div className="cf__send">
-        <PxButton className="pxb--lg" icon="arrow-right" type="submit" disabled={sending}>
+        <PxButton size="l" icon="arrow-right" type="submit" disabled={sending}>
           {f.send}
         </PxButton>
         {sending ? (

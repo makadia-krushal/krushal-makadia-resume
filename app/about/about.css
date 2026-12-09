@@ -19,8 +19,7 @@
   grid-template-areas:
     "title"
     "photo"
-    "intro"
-    "facts";
+    "intro";
   row-gap: var(--c3);
 }
 .ab__title {
@@ -107,37 +106,12 @@
   margin: var(--c2) 0 0 !important;
 }
 
-/* A ruled ledger of four facts. */
-.ab__facts {
-  grid-area: facts;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: 0;
-  border-top: 1px solid var(--line);
-}
-.ab__facts div {
-  padding: 16px 16px 18px 0;
-  border-bottom: 1px solid var(--line);
-}
-.ab__facts dt {
-  font: 400 11px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--red);
-}
-.ab__facts dd {
-  margin: 8px 0 0;
-  font-size: 15px;
-  line-height: 1.35;
-}
-
 @media (min-width: 900px) {
   .ab__hero {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "title photo"
-      "intro photo"
-      "facts facts";
+      "intro photo";
     column-gap: clamp(40px, 5vw, 96px);
     row-gap: var(--c2);
   }
@@ -150,10 +124,6 @@
   .ab__photo {
     align-self: end;
     width: clamp(240px, 26vw, 420px);
-  }
-  .ab__facts {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-top: var(--c2);
   }
 }
 

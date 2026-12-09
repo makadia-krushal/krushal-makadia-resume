@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
-import { hero, profile } from "@/content/profile";
+import { hero, profile, tickerCase } from "@/content/profile";
 import { afterIntro } from "./introScript";
 
 /**
@@ -61,27 +61,78 @@ export function SectionGaps() {
   return null;
 }
 
-/** Dark ticker bar. Closing it hands its height back to the layout. */
+/** How long the ticker takes to glide to a stop, or back up to speed. */
+const TICKER_EASE_MS = 360;
+
+/**
+ * Dark ticker bar. Closing it hands its height back to the layout.
+ *
+ * Names with a case study (tickerCase in content/profile.ts) are links to it;
+ * the rest stay plain text. While a mouse is over a link the strip glides to
+ * a stop, and it picks up speed again when the mouse leaves (the CSS
+ * animation's playback rate is eased, so it never jumps). The moving strip is
+ * hidden from screen readers and the keyboard (eight copies of every name);
+ * the case studies are reachable from the Portfolio page and the menu.
+ */
 export function Ticker() {
   const [open, setOpen] = useState(true);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const easing = useRef(0);
   useEffect(() => {
     document.documentElement.style.setProperty("--bar", open ? "36px" : "0px");
   }, [open]);
+  useEffect(() => () => cancelAnimationFrame(easing.current), []);
+
+  /** Eases the strip's speed to `to` (0 = stopped, 1 = normal). */
+  const glide = (to: number) => {
+    const anim = trackRef.current?.getAnimations()[0];
+    if (!anim) return; // reduced motion: there is no animation
+    cancelAnimationFrame(easing.current);
+    const from = anim.playbackRate;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / TICKER_EASE_MS);
+      const k = 1 - (1 - t) ** 3; // ease out
+      // A rate of exactly 0 can stall some browsers' timing; a hair above it
+      // looks still.
+      anim.playbackRate = Math.max(0.0001, from + (to - from) * k);
+      if (t < 1) easing.current = requestAnimationFrame(step);
+    };
+    easing.current = requestAnimationFrame(step);
+  };
+  const isLink = (e: React.PointerEvent) => e.pointerType === "mouse" && (e.target as Element).closest?.(".ticker__link");
+  const over = (e: React.PointerEvent) => {
+    if (isLink(e)) glide(0);
+  };
+  const out = (e: React.PointerEvent) => {
+    // Only when the mouse leaves a link for something that is not one.
+    if (isLink(e) && !(e.relatedTarget as Element | null)?.closest?.(".ticker__link")) glide(1);
+  };
+
   // One pass of the project names, each followed by a square pixel (the last
   // one included) so the spacing stays even where copies join.
   const line = (k: number) => (
     <span key={k}>
-      {hero.ticker.map((name) => (
-        <Fragment key={name}>
-          {name}
-          <i className="ticker__px" />
-        </Fragment>
-      ))}
+      {hero.ticker.map((name) => {
+        const href = tickerCase(name);
+        return (
+          <Fragment key={name}>
+            {href ? (
+              <a className="ticker__link" href={href} tabIndex={-1} draggable={false}>
+                {name}
+              </a>
+            ) : (
+              name
+            )}
+            <i className="ticker__px" />
+          </Fragment>
+        );
+      })}
     </span>
   );
   return (
     <div className="ticker" hidden={!open} role="region" aria-label="Announcement">
-      <div className="ticker__track" aria-hidden="true">
+      <div className="ticker__track" aria-hidden="true" ref={trackRef} onPointerOver={over} onPointerOut={out}>
         {[0, 1, 2, 3, 4, 5, 6, 7].map(line)}
       </div>
       <p className="sr-only">Projects: {hero.ticker.join(", ")}.</p>

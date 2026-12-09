@@ -100,6 +100,13 @@
   position: relative;
   display: inline-flex;
 }
+/* Small-button size (36px tall); the label's hit area reaches the 44px
+   target, meeting (not overlapping) the next row across the 8px gap. */
+.cf__chip::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--btn-h-s) - var(--btn-hit)) / 2) 0;
+}
 .cf__chip input {
   position: absolute;
   inset: 0;
@@ -111,8 +118,9 @@
   --cut: 3px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 11px 14px;
+  gap: var(--btn-gap-s);
+  height: var(--btn-h-s);
+  padding: 0 var(--btn-pad-s);
   background: rgba(28, 27, 26, 0.06);
   clip-path: polygon(
     0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
@@ -121,9 +129,10 @@
     calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
     0 calc(100% - var(--cut))
   );
-  font: 400 12px/1 var(--mono);
+  font: 400 var(--btn-fs-s)/1 var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--ink);
   transition:
     background-color 0.16s ease,
@@ -354,11 +363,12 @@
   color: var(--grey);
 }
 .cf__tag-x {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: var(--btn-h-s);
+  height: var(--btn-h-s);
   padding: 0;
   border: 0;
   background: transparent;
@@ -367,6 +377,11 @@
   transition:
     background-color 0.16s ease,
     color 0.16s ease;
+}
+.cf__tag-x::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--btn-h-s) - var(--btn-hit)) / 2);
 }
 .cf__tag-xi {
   width: 12px;
@@ -607,11 +622,34 @@
 .ce__mail:hover {
   color: var(--red);
 }
+/* Copy: a small button (36px, 44px hit area). The notched chip is drawn
+   behind it, so its clip never trims the hit area. */
 .ce__copy {
-  --cut: 2px;
-  padding: 8px 10px;
+  --cut: 3px;
+  --fill: rgba(28, 27, 26, 0.06);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  height: var(--btn-h-s);
+  min-width: var(--btn-hit);
+  padding: 0 var(--btn-pad-s);
   border: 0;
-  background: rgba(28, 27, 26, 0.06);
+  background: none;
+  white-space: nowrap;
+}
+.ce__copy::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--btn-h-s) - var(--btn-hit)) / 2) 0;
+}
+.ce__copy::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--fill);
+  transition: background-color 0.16s ease;
   clip-path: polygon(
     0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
     calc(100% - var(--cut)) 0, calc(100% - var(--cut)) var(--cut), 100% var(--cut),
@@ -619,21 +657,28 @@
     calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
     0 calc(100% - var(--cut))
   );
-  font: 400 11px/1 var(--mono);
+}
+.ce__copy {
+  font: 400 var(--btn-fs-s)/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--red);
   cursor: pointer;
-  transition:
-    background-color 0.16s ease,
-    color 0.16s ease;
+  transition: color 0.16s ease;
 }
 .ce__copy:hover {
-  background: rgba(28, 27, 26, 0.13);
+  --fill: rgba(28, 27, 26, 0.13);
   color: var(--ink);
 }
+.ce__copy:active {
+  transform: scale(0.97);
+}
+.ce__copy:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
 .ce__copy.is-done {
-  background: var(--ink);
+  --fill: var(--ink);
   color: var(--spring);
 }
 

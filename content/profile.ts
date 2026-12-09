@@ -427,6 +427,18 @@ export const projects: Project[] = [
   },
 ];
 
+/**
+ * The case study page for a name in the ticker (hero.ticker), if it has one:
+ * the project whose work title starts with that name ("Laracon India" →
+ * "Laracon India 2026" → /work/laracon). Names without a case study return
+ * undefined and stay plain text in the ticker.
+ */
+export function tickerCase(name: string): string | undefined {
+  const key = name.trim().toLowerCase();
+  const p = projects.find((x) => x.workTitle.toLowerCase().startsWith(key));
+  return p ? `/work/${p.id}` : undefined;
+}
+
 /* ── How I think ─────────────────────────────────────────── */
 
 export const thinking = {

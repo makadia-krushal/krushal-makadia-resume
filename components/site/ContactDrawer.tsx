@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type SyntheticEvent } from "react";
 import { collab } from "@/content/contact";
 import { ContactForm, CopyEmail } from "./ContactForm";
-import { PxButton } from "./PxButton";
+import { PxButton, type PxSize } from "./PxButton";
 import "./ContactDrawer.css";
 
 /*
@@ -50,7 +50,7 @@ export function openContact(from?: HTMLElement | null) {
  * script, and opens the page in a new tab with a modifier key), which opens
  * the drawer instead on an ordinary click.
  */
-export function OpenContactButton({ children, className }: { children: string; className?: string }) {
+export function OpenContactButton({ children, className, size = "l" }: { children: string; className?: string; size?: PxSize }) {
   const onClick = (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -59,6 +59,7 @@ export function OpenContactButton({ children, className }: { children: string; c
   return (
     <PxButton
       className={className}
+      size={size}
       href="/contact"
       icon="arrow-right"
       onClick={onClick}
@@ -177,7 +178,7 @@ export function ContactDrawer() {
               <i className="cdr__dot" aria-hidden="true" />
               {t.label}
             </p>
-            <PxButton icon="close" className="cdr__close" onClick={close}>
+            <PxButton size="s" icon="close" className="cdr__close" onClick={close}>
               {t.close}
             </PxButton>
           </header>

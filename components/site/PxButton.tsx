@@ -22,7 +22,15 @@ import { useEffect, useRef, type MouseEvent } from "react";
  * Motion state lives in CSS variables and two attributes (data-phase on the
  * button, is-knock while letters move), so nothing re-renders in React. All of
  * it is skipped for visitors who prefer reduced motion.
+ *
+ * Sizes (size prop; tokens --btn-* in globals.css, "Buttons: sizes"):
+ *  - "s" small, 36px: compact and secondary controls (back links, close).
+ *  - "m" medium, 44px (default): standard actions, navigation, project links.
+ *  - "l" large, 52px: primary calls to action and form submits.
+ * Every size keeps a hit area of at least 44 x 44px.
  */
+
+export type PxSize = "s" | "m" | "l";
 
 export type PxIcon = "hammer" | "arrow-right" | "arrow-up" | "arrow-left" | "eyes" | "close";
 
@@ -103,6 +111,7 @@ export function PxButton({
   disabled = false,
   onClick,
   aria,
+  size = "m",
 }: {
   href?: string;
   icon: PxIcon;
@@ -115,6 +124,8 @@ export function PxButton({
   onClick?: (e: MouseEvent<HTMLAnchorElement | HTMLButtonElement>) => void;
   /** Extra attributes, e.g. aria-haspopup on a link that opens a dialog. */
   aria?: { "aria-haspopup"?: "dialog"; "aria-controls"?: string; "aria-expanded"?: boolean };
+  /** s (36px), m (44px, default) or l (52px): see the note at the top. */
+  size?: PxSize;
 }) {
   const ref = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
 
@@ -334,7 +345,7 @@ export function PxButton({
       </span>
     </>
   );
-  const cls = `pxb pxb--${icon} ${className}`.trim();
+  const cls = `pxb pxb--${size} pxb--${icon} ${className}`.trim();
   if (!href) {
     return (
       <button ref={ref} type={type} className={cls} data-phase="rest" aria-label={children} disabled={disabled} onClick={onClick} {...aria}>

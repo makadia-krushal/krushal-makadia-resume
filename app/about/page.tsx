@@ -94,15 +94,6 @@ export default function AboutPage() {
               </PxButton>
             </p>
           </div>
-
-          <dl className="ab__facts">
-            {hero.facts.map((f) => (
-              <div key={f.k}>
-                <dt>{f.k}</dt>
-                <dd>{f.v}</dd>
-              </div>
-            ))}
-          </dl>
         </header>
 
         {/* 01 · The journey (moved here from the homepage) */}
