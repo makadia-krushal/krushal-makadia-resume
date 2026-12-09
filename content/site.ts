@@ -16,6 +16,8 @@ export const site = {
    * Public by design. Keep it after verifying: removing it un-verifies the site.
    */
   googleVerification: "ZNtOK0j9PJMMVWwd-RM90RgzpNF3WuDGLPKJJzu50lg",
+  /** Bing Webmaster Tools ownership token (<meta name="msvalidate.01">). Same rules. */
+  bingVerification: "8C6F83B0C5452E409B49757CEA06B574",
 };
 
 /**

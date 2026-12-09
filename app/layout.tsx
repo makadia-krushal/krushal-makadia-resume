@@ -31,8 +31,12 @@ export const metadata: Metadata = {
   authors: [{ name: profile.name, url: site.url }],
   creator: profile.name,
   alternates: { canonical: "/" },
-  // Search Console ownership check (content/site.ts).
-  verification: { google: site.googleVerification },
+  // Search engine ownership checks: Google Search Console and Bing Webmaster
+  // Tools (content/site.ts). Keep them: removing one un-verifies the site.
+  verification: {
+    google: site.googleVerification,
+    other: { "msvalidate.01": site.bingVerification },
+  },
   openGraph: {
     title: site.title,
     description: site.description,
