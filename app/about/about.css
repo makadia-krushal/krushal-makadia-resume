@@ -1,0 +1,1126 @@
+/* ── About page (app/about/page.tsx) ─────────────────────────────────────────
+   The opening, then four chapters, each opened by a .chap label (globals.css). Spacing comes from
+   the page frame (.pg): --c2 inside a chapter, --gap between chapters, the same
+   gap as every section on the homepage. Motion is the site's own: rise-in
+   reveals and pixel veils; How I work is a scroll scene (see 02). */
+
+.ab__ch {
+  margin-top: var(--gap);
+}
+.ab__h2 {
+  max-width: 14em;
+  font-size: var(--heading);
+  text-wrap: balance;
+}
+
+/* ── 01 · Opening ──────────────────────────────────────────────────────────── */
+.ab__hero {
+  display: grid;
+  grid-template-areas:
+    "title"
+    "photo"
+    "intro"
+    "facts";
+  row-gap: var(--c3);
+}
+.ab__title {
+  grid-area: title;
+  position: relative;
+  font-size: min(var(--h1), 15vw);
+  line-height: 0.86;
+}
+/* Each line rises out of its own mask, one after the other, on arrival. */
+.ab__tline {
+  display: block;
+  /* Masks the rise vertically only, so the aside can hang off the side. */
+  overflow-x: visible;
+  overflow-y: clip;
+  padding-bottom: 0.04em;
+}
+.ab__tline > span {
+  display: block;
+  animation: ab-rise 1s var(--ease) calc(0.35s + var(--i) * 0.12s) both;
+}
+.ab__tline--2 {
+  color: var(--ink);
+}
+@keyframes ab-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+/* The handwritten aside sits just after the last line, tilted like a margin note. */
+.ab__aside {
+  display: inline-block;
+  margin-left: 0.4em;
+  font-size: clamp(22px, 2.4vw, 38px);
+  line-height: 1;
+  text-transform: none;
+  vertical-align: 0.9em;
+  color: var(--red);
+  transform: rotate(-7deg);
+  white-space: nowrap;
+  animation: ab-fade 0.6s ease 1.2s both;
+}
+@keyframes ab-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.ab__photo {
+  grid-area: photo;
+  position: relative;
+  width: min(64vw, 320px);
+  aspect-ratio: 2 / 3;
+  touch-action: pan-y;
+  animation: photo-in 1.1s steps(14, end) 0.45s both;
+}
+.ab__photo img,
+.ab__photo canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ab__photo canvas {
+  opacity: 0;
+}
+
+.ab__intro {
+  grid-area: intro;
+  max-width: 34em;
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.55;
+}
+.ab__intro p {
+  margin: 0 0 1em;
+}
+.ab__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 12px;
+  margin: var(--c2) 0 0 !important;
+}
+
+/* A ruled ledger of four facts. */
+.ab__facts {
+  grid-area: facts;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.ab__facts div {
+  padding: 16px 16px 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ab__facts dt {
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.ab__facts dd {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+@media (min-width: 900px) {
+  .ab__hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title photo"
+      "intro photo"
+      "facts facts";
+    column-gap: clamp(40px, 5vw, 96px);
+    row-gap: var(--c2);
+  }
+  .ab__title {
+    font-size: min(var(--h1), 12.6vw);
+  }
+  .ab__intro {
+    align-self: end;
+  }
+  .ab__photo {
+    align-self: end;
+    width: clamp(240px, 26vw, 420px);
+  }
+  .ab__facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: var(--c2);
+  }
+}
+
+/* ── 01 · The journey (components/site/Sections.tsx → Journey) ──────────────
+   Kept as it was on the homepage; only its outer padding comes from the page. */
+.ab__journey .sec__title {
+  max-width: 14em;
+}
+
+/* ── 02 · How I work: a scroll scene (components/site/Principles.tsx) ───────
+   Phones: the principles stack, each opened by a small pixel number and a
+   dotted rule. 900px and up: two columns. The stage on the left stays pinned
+   while you read: the current number on an 11 × 7 pixel matrix (only the
+   pixels that differ flip, in a diagonal cascade) and a meter of blocks that
+   fills as each principle is read. The principles pass on the right along a
+   thin rail that lights red beside the current one.
+   Everywhere, each heading inks in word by word as it rises and eases back
+   once read (the end of this block). Hovering a line turns it red. */
+
+/* The pixel number. --k is a cell's diagonal (column + row), used to stagger
+   the flips. Off cells are a faint ghost of the matrix. */
+.pxn {
+  --px: 6px;
+  --px-gap: 1px;
+  display: grid;
+  grid-template-columns: repeat(11, var(--px));
+  gap: var(--px-gap);
+}
+.pxn i {
+  width: var(--px);
+  height: var(--px);
+}
+.pxn i.is-on {
+  background: var(--red);
+}
+
+.hw__stage {
+  display: none;
+}
+.hw__list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hw__item {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.hw__item + .hw__item {
+  margin-top: clamp(64px, 9vw, 112px);
+}
+
+/* The item's number, and a dotted pixel rule running from it. */
+.hw__no {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.hw__no::after {
+  content: "";
+  width: clamp(56px, 14vw, 120px);
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--red) 0 4px, transparent 4px 8px);
+  transform-origin: left;
+}
+
+.hw__line {
+  display: block;
+  width: fit-content;
+  max-width: 11em;
+  font-size: clamp(40px, 10.5vw, 104px);
+  line-height: 0.92;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.hw__w {
+  display: inline-block;
+  transition: color 0.35s var(--ease);
+}
+.hw__body {
+  max-width: 26em;
+  margin: 4px 0 0;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.5;
+  color: var(--grey);
+}
+@media (hover: hover) {
+  .hw__item:hover .hw__w {
+    color: var(--red);
+  }
+}
+
+/* ── Two columns: the pinned stage ── */
+@media (min-width: 900px) {
+  .hw__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--gutter);
+    align-items: start;
+  }
+  .hw__stage {
+    position: sticky;
+    top: calc(var(--bar) + var(--nav) + 12vh);
+    display: grid;
+    justify-items: start;
+    gap: clamp(28px, 3vw, 44px);
+    padding-top: 6vh;
+  }
+
+  .hw__count {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(14px, 1.4vw, 22px);
+  }
+  .pxn--stage {
+    --px: clamp(13px, 1.55vw, 24px);
+    --px-gap: clamp(2px, 0.22vw, 4px);
+  }
+  /* The cell itself stays full size (so the whole matrix answers the
+     pointer); the visible block is drawn on ::before and shrinks when off. */
+  .pxn--stage i,
+  .pxn--stage i.is-on {
+    position: relative;
+    background: none;
+  }
+  .pxn--stage i::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    transform: scale(0.55);
+    transition:
+      background-color 0.16s steps(2, end) calc(var(--k) * 22ms),
+      transform 0.36s var(--ease) calc(var(--k) * 22ms);
+  }
+  .pxn--stage i.is-on::before {
+    background: var(--red);
+    transform: none;
+  }
+  .hw__of {
+    font: 400 14px/1 var(--mono);
+    color: var(--grey);
+  }
+
+  /* Pointing at the numeral leaves a trail: a cell goes dark at once and
+     fades back in four steps after the pointer moves on. */
+  .pxn--stage i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    opacity: 0;
+    transition: opacity 0.7s steps(4, end);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .pxn--stage i:hover::after {
+      opacity: 0.85;
+      transition: none;
+    }
+  }
+
+  /* The current principle, typed out in mono with a red pixel cursor that
+     blinks a few times and then rests. */
+  .hw__now {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    margin: 0;
+    font: 400 13px/1.3 var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .hw__type {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    animation: hw-type 0.7s steps(var(--n), end) both;
+  }
+  .hw__now::after {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 13px;
+    background: var(--red);
+    animation: hw-blink 0.5s steps(1, end) 0.7s 4;
+  }
+  @keyframes hw-type {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes hw-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* The meter: a row of blocks per principle. Read blocks are ink; the
+     current principle's are red. */
+  .hw__meter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .hw__seg {
+    display: flex;
+    gap: 4px;
+  }
+  .hw__seg i {
+    width: 10px;
+    height: 10px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 22%, transparent);
+    transition: background-color 0.2s steps(2, end), box-shadow 0.2s steps(2, end);
+  }
+  .hw__seg i.is-full {
+    background: var(--ink);
+    box-shadow: none;
+  }
+  .hw__seg.is-on i.is-full {
+    background: var(--red);
+  }
+
+  /* The list: each principle gets most of a screen, so the stage has time to
+     change, and a rail runs down its left edge. */
+  .hw__list {
+    padding-left: clamp(24px, 3vw, 48px);
+    border-left: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  .hw__item {
+    min-height: 58vh;
+    align-content: center;
+  }
+  .hw__item + .hw__item {
+    margin-top: 0;
+  }
+  .hw__line {
+    font-size: clamp(44px, 5.2vw, 92px);
+  }
+  /* The stage carries the number here; the rule stays as a small marker. */
+  .pxn--item {
+    display: none;
+  }
+  .hw__no::after {
+    width: clamp(48px, 6vw, 96px);
+  }
+
+  /* The rail lights red beside the current principle, drawn top down. */
+  .hw__item::before {
+    content: "";
+    position: absolute;
+    top: 20%;
+    bottom: 20%;
+    left: calc(-1 * clamp(24px, 3vw, 48px) - 2px);
+    width: 3px;
+    background: var(--red);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.45s steps(6, end);
+  }
+  .hw__item.is-on::before {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* ── Scroll-linked: tied to each principle's own trip through the screen ──
+   Only where the browser supports it and the visitor hasn't asked for less
+   motion; otherwise every line is simply full ink. */
+@property --ink-a {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hw__item {
+      view-timeline: --hw-item block;
+    }
+
+    /* The small number is laid in a pixel at a time, along the diagonal. */
+    .pxn--item i.is-on {
+      animation: hw-px steps(1, end) both;
+      animation-timeline: --hw-item;
+      animation-range: entry calc(20% + var(--k) * 4%) entry calc(21% + var(--k) * 4%);
+    }
+    @keyframes hw-px {
+      from {
+        opacity: 0;
+      }
+    }
+
+    /* The dotted rule is laid out from the number in ten steps. */
+    .hw__no::after {
+      animation: hw-rule steps(10, end) both;
+      animation-timeline: --hw-item;
+      animation-range: entry 40% cover 40%;
+    }
+    @keyframes hw-rule {
+      from {
+        transform: scaleX(0);
+      }
+    }
+
+    /* The heading, word by word: each word starts as a faint print a little
+       low and inks in, one after another, as the principle rises. */
+    .hw__w {
+      color: rgb(28 27 26 / var(--ink-a));
+      animation: hw-word linear both;
+      animation-timeline: --hw-item;
+      animation-range: cover calc(6% + var(--w) * 5%) cover calc(30% + var(--w) * 5%);
+    }
+    @keyframes hw-word {
+      from {
+        --ink-a: 0.1;
+        translate: 0 0.16em;
+      }
+      to {
+        --ink-a: 1;
+        translate: 0 0;
+      }
+    }
+
+    /* Once read, the heading eases back, so the principle in the middle of
+       the screen is always the clearest. */
+    .hw__line {
+      animation: hw-out linear both;
+      animation-timeline: --hw-item;
+      animation-range: cover 66% cover 100%;
+    }
+    @keyframes hw-out {
+      to {
+        opacity: 0.3;
+      }
+    }
+
+    /* The sentence follows a beat behind the heading. It only fades, so the
+       page's own reveal still lifts it into place. */
+    .hw__body {
+      animation: hw-body linear both;
+      animation-timeline: --hw-item;
+      animation-range: cover 10% cover 100%;
+    }
+    @keyframes hw-body {
+      0% {
+        color: color-mix(in srgb, var(--grey) 25%, transparent);
+      }
+      35%,
+      70% {
+        color: var(--grey);
+      }
+      100% {
+        color: color-mix(in srgb, var(--grey) 55%, transparent);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pxn i,
+  .pxn i::before,
+  .pxn i::after,
+  .hw__seg i,
+  .hw__item::before {
+    transition: none;
+  }
+  .hw__type,
+  .hw__now::after {
+    animation: none;
+  }
+}
+
+/* ── 03 · What I do: a type specimen ──────────────────────────────────────── */
+.ab__lead {
+  max-width: 30em;
+  margin: var(--c2) 0 0;
+  font-size: clamp(18px, 1.7vw, 24px);
+  line-height: 1.4;
+}
+.spec__hint {
+  display: none;
+  margin: var(--c3) 0 12px;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.spec {
+  list-style: none;
+  margin: var(--c3) 0 0;
+  padding: 0;
+  font-family: var(--display);
+  text-transform: uppercase;
+  font-size: clamp(34px, 5.4vw, 88px);
+  line-height: 1.02;
+}
+.spec li {
+  display: inline;
+}
+/* A red pixel after each word (but the last), so no line starts with one. */
+.spec li:not(:last-child)::after {
+  content: "";
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  margin: 0 0.32em 0.2em;
+  vertical-align: middle;
+  background: var(--red);
+}
+.spec__w {
+  transition:
+    opacity 0.3s ease,
+    color 0.3s ease;
+}
+@media (hover: hover) {
+  .spec__hint {
+    display: block;
+  }
+  .spec__hint + .spec {
+    margin-top: 0;
+  }
+  .spec:hover .spec__w {
+    opacity: 0.18;
+  }
+  .spec li:hover .spec__w {
+    opacity: 1;
+    color: var(--red);
+  }
+}
+/* Words rise in one after another when the specimen scrolls in. */
+.fx .spec li {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.25em);
+}
+.fx .spec.in li {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s ease calc(var(--i) * 70ms),
+    transform 0.8s var(--ease) calc(var(--i) * 70ms);
+}
+
+/* ── The ending: collaboration CTA (components/site/CollabCta.tsx) ─────────── */
+.collab {
+  /* The first line's width in em in the display face (measured, plus a little
+     slack): the size is set so that line just fits the page width. */
+  --fit: 10.9;
+  margin-top: var(--gap);
+}
+.collab__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 clamp(18px, 2.2vw, 30px);
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.collab__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  animation: status-pulse 2.8s ease-in-out infinite;
+}
+.collab__title {
+  font-size: clamp(44px, calc((100vw - 2 * var(--gutter) - 24px) / var(--fit)), 172px);
+  line-height: 0.92;
+  color: var(--ink);
+}
+.collab__line {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+.collab__line--2 {
+  margin-left: auto;
+  text-align: right;
+  color: var(--red);
+}
+/* An upright block cursor after the last full stop, still typing. */
+.collab__caret {
+  display: inline-block;
+  width: 0.09em;
+  height: 0.72em;
+  margin-left: 0.1em;
+  background: var(--red);
+  animation: collab-blink 1.1s steps(1, end) infinite;
+}
+@keyframes collab-blink {
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.collab__foot {
+  display: grid;
+  gap: 28px;
+  align-items: end;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+.collab__body {
+  max-width: 26em;
+  margin: 0;
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.55;
+}
+.collab__act {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.collab__mail {
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--grey);
+  text-decoration: underline;
+  text-decoration-color: var(--grey-soft);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease;
+}
+.collab__mail:hover {
+  color: var(--red);
+}
+@media (min-width: 900px) {
+  .collab__foot {
+    grid-template-columns: minmax(0, 26em) auto;
+    justify-content: space-between;
+  }
+  .collab__act {
+    justify-items: end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab__tline > span,
+  .ab__aside,
+  .ab__photo,
+  .collab__dot,
+  .collab__caret {
+    animation: none;
+  }
+}
+
+/* ── 04 · Off the clock: the photo board (components/site/PhotoBoard.tsx) ─────
+   Taken from a real pin board and redrawn in the site's own terms: an ink board
+   ruled in a faint pixel grid, photos on cream paper, tape with stepped (pixel)
+   ends, handwritten captions, pixel stickers. Pieces are placed in % of the
+   board, so it scales as one image; the wide set of positions is used from
+   600px (tablets and up), the tall set on phones. */
+.ab__life-head {
+  display: grid;
+  gap: var(--c2) var(--gutter);
+}
+.ab__life-title {
+  margin: 0;
+  font-weight: 400;
+}
+.ab__life-title .display {
+  display: block;
+  font-size: var(--heading);
+  line-height: 0.92;
+}
+.ab__life-title .hand {
+  display: block;
+  width: fit-content;
+  margin: 0.04em 0 0 0.6em;
+  font-size: calc(var(--heading) * 0.82);
+  line-height: 1;
+  color: var(--ink);
+  rotate: -3deg;
+}
+.ab__life-lead {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .ab__life-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22em);
+    align-items: end;
+  }
+  .ab__life-lead {
+    padding-bottom: 0.6em;
+  }
+}
+
+.pb {
+  margin-top: var(--c3);
+}
+.pb__board {
+  --frame: clamp(8px, 1.1vw, 16px);
+  --cut: 8px;
+  position: relative;
+  padding: var(--frame);
+  background: var(--ink);
+  /* Pixel-notched corners, like the chips and buttons. */
+  clip-path: polygon(
+    0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
+    calc(100% - var(--cut)) 0, calc(100% - var(--cut)) var(--cut), 100% var(--cut),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
+    0 calc(100% - var(--cut))
+  );
+}
+.pb__surface {
+  position: relative;
+  aspect-ratio: 10 / 28.5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: #23211f;
+  background-image:
+    linear-gradient(rgba(243, 243, 233, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 243, 233, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+@media (min-width: 600px) {
+  .pb__surface {
+    aspect-ratio: 1.8 / 1;
+  }
+}
+@media (min-width: 1100px) {
+  .pb__surface {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* A piece: placed, tilted, and moved by dragging (--dx, --dy). */
+.pb__piece {
+  position: absolute;
+  left: calc((var(--tx) + var(--dx, 0)) * 1%);
+  top: calc((var(--ty) + var(--dy, 0)) * 1%);
+  width: calc(var(--tw) * 1%);
+  rotate: var(--tr);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    left 0.5s var(--ease),
+    top 0.5s var(--ease);
+}
+@media (min-width: 600px) {
+  .pb__piece {
+    left: calc((var(--x) + var(--dx, 0)) * 1%);
+    top: calc((var(--y) + var(--dy, 0)) * 1%);
+    width: calc(var(--w) * 1%);
+    rotate: var(--r);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .pb__piece {
+    cursor: grab;
+  }
+}
+.pb__piece.is-moving {
+  cursor: grabbing;
+  transition: none;
+}
+.pb__piece > :first-child {
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.pb__piece.is-moving > :first-child {
+  transform: translateY(-6px) scale(1.04);
+}
+
+/* Photos on cream paper, with a soft lifted shadow. */
+.pb__paper {
+  margin: 0;
+  padding: 5.5% 5.5% 0;
+  background: #fbfaf3;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.3),
+    0 12px 22px -10px rgba(0, 0, 0, 0.65);
+}
+.pb__img {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  background: #d9d4c6;
+}
+.pb__img img,
+.pb__scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.pb__soon {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 3px 5px;
+  background: rgba(28, 27, 26, 0.72);
+  font: 400 9px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--spring);
+  white-space: nowrap;
+}
+/* Small frames (tablets): a smaller tag that still fits on one line. */
+@container (max-width: 150px) {
+  .pb__soon {
+    left: 4px;
+    bottom: 4px;
+    padding: 2px 4px;
+    font-size: 7px;
+  }
+}
+.pb__cap {
+  display: block;
+  padding: 6% 3% 8%;
+  font-size: clamp(12px, 1.2vw, 20px);
+  line-height: 1.1;
+  text-align: center;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* Notes: square paper scraps with handwriting. */
+.pb__piece--note,
+.pb__piece--sticker {
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+}
+.pb__note {
+  --cut: 4px;
+  margin: 0;
+  padding: 14% 10% 12%;
+  background: #f4ecd2;
+  clip-path: polygon(
+    0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
+    calc(100% - var(--cut)) 0, calc(100% - var(--cut)) var(--cut), 100% var(--cut),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
+    0 calc(100% - var(--cut))
+  );
+  font-size: clamp(16px, 1.45vw, 24px);
+  line-height: 1.1;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* Tape: across the top edge, with stepped ends. It is also the handle. */
+.pb__tape {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 42%;
+  height: clamp(14px, 1.7vw, 26px);
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: -50% -50%;
+  rotate: -4deg;
+  touch-action: none;
+  cursor: inherit;
+}
+.pb__piece:nth-child(3n + 1) .pb__tape {
+  rotate: 5deg;
+  left: 44%;
+}
+.pb__piece:nth-child(3n + 2) .pb__tape {
+  rotate: -2deg;
+  left: 56%;
+}
+.pb__tape span {
+  --s: 3px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(
+    0 0, 100% 0,
+    calc(100% - var(--s)) 25%, 100% 50%, calc(100% - var(--s)) 75%, 100% 100%,
+    0 100%, var(--s) 75%, 0 50%, var(--s) 25%
+  );
+}
+.pb__tape--cream span {
+  background: rgba(236, 228, 205, 0.82);
+}
+.pb__tape--red span {
+  background: rgba(227, 53, 41, 0.78);
+}
+.pb__tape:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+.pb__piece--note .pb__tape {
+  width: 46%;
+}
+
+/* Stickers: a red pixel badge and two 8 x 8 pixel glyphs. */
+.pb__stamp {
+  --cut: 12%;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 14%;
+  background: var(--red);
+  clip-path: polygon(
+    0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
+    calc(100% - var(--cut)) 0, calc(100% - var(--cut)) var(--cut), 100% var(--cut),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
+    0 calc(100% - var(--cut))
+  );
+  font: 400 clamp(10px, 0.95vw, 15px) / 1.15 var(--mono);
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--spring);
+}
+.pb__stamp span {
+  padding: 8% 4%;
+  border-block: 1px dashed rgba(243, 243, 233, 0.6);
+}
+.pb__glyph {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.pb__glyph--heart {
+  color: var(--red);
+}
+.pb__glyph--star {
+  color: var(--spring);
+}
+.pb__glyph--star path:first-child {
+  display: none;
+}
+
+.pb__reset {
+  position: absolute;
+  right: calc(var(--frame) + 10px);
+  bottom: calc(var(--frame) + 8px);
+  z-index: 1000;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: rgba(243, 243, 233, 0.55);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.pb__reset:hover,
+.pb__reset:focus-visible,
+.pb__reset.is-on {
+  color: var(--red);
+}
+.pb__reset:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.pb__hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 0;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.pb__hint-i {
+  width: 6px;
+  height: 6px;
+  background: var(--red);
+}
+.ab__life-todo {
+  margin: var(--c2) 0 0;
+}
+
+/* Motion. The board rises in; then each piece is pinned on in turn, dropping a
+   few pixels in stepped frames (photos first, top to bottom). */
+.fx .pb__board {
+  opacity: 0;
+  translate: 0 40px;
+  transition:
+    opacity 0.7s var(--ease),
+    translate 0.9s var(--ease);
+}
+.fx .pb__board.is-in {
+  opacity: 1;
+  translate: none;
+}
+.fx .pb__board:not(.is-in) .pb__piece {
+  opacity: 0;
+}
+.fx .pb__board.is-in .pb__piece {
+  animation: pb-pin 0.42s steps(5, end) calc(0.35s + var(--to) * 90ms) both;
+}
+@media (min-width: 600px) {
+  .fx .pb__board.is-in .pb__piece {
+    animation-delay: calc(0.35s + var(--o) * 90ms);
+  }
+}
+@keyframes pb-pin {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) scale(1.1);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Hover (mouse): the piece lifts and gives a small stepped wiggle. */
+@media (hover: hover) and (pointer: fine) {
+  .pb__board:not(.is-busy) .pb__piece:hover {
+    z-index: 999;
+  }
+  .pb__board:not(.is-busy) .pb__piece:hover > :first-child {
+    transform: translateY(-5px);
+    animation: pb-wiggle 0.5s steps(4, end);
+  }
+  .pb__board:not(.is-busy) .pb__piece--photo:hover .pb__paper {
+    box-shadow:
+      0 1px 1px rgba(0, 0, 0, 0.3),
+      0 22px 30px -12px rgba(0, 0, 0, 0.7);
+  }
+}
+@keyframes pb-wiggle {
+  0% {
+    rotate: 0deg;
+  }
+  25% {
+    rotate: -1.6deg;
+  }
+  55% {
+    rotate: 1.1deg;
+  }
+  80% {
+    rotate: -0.4deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pb__board,
+  .pb__piece,
+  .pb__piece > :first-child {
+    transition: none;
+  }
+  .fx .pb__board.is-in .pb__piece,
+  .pb__board .pb__piece:hover > :first-child {
+    animation: none;
+  }
+}

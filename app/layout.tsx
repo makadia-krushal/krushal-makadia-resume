@@ -4,6 +4,7 @@ import { Header } from "@/components/site/Header";
 import { PixelCursor } from "@/components/site/PixelCursor";
 import { MailFab, ScrollFX, Ticker } from "@/components/site/Client";
 import { INTRO_SCRIPT } from "@/components/site/introScript";
+import { PAGE_TRANSITION_SCRIPT, PageTransition } from "@/components/site/PageTransition";
 import { profile } from "@/content/profile";
 import { site } from "@/content/site";
 import "./globals.css";
@@ -56,6 +57,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Decides, before first paint, whether the homepage loading screen plays. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+        {/* Keeps a page covered on arrival when the last one left with the pixel transition. */}
+        <script dangerouslySetInnerHTML={{ __html: PAGE_TRANSITION_SCRIPT }} />
         <a className="skip" href="#main">
           Skip to content
         </a>
@@ -65,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MailFab />
         <ScrollFX />
         <PixelCursor />
+        <PageTransition />
       </body>
     </html>
   );

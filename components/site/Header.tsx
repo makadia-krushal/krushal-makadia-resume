@@ -1,20 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { nav as sections, profile } from "@/content/profile";
+import { usePathname } from "next/navigation";
+import { pages as nav, profile } from "@/content/profile";
 import { Km } from "./Km";
 import { Signoff } from "./Signoff";
 import { SocialIcon, type SocialIconName } from "./SocialIcon";
-
-/** Menu items: the page sections, with the resume PDF (opens in a new tab)
-    just before "Say hi", which stays last. */
-type Item = { key: string; title: string; href: string; external?: boolean };
-const sectionItems: Item[] = sections.map((s) => ({ key: s.id, title: s.title, href: `/#${s.id}` }));
-const nav: Item[] = [
-  ...sectionItems.slice(0, -1),
-  { key: "resume", title: "Resume", href: profile.links.resume, external: true },
-  ...sectionItems.slice(-1),
-];
 
 /** The menu’s bottom bar: where to find me (the resume is already a menu item, so mail takes its place). */
 const social: { label: string; href: string; icon: SocialIconName }[] = [
@@ -90,6 +81,9 @@ export function Header() {
   const btn = useRef<HTMLButtonElement>(null);
   const timer = useRef(0);
   const open = phase === "open";
+  // The page you are on is marked in the menu (and announced as the current page).
+  const path = usePathname();
+  const isCurrent = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -219,6 +213,8 @@ export function Header() {
             <li key={n.key} style={{ ["--li" as string]: i }}>
               <a
                 href={n.href}
+                className={isCurrent(n.href) ? "is-current" : undefined}
+                aria-current={isCurrent(n.href) ? "page" : undefined}
                 onClick={closeMenu}
                 tabIndex={open ? 0 : -1}
                 {...(n.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}

@@ -826,9 +826,9 @@ a {
   gap: 16px;
   font-family: var(--display);
   text-transform: uppercase;
-  /* Sized by width and by height: seven rows (0.94em line + 6px padding each)
+  /* Sized by width and by height: five rows (0.94em line + 6px padding each)
      always fit between the header and the bottom bar, so nothing scrolls. */
-  font-size: clamp(26px, min(11vw, (100dvh - var(--bar) - var(--nav) - 20px - var(--menu-foot) - 48px) / 6.7), 104px);
+  font-size: clamp(26px, min(11vw, (100dvh - var(--bar) - var(--nav) - 20px - var(--menu-foot) - 48px) / 4.85), 136px);
   line-height: 0.94;
   color: var(--menu-text);
   text-decoration: none;
@@ -3665,4 +3665,181 @@ html.is-loading body *::after {
 /* The back link keeps the 24px line it had as a plain link. */
 .pxb.case__back {
   margin-block: -6px;
+}
+
+/* ══ Shared by the About, Portfolio and Contact pages ═══════════════════════ */
+
+/* ── Pixel page transition (components/site/PageTransition.tsx) ──────────────
+   The same tiles and keyframes as the menu (px-in / px-out), drawn in ink. */
+html.px-arrive body::after {
+  /* Holds the arriving page covered until the tile layer takes over. */
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: var(--ink);
+}
+.pxt {
+  --menu-bg: var(--ink);
+  position: fixed;
+  inset: 0;
+  z-index: 121;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pxt--in {
+  pointer-events: auto; /* nothing else can be clicked while leaving */
+}
+.pxt i {
+  --c: var(--ink);
+  position: absolute;
+  left: calc(var(--x) * var(--s));
+  top: calc(var(--y) * var(--s));
+  width: calc(var(--s) + 1px);
+  height: calc(var(--s) + 1px);
+  background: var(--ink);
+  will-change: transform;
+}
+.pxt i.red {
+  --c: var(--red);
+}
+.pxt--in i {
+  transform: scale(0);
+}
+.pxt--in.is-go i {
+  animation: px-in var(--tile) linear var(--d) both;
+}
+.pxt--out.is-go i {
+  animation: px-out var(--tile) linear var(--d) both;
+}
+
+/* ── Pixel button as a real <button> (forms) ── */
+button.pxb {
+  appearance: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+button.pxb:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* Large: the same chip for a closing call to action. Icon pixels are 3px. */
+.pxb--lg {
+  --cut: 4px;
+  height: 52px;
+  margin-block: 0;
+  gap: 14px;
+  padding: 0 22px 0 20px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+.pxb--lg .pxb__svg {
+  width: 21px;
+  height: 21px;
+}
+.pxb--lg.pxb--arrow-right[data-phase="wind"] { --ix: -3px; }
+.pxb--lg.pxb--arrow-right[data-phase="strike"] { --ix: 6px; }
+
+/* ── Menu: the page you are on carries a red pixel by its number ── */
+.menu ol li a.is-current small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--red);
+}
+.menu ol li a.is-current small::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+}
+
+/* ── Page frame and chapter labels ───────────────────────────────────────────
+   Every new page starts below the header like the case files, and marks its
+   chapters with one quiet label: a red pixel, a number and a name. */
+.pg {
+  --c1: clamp(12px, 1.2vw, 16px);
+  --c2: clamp(24px, 2.6vw, 36px);
+  --c3: clamp(44px, 5vw, 72px);
+  --c4: clamp(80px, 10vw, 144px);
+  --rule: rgba(28, 27, 26, 0.16);
+  padding: calc(var(--bar) + var(--nav) + clamp(28px, 3.5vw, 48px)) var(--gutter) 0;
+}
+.chap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 var(--c2);
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.chap::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+}
+.chap b {
+  font-weight: 400;
+  color: var(--red);
+}
+
+/* ── Pixel veil (components/site/PixelVeil.tsx) ──────────────────────────────
+   Cream pixels over a line of type that dissolve left to right when the line
+   scrolls in; a few flash red on the way out. Only drawn when the page can
+   animate it away, so without JS or with reduced motion the type just shows. */
+.veil-line {
+  position: relative;
+}
+.veil {
+  display: none;
+}
+.fx .veil-line[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.fx .veil {
+  position: absolute;
+  inset: -0.04em -0.08em;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 0.34em);
+  grid-auto-rows: 0.34em;
+  overflow: hidden;
+  pointer-events: none;
+}
+.veil--end {
+  justify-content: end;
+}
+.veil i {
+  --c: var(--spring);
+  display: block;
+  width: calc(100% + 1px);
+  height: calc(100% + 1px);
+  background: var(--spring);
+}
+.veil i.is-red {
+  --c: var(--red);
+}
+.fx .veil-line.in .veil i {
+  animation: veil-off 0.42s steps(3, jump-none) calc(0.15s + var(--d)) both;
+}
+@keyframes veil-off {
+  0% {
+    transform: scale(1);
+    background: var(--spring);
+  }
+  40% {
+    transform: scale(0.5);
+    background: var(--c);
+  }
+  100% {
+    transform: scale(0);
+    background: var(--c);
+  }
 }

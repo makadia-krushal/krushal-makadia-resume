@@ -39,16 +39,18 @@ export const profile = {
   },
 } as const;
 
-/* ── Menu / anchors ───────────────────────────────────────────────────── */
+/* ── Menu and footer: the pages of the site ───────────────────────────── */
 
-export const nav = [
-  { id: "work", title: "Work" },
-  { id: "journey", title: "Journey" },
-  { id: "story", title: "Before you ask" },
-  { id: "think", title: "How I think" },
-  { id: "toolkit", title: "Toolkit" },
-  { id: "contact", title: "Say hi" },
-] as const;
+export type PageLink = { key: string; title: string; href: string; external?: boolean };
+
+/** One list for the menu and the footer. The resume opens in a new tab. */
+export const pages: PageLink[] = [
+  { key: "home", title: "Home", href: "/" },
+  { key: "about", title: "About", href: "/about" },
+  { key: "portfolio", title: "Portfolio", href: "/portfolio" },
+  { key: "contact", title: "Contact", href: "/contact" },
+  { key: "resume", title: "Resume", href: "/Krushal_Makadia_UIUX_4Years.pdf", external: true },
+];
 
 /* ── Hero ─────────────────────────────────────────────────────────────── */
 
@@ -333,7 +335,7 @@ export const projects: Project[] = [
   {
     id: "ecommerce",
     name: "E-commerce Site Redesign",
-    workTitle: "Silver Jems",
+    workTitle: "Silvonar",
     client: "E-commerce client",
     sector: "E-commerce",
     platform: "Website",

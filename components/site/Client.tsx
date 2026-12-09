@@ -116,6 +116,9 @@ export function MailFab() {
   const ref = useRef<HTMLAnchorElement>(null);
   const [on, setOn] = useState(false);
   const [greet, setGreet] = useState(0);
+  // What the bubble says: "Hello!" unless a page asks for something else
+  // (the Contact form sends "Sent!" through a "mailfab:say" event).
+  const [say, setSay] = useState("Hello!");
   const last = useRef(0);
 
   // Wave again, at most once every few seconds so it never nags.
@@ -123,6 +126,7 @@ export function MailFab() {
     const now = Date.now();
     if (now - last.current < 4500) return;
     last.current = now;
+    setSay("Hello!");
     setGreet((g) => g + 1);
   };
 
@@ -139,6 +143,14 @@ export function MailFab() {
       }
     });
     self.observe(el);
+    // A page can make the buddy pop up and say a word, straight away.
+    const onSay = (e: Event) => {
+      const word = (e as CustomEvent<string>).detail;
+      setSay(typeof word === "string" && word ? word.slice(0, 8) : "Hello!");
+      last.current = Date.now();
+      setGreet((g) => g + 1);
+    };
+    window.addEventListener("mailfab:say", onSay);
     // Greet again when the visitor reaches the "say hi" section.
     const lead = document.querySelector(".contact__lead");
     const hi = new IntersectionObserver(([e]) => e.isIntersecting && wave(), { threshold: 0.6 });
@@ -146,6 +158,7 @@ export function MailFab() {
     return () => {
       self.disconnect();
       hi.disconnect();
+      window.removeEventListener("mailfab:say", onSay);
     };
   }, []);
 
@@ -241,7 +254,7 @@ export function MailFab() {
             d="M14 8 H66 Q74 8 74 16 V28 Q74 36 66 36 H64 L72 45 L56 36 H14 Q6 36 6 28 V16 Q6 8 14 8 Z"
           />
           <text x="40" y="28" textAnchor="middle" className="mf__hello">
-            Hello!
+            {say}
           </text>
         </g>
       </svg>

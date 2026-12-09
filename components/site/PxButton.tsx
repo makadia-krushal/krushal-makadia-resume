@@ -78,20 +78,30 @@ function Glyph({ icon }: { icon: PxIcon }) {
   );
 }
 
+/**
+ * A link by default. Without `href` it renders a real <button> (a form submit,
+ * for example) with the same chip, icon and motion.
+ */
 export function PxButton({
   href,
   icon,
   children,
   className = "",
   external = false,
+  type = "button",
+  disabled = false,
+  onClick,
 }: {
-  href: string;
+  href?: string;
   icon: PxIcon;
   children: string;
   className?: string;
   external?: boolean;
+  type?: "button" | "submit";
+  disabled?: boolean;
+  onClick?: () => void;
 }) {
-  const ref = useRef<HTMLAnchorElement>(null);
+  const ref = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -293,15 +303,8 @@ export function PxButton({
     };
   }, [icon]);
 
-  return (
-    <a
-      ref={ref}
-      href={href}
-      className={`pxb pxb--${icon} ${className}`.trim()}
-      data-phase="rest"
-      aria-label={children}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-    >
+  const inner = (
+    <>
       <span className="pxb__icon" aria-hidden="true">
         <span className="pxb__idle">
           <Glyph icon={icon} />
@@ -314,6 +317,26 @@ export function PxButton({
           </span>
         ))}
       </span>
+    </>
+  );
+  const cls = `pxb pxb--${icon} ${className}`.trim();
+  if (!href) {
+    return (
+      <button ref={ref} type={type} className={cls} data-phase="rest" aria-label={children} disabled={disabled} onClick={onClick}>
+        {inner}
+      </button>
+    );
+  }
+  return (
+    <a
+      ref={ref}
+      href={href}
+      className={cls}
+      data-phase="rest"
+      aria-label={children}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
+      {inner}
     </a>
   );
 }

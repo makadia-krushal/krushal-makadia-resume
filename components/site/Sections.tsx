@@ -5,7 +5,7 @@ import {
   finale,
   hero,
   journey,
-  nav,
+  pages,
   profile,
   projects,
   statement,
@@ -203,9 +203,15 @@ export function Work() {
   );
 }
 
-export function Journey() {
+/**
+ * The career timeline: "From fixing pixels to shaping the bigger picture."
+ * It lives on the About page (it used to close the homepage's middle). The
+ * page passes its own chapter label and class, so it sits in the page frame.
+ */
+export function Journey({ className = "sec", label }: { className?: string; label?: React.ReactNode }) {
   return (
-    <section id="journey" className="sec" aria-labelledby="journey-title">
+    <section id="journey" className={className} aria-labelledby="journey-title">
+      {label}
       <h2 id="journey-title" className="display sec__title" data-reveal>
         From fixing pixels to shaping the bigger picture.
       </h2>
@@ -367,12 +373,11 @@ export function Contact() {
             ))}
           </div>
         </div>
-        {/* Sections link to the homepage ("/#work"), so they work from the
-            case pages too. */}
+        {/* The pages of the site, the same list as the menu. */}
         <ul className="fnav">
-          {nav.map((n, i) => (
-            <li key={n.id}>
-              <a href={`/#${n.id}`}>
+          {pages.map((n, i) => (
+            <li key={n.key}>
+              <a href={n.href} {...(n.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                 {n.title}
                 <small>{pad(i + 1)}</small>
               </a>

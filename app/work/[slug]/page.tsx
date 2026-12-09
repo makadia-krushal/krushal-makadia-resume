@@ -147,7 +147,7 @@ export default async function WorkPage({ params }: Params) {
         {/* Opening: back link, kicker, title, intro and facts rise in one after
             another on load (see "Case study page" in globals.css). */}
         <header className="case__head">
-          <PxButton className="case__back" href="/#work" icon="arrow-left">
+          <PxButton className="case__back" href="/portfolio" icon="arrow-left">
             all work
           </PxButton>
           <p className="mono case__kicker">{study.kicker}</p>

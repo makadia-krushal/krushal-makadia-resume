@@ -1,0 +1,574 @@
+/* ── Portfolio page (app/portfolio/page.tsx) ──────────────────────────────────
+   An exhibition: wall text and an index, then nine rooms. Five full rooms, each
+   hung differently (.ex--a to .ex--e), and four one-line passages for projects
+   without a description yet. Pictures are uncovered by a pixel mask. Project
+   names are red everywhere. */
+
+/* ── Wall text ─────────────────────────────────────────────────────────────── */
+.pf__title {
+  font-size: min(var(--h0), 15vw);
+  line-height: 0.84;
+}
+/* Each word rises out of its own mask on arrival; the second is ink. */
+.pf__tw {
+  display: block;
+  overflow-y: clip;
+  padding-bottom: 0.03em;
+}
+.pf__tw > span {
+  display: block;
+  animation: pf-rise 1s var(--ease) calc(0.35s + var(--i) * 0.12s) both;
+}
+.pf__tw:nth-child(2) {
+  color: var(--ink);
+}
+@keyframes pf-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+.pf__lead {
+  max-width: 30em;
+  margin: var(--c2) 0 0;
+  font-size: clamp(18px, 1.7vw, 24px);
+  line-height: 1.4;
+}
+@media (min-width: 900px) {
+  /* The title across the wall, the line on the range set off to the right. */
+  .pf__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--gutter);
+  }
+  .pf__head > * {
+    grid-column: 1 / -1;
+  }
+  .pf__head > .pf__title {
+    grid-row: 2;
+  }
+  /* Sits beside the second word, on its baseline side. */
+  .pf__head > .pf__lead {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    max-width: 26em;
+    margin: 0 0 0.5em;
+  }
+}
+
+/* ── The index ─────────────────────────────────────────────────────────────── */
+.pf__index {
+  margin-top: var(--c3);
+}
+.pfi {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.pfi li {
+  border-bottom: 1px solid var(--rule);
+}
+.pfi a {
+  display: grid;
+  grid-template-columns: 30px auto minmax(16px, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 12px 0 10px;
+  text-decoration: none;
+}
+.pfi__no {
+  font: 400 11px/1 var(--mono);
+  color: var(--grey);
+}
+.pfi__name {
+  font-family: var(--display);
+  text-transform: uppercase;
+  font-size: var(--h8);
+  line-height: 1;
+  color: var(--red);
+  transition: transform 0.4s var(--ease);
+}
+.pfi__dots {
+  align-self: end;
+  height: 2px;
+  margin-bottom: 0.45em;
+  background: linear-gradient(90deg, var(--grey-soft) 2px, transparent 2px) 0 0 / 6px 2px repeat-x;
+}
+.pfi__tag {
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--grey);
+  text-align: right;
+}
+@media (hover: hover) {
+  .pfi a:hover .pfi__name {
+    transform: translateX(10px);
+  }
+  .pfi a:hover .pfi__dots {
+    background-image: linear-gradient(90deg, var(--red) 2px, transparent 2px);
+    animation: pf-march 0.6s steps(3, end) infinite;
+  }
+  .pfi a:hover .pfi__tag {
+    color: var(--ink);
+  }
+}
+@keyframes pf-march {
+  to {
+    background-position: 6px 0;
+  }
+}
+/* Phones: the tag drops under the name. */
+@media (max-width: 599px) {
+  .pfi a {
+    grid-template-columns: 30px minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  .pfi__dots {
+    display: none;
+  }
+  .pfi__tag {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+@media (min-width: 1000px) {
+  .pfi {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+}
+
+/* The pointer preview: one picture at a time, wiped in by pixel steps. */
+.pfi__peek {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 40;
+  width: clamp(200px, 20vw, 300px);
+  aspect-ratio: 16 / 10;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.pfi__peek.is-on {
+  opacity: 1;
+}
+.pfi__shot {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.36s steps(6, end);
+}
+.pfi__shot.is-on {
+  clip-path: inset(0);
+}
+.pfi__shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (hover: none) {
+  .pfi__peek {
+    display: none;
+  }
+}
+
+/* ── Rooms ─────────────────────────────────────────────────────────────────── */
+.pf__rooms {
+  margin-top: var(--gap);
+}
+.ex {
+  scroll-margin-top: calc(var(--bar) + var(--nav) + 24px);
+}
+.pf__rooms > * + * {
+  margin-top: var(--c4);
+}
+.pf__rooms > .ex + .ex {
+  margin-top: var(--gap);
+}
+.pf__rooms > .ps + .ps {
+  margin-top: 0;
+  border-top: 0;
+}
+
+/* Pictures: shown whole, a mat of cream around the smaller one. */
+.ex__img {
+  position: relative;
+}
+.ex__img .frame img {
+  /* Fixed proportions per frame, so any picture dropped in later keeps the hang. */
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease);
+}
+.ex__img--detail .frame img {
+  aspect-ratio: 4 / 3;
+}
+.ex__img--detail {
+  position: relative;
+  z-index: 2;
+  width: 46%;
+  margin: -16% 0 0 auto;
+  padding: clamp(6px, 0.8vw, 12px);
+  background: var(--spring);
+}
+.ex__link {
+  position: relative;
+  display: block;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .ex__link:hover .frame img {
+    transform: scale(1.035);
+  }
+}
+/* The "view" cue follows the pointer over the main picture. */
+.ex__cue {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  padding: 9px 12px;
+  background: var(--ink);
+  color: var(--spring);
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(calc(var(--mx, 0px) + 14px), calc(var(--my, 0px) + 14px)) scale(0.6);
+  transition:
+    opacity 0.2s ease,
+    transform 0.25s steps(3, jump-none);
+}
+@media (hover: hover) {
+  .ex__link:hover .ex__cue {
+    opacity: 1;
+    transform: translate(calc(var(--mx, 0px) + 14px), calc(var(--my, 0px) + 14px));
+    transition:
+      opacity 0.2s ease,
+      transform 0s;
+  }
+}
+
+/* Wall label */
+.ex__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 var(--c1);
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.ex__meta span:first-child {
+  color: var(--red);
+}
+.ex__name {
+  font-size: clamp(42px, 5vw, 84px);
+  line-height: 0.9;
+  color: var(--red);
+  text-wrap: balance;
+}
+.ex__name a {
+  color: inherit;
+  text-decoration: none;
+}
+.ex__copy {
+  margin: var(--c2) 0 0;
+}
+.ex__copy div + div {
+  margin-top: 18px;
+}
+.ex__copy dt {
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.ex__copy dd {
+  margin: 8px 0 0;
+  max-width: 34em;
+  font-size: clamp(15px, 1.1vw, 17px);
+  line-height: 1.55;
+}
+.ex__cta {
+  margin: var(--c2) 0 0;
+}
+
+/* Phones and tablets: picture first, then the label. */
+.ex__text {
+  margin-top: var(--c2);
+}
+
+@media (min-width: 900px) {
+  .ex {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: end;
+  }
+  .ex__text {
+    margin-top: 0;
+  }
+
+  /* a · picture left, label right, the detail matted over the corner */
+  .ex--a .ex__media {
+    grid-column: 1 / 8;
+  }
+  .ex--a .ex__text {
+    grid-column: 9 / 13;
+  }
+
+  /* b · label left and high, picture right, detail breaking into the gutter */
+  .ex--b {
+    align-items: start;
+  }
+  .ex--b .ex__text {
+    grid-column: 1 / 5;
+    grid-row: 1;
+    padding-top: var(--c3);
+  }
+  .ex--b .ex__media {
+    grid-column: 6 / 13;
+    grid-row: 1;
+  }
+  .ex--b .ex__img--detail {
+    width: 40%;
+    margin: -12% auto 0 -14%;
+  }
+
+  /* c · the name across the whole wall, a wide crop, then the label in a row */
+  .ex--c .ex__media,
+  .ex--c .ex__text {
+    display: contents;
+  }
+  .ex--c .ex__meta {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .ex--c .ex__name {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-bottom: var(--c2);
+    font-size: clamp(56px, 7.4vw, 140px);
+  }
+  .ex--c .ex__link {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .ex--c .ex__img--main img {
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+  }
+  .ex--c .ex__copy {
+    grid-column: 1 / 9;
+    grid-row: 4;
+    align-self: start;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    margin-top: var(--c2);
+  }
+  .ex--c .ex__copy div + div {
+    margin-top: 0;
+  }
+  .ex--c .ex__img--detail {
+    grid-column: 10 / 13;
+    grid-row: 4 / 6;
+    align-self: start;
+    width: auto;
+    margin: -22% 0 0;
+  }
+  .ex--c .ex__cta {
+    grid-column: 1 / 9;
+    grid-row: 5;
+    align-self: start;
+  }
+
+  /* d · a tall crop on the right, its detail stepping out to the left */
+  .ex--d {
+    align-items: center;
+  }
+  .ex--d .ex__text {
+    grid-column: 1 / 6;
+    grid-row: 1;
+  }
+  .ex--d .ex__media {
+    grid-column: 7 / 13;
+    grid-row: 1;
+    position: relative;
+  }
+  .ex--d .ex__img--main img {
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  .ex--d .ex__img--detail {
+    position: absolute;
+    left: -14%;
+    bottom: 8%;
+    width: 48%;
+    margin: 0;
+  }
+
+  /* e · the name standing up the wall's edge, picture centre, the detail
+     and the label to the right */
+  .ex--e {
+    align-items: start;
+  }
+  .ex--e .ex__media,
+  .ex--e .ex__text {
+    display: contents;
+  }
+  .ex--e .ex__name {
+    grid-column: 1 / 2;
+    grid-row: 1 / 5;
+    justify-self: start;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: clamp(56px, 6vw, 112px);
+    line-height: 0.86;
+    white-space: nowrap;
+  }
+  .ex--e .ex__link {
+    grid-column: 2 / 9;
+    grid-row: 1 / 5;
+  }
+  .ex--e .ex__img--detail {
+    grid-column: 10 / 13;
+    grid-row: 1;
+    width: auto;
+    margin: 0 0 var(--c2);
+    padding: 0;
+  }
+  .ex--e .ex__img--detail .pxm {
+    inset: 0;
+  }
+  .ex--e .ex__meta,
+  .ex--e .ex__copy,
+  .ex--e .ex__cta {
+    grid-column: 9 / 13;
+  }
+  .ex--e .ex__meta {
+    grid-row: 2;
+  }
+  .ex--e .ex__copy {
+    grid-row: 3;
+    margin-top: 0;
+  }
+  .ex--e .ex__cta {
+    grid-row: 4;
+  }
+}
+
+/* ── Passages: a project with no description yet ──────────────────────────── */
+.ps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--bar) + var(--nav) + 24px);
+}
+.ps__no {
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.ps__name {
+  font-size: var(--h5);
+  line-height: 0.95;
+  color: var(--red);
+}
+.ps__note {
+  margin: 0;
+  max-width: 30em;
+  font-size: 15px;
+  color: var(--grey);
+}
+.ps__ask {
+  justify-self: start;
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 8px 0;
+  transition: color 0.2s ease;
+}
+.ps__ask span {
+  display: inline-block;
+  margin-left: 8px;
+  transition: transform 0.3s steps(3, jump-none);
+}
+.ps__ask:hover,
+.ps__ask:focus-visible {
+  color: var(--red);
+}
+.ps__ask:hover span {
+  transform: translateX(6px);
+}
+@media (min-width: 900px) {
+  .ps {
+    grid-template-columns: 120px minmax(0, 1fr) minmax(0, 22em) auto;
+    align-items: center;
+    column-gap: var(--gutter);
+  }
+}
+
+/* ── The pixel mask over pictures (components/site/PixelMask.tsx) ──────────── */
+.pxm {
+  display: none;
+}
+.fx .ex__img[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.fx .pxm {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  pointer-events: none;
+}
+.ex__img--detail .pxm {
+  inset: clamp(6px, 0.8vw, 12px);
+}
+.pxm i {
+  --c: var(--spring);
+  display: block;
+  width: calc(100% + 1px);
+  height: calc(100% + 1px);
+  background: var(--spring);
+}
+.pxm i.is-red {
+  --c: var(--red);
+}
+.fx .ex__img.in .pxm i {
+  animation: veil-off 0.42s steps(3, jump-none) calc(0.1s + var(--d)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf__tw > span,
+  .pfi a:hover .pfi__dots {
+    animation: none;
+  }
+  .pfi__shot,
+  .ex__img .frame img {
+    transition: none;
+  }
+}

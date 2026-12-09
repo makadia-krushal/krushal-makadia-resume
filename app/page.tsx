@@ -1,6 +1,6 @@
 import { SectionGaps } from "@/components/site/Client";
 import { Intro } from "@/components/site/Intro";
-import { Contact, Hero, Journey, Statement, Story, Think, Toolkit, Work } from "@/components/site/Sections";
+import { Contact, Hero, Statement, Story, Think, Toolkit, Work } from "@/components/site/Sections";
 
 /** The whole page, in running order. */
 export default function Home() {
@@ -11,7 +11,6 @@ export default function Home() {
         <Hero />
         <Statement />
         <Work />
-        <Journey />
         <Story />
         <Think />
         <Toolkit />

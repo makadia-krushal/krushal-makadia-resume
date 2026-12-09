@@ -1,0 +1,737 @@
+/* ── Contact page (app/contact/page.tsx, components/site/ContactForm.tsx) ──────
+   The title as one sentence (display, handwriting, display), then the note to
+   finish beside every direct way in. Fields are blanks on a line: a dotted
+   pixel rule that turns red and solid as you write. */
+
+/* ── Title ─────────────────────────────────────────────────────────────────── */
+.ct__title {
+  --ct-size: min(var(--h0), 15.4vw);
+  margin: 0;
+  font-weight: 400;
+}
+.ct__line {
+  display: block;
+  overflow-y: clip;
+  font-size: var(--ct-size);
+  line-height: 0.84;
+  color: var(--ink);
+}
+.ct__line > span {
+  display: block;
+  animation: ct-rise 1s var(--ease) calc(0.35s + var(--i) * 0.2s) both;
+}
+.ct__line--red {
+  color: var(--red);
+}
+@keyframes ct-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+/* "deserve", written by hand between the two lines. */
+.ct__hand {
+  display: block;
+  width: fit-content;
+  margin: -0.12em 0 -0.2em 1.4em;
+  font-size: calc(var(--ct-size) * 0.46);
+  line-height: 1;
+  color: var(--ink);
+  transform: rotate(-5deg);
+  transform-origin: left center;
+  animation: ct-write 0.9s steps(7, end) 0.6s both;
+}
+/* Written left to right: a mask that opens a step at a time. */
+@keyframes ct-write {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+
+.ct__side {
+  margin-top: var(--c2);
+}
+.ct__lead {
+  max-width: 24em;
+  margin: 0;
+  font-size: clamp(18px, 1.7vw, 24px);
+  line-height: 1.4;
+}
+.ct__avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 9px 14px 9px 12px;
+  background: rgba(28, 27, 26, 0.06);
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ct__avail i {
+  width: 8px;
+  height: 8px;
+  background: var(--red);
+  animation: status-pulse 2.8s ease-in-out infinite;
+}
+@media (min-width: 900px) {
+  .ct__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--gutter);
+  }
+  .ct__title {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  /* Under the red line, on the right: the title reads first, then the lead. */
+  .ct__side {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    margin-top: var(--c2);
+    max-width: 26em;
+  }
+}
+
+/* ── Body: the note and the direct lines ───────────────────────────────────── */
+.ct__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--c4) var(--gutter);
+  margin-top: var(--c4);
+}
+@media (min-width: 1000px) {
+  .ct__body {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+  .ct__form {
+    grid-column: 1 / 8;
+  }
+  .ct__aside {
+    grid-column: 9 / 13;
+    position: sticky;
+    top: calc(var(--bar) + var(--nav) + 24px);
+  }
+}
+.ct__body .chap {
+  font-weight: 400;
+}
+
+/* ── The note (ContactForm) ────────────────────────────────────────────────── */
+.cf {
+  --line: clamp(21px, 2.1vw, 32px);
+  font-size: var(--line);
+  line-height: 1.75;
+}
+.cf__hello {
+  margin: 0 0 4px;
+  font-size: calc(var(--line) * 1.5);
+  line-height: 1;
+  color: var(--red);
+}
+.cf__line {
+  margin: 0;
+}
+.cf__line label,
+.cf__types legend {
+  color: var(--ink);
+}
+/* A blank: the field sits on a dotted pixel rule. */
+.cf__blank {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+.cf__blank::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.12em;
+  height: 2px;
+  background: linear-gradient(90deg, var(--grey-soft) 2px, transparent 2px) 0 0 / 6px 2px repeat-x;
+  transition: background 0.2s ease;
+}
+.cf__blank.is-filled::after {
+  background: var(--ink);
+}
+.cf__blank:focus-within::after {
+  background: var(--red);
+  animation: cf-draw 0.3s steps(5, end);
+  transform-origin: left;
+}
+.cf__blank.is-bad::after {
+  background: linear-gradient(90deg, var(--red) 2px, transparent 2px) 0 0 / 6px 2px repeat-x;
+}
+@keyframes cf-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+.cf__blank input {
+  min-width: 9ch;
+  max-width: 100%;
+  field-sizing: content;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--red);
+  outline: none;
+}
+.cf__blank input::placeholder,
+.cf__blank textarea::placeholder {
+  color: var(--grey-soft);
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+.cf__blank input:focus::placeholder,
+.cf__blank textarea:focus::placeholder {
+  opacity: 0.45;
+}
+/* Browsers' autofill paints a blue box; keep the paper. */
+.cf__blank input:-webkit-autofill {
+  -webkit-text-fill-color: var(--red);
+  -webkit-box-shadow: 0 0 0 100px var(--spring) inset;
+}
+
+/* Project type: pixel chips (radio buttons). */
+.cf__types {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.cf__types legend {
+  padding: 0;
+}
+.cf__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cf__chip {
+  position: relative;
+  display: inline-flex;
+}
+.cf__chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.cf__chip span {
+  --cut: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  background: rgba(28, 27, 26, 0.06);
+  clip-path: polygon(
+    0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
+    calc(100% - var(--cut)) 0, calc(100% - var(--cut)) var(--cut), 100% var(--cut),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
+    0 calc(100% - var(--cut))
+  );
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.18s var(--ease);
+}
+.cf__chip span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  opacity: 0.25;
+  transform: scale(0.67);
+  transition:
+    transform 0.2s steps(2, jump-none),
+    opacity 0.2s ease;
+}
+@media (hover: hover) {
+  .cf__chip:hover span {
+    background: rgba(28, 27, 26, 0.13);
+  }
+}
+.cf__chip input:active + span {
+  transform: scale(0.96);
+}
+.cf__chip.is-on span {
+  background: var(--ink);
+  color: var(--spring);
+}
+.cf__chip.is-on span::before {
+  background: var(--red);
+  opacity: 1;
+  transform: none;
+}
+/* The keyboard focus ring sits on the chip (the radio itself is invisible). */
+.cf__chip:has(input:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+.cf__types[aria-invalid="true"] .cf__chip span {
+  box-shadow: inset 0 -2px 0 var(--red);
+}
+
+/* The idea: lined paper that grows as you write. */
+.cf__idealine {
+  margin-top: 10px;
+}
+.cf__idealine > label {
+  display: block;
+}
+.cf__blank--area {
+  display: block;
+  margin-top: 6px;
+}
+.cf__blank--area::after {
+  display: none;
+}
+.cf__blank--area textarea {
+  --lh: 1.75em;
+  display: block;
+  width: 100%;
+  min-height: calc(var(--lh) * 4 + 4px);
+  field-sizing: content;
+  padding: 0 2px 4px;
+  border: 0;
+  border-radius: 0;
+  resize: vertical;
+  background:
+    linear-gradient(to bottom, transparent calc(var(--lh) - 2px), var(--rule) calc(var(--lh) - 2px), var(--rule) calc(var(--lh) - 1px), transparent calc(var(--lh) - 1px))
+    0 0 / 100% var(--lh);
+  font: 400 clamp(17px, 1.3vw, 20px) / 1.75 var(--sans);
+  color: var(--ink);
+  outline: none;
+}
+.cf__blank--area.is-filled textarea,
+.cf__blank--area textarea:focus {
+  --rule: rgba(28, 27, 26, 0.3);
+}
+.cf__blank--area textarea:focus {
+  box-shadow: inset 2px 0 0 var(--red);
+}
+.cf__blank--area.is-bad textarea {
+  --rule: rgba(227, 53, 41, 0.45);
+}
+.cf__count {
+  display: block;
+  margin-top: 6px;
+  font: 400 11px/1 var(--mono);
+  color: var(--grey);
+  text-align: right;
+}
+
+/* Messages under a line. */
+.cf__errs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  line-height: 1.4;
+}
+.cf__err {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--red);
+}
+.cf__err::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--red);
+}
+
+.cf__hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cf__send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: var(--c3);
+}
+.cf__privacy {
+  margin: 0;
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--grey);
+}
+.cf__notice {
+  margin: 14px 0 0;
+  max-width: 34em;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cf__notice:empty {
+  display: none;
+}
+.cf__notice-link {
+  color: var(--red);
+  text-underline-offset: 3px;
+}
+
+/* ── Attachment (optional) ─────────────────────────────────────────────────── */
+.cf__file {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 18px;
+}
+/* The real file input stays in the page (and the tab order) but unseen; its
+   label is the visible control. */
+.cf__file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.cf__attach {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font: 400 13px/16px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+}
+.cf__attach-i,
+.cf__tag-i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--red);
+}
+.cf__attach-t {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 2px;
+  transition:
+    background-size 0.3s var(--ease),
+    color 0.2s ease;
+}
+@media (hover: hover) {
+  /* The clip gives a little two-step wiggle; the words underline. */
+  .cf__attach:hover .cf__attach-i {
+    animation: cf-clip 0.5s steps(1, end);
+  }
+  .cf__attach:hover .cf__attach-t {
+    color: var(--red);
+    background-size: 100% 1px;
+  }
+}
+.cf__file-input:focus-visible + .cf__attach {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+@keyframes cf-clip {
+  0% { transform: rotate(-12deg); }
+  33% { transform: rotate(12deg); }
+  66% { transform: rotate(-6deg); }
+  100% { transform: none; }
+}
+.cf__file-hint {
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--grey);
+}
+.cf__file.has-file .cf__file-hint {
+  display: none;
+}
+
+/* The chosen file, as a pixel-notched tag that steps in from the left. */
+.cf__tag {
+  --cut: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 6px 6px 12px;
+  background: rgba(28, 27, 26, 0.06);
+  clip-path: polygon(
+    0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
+    calc(100% - var(--cut)) 0, calc(100% - var(--cut)) var(--cut), 100% var(--cut),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
+    0 calc(100% - var(--cut))
+  );
+  font: 400 13px/16px var(--mono);
+  animation: cf-tag-in 0.36s steps(6, end) both;
+}
+.cf__tag.is-leaving {
+  animation: cf-tag-out 0.26s steps(4, end) both;
+}
+@keyframes cf-tag-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes cf-tag-out {
+  to { clip-path: inset(0 0 0 100%); opacity: 0.4; }
+}
+.cf__tag-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+.cf__tag-size {
+  flex: none;
+  color: var(--grey);
+}
+.cf__tag-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+.cf__tag-xi {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.2s steps(2, end);
+}
+.cf__tag-x:hover,
+.cf__tag-x:focus-visible {
+  background: var(--ink);
+  color: var(--spring);
+  outline: none;
+}
+.cf__tag-x:hover .cf__tag-xi {
+  transform: rotate(90deg);
+}
+.cf__tag-x:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ── Sending: a pixel bar that fills with the upload ──────────────────────── */
+.cf__progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font: 400 11px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.cf__bar {
+  display: inline-grid;
+  grid-auto-flow: column;
+  gap: 2px;
+}
+.cf__bar i {
+  width: 6px;
+  height: 6px;
+  background: rgba(28, 27, 26, 0.14);
+  /* While waiting, a light runs along the empty cells. */
+  animation: cf-wait 0.84s steps(1, end) infinite;
+}
+.cf__bar i.is-lit {
+  background: var(--red);
+  animation: none;
+}
+@keyframes cf-wait {
+  0% { background: var(--ink); }
+  12% { background: rgba(28, 27, 26, 0.14); }
+}
+.cf.is-sending .cf__line,
+.cf.is-sending .cf__file {
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+/* ── Sent: a postmark stamps on, then the thank-you rises ─────────────────── */
+.cf__stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 var(--c2);
+  padding: 8px 14px 8px 10px;
+  border: 2px solid var(--red);
+  color: var(--red);
+  font: 400 12px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  animation: cf-stamp 0.42s steps(4, end) both;
+}
+.cf__stamp span {
+  display: grid;
+}
+.cf__stamp small {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+.cf__stamp-i {
+  width: 22px;
+  height: 22px;
+}
+@keyframes cf-stamp {
+  0% { opacity: 0; transform: rotate(-10deg) scale(1.8); }
+  60% { opacity: 1; transform: rotate(-3deg) scale(0.94); }
+  100% { opacity: 1; transform: rotate(-4deg) scale(1); }
+}
+.cf--done .cf__done {
+  animation-delay: 0.25s;
+}
+
+/* Sent */
+.cf--done {
+  font-size: 18px;
+}
+.cf__done {
+  font-size: var(--heading);
+  outline: none;
+  animation: ct-rise 0.8s var(--ease) both;
+}
+.cf__done-body {
+  max-width: 28em;
+  margin: var(--c2) 0 var(--c2);
+  font-size: clamp(18px, 1.7vw, 24px);
+  line-height: 1.4;
+}
+
+/* ── Direct lines ──────────────────────────────────────────────────────────── */
+.ct__aside {
+  display: grid;
+  gap: var(--c3);
+}
+.ct__block .chap {
+  margin-bottom: 16px;
+}
+.ce {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.ce__mail {
+  font-size: clamp(18px, 1.45vw, 22px);
+  line-height: 1.3;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  overflow-wrap: break-word;
+  transition: color 0.2s ease;
+}
+.ce__mail:hover {
+  color: var(--red);
+}
+.ce__copy {
+  --cut: 2px;
+  padding: 8px 10px;
+  border: 0;
+  background: rgba(28, 27, 26, 0.06);
+  clip-path: polygon(
+    0 var(--cut), var(--cut) var(--cut), var(--cut) 0,
+    calc(100% - var(--cut)) 0, calc(100% - var(--cut)) var(--cut), 100% var(--cut),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, var(--cut) calc(100% - var(--cut)),
+    0 calc(100% - var(--cut))
+  );
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+.ce__copy:hover {
+  background: rgba(28, 27, 26, 0.13);
+  color: var(--ink);
+}
+.ce__copy.is-done {
+  background: var(--ink);
+  color: var(--spring);
+}
+.ct__social {
+  list-style: none;
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+.ct__social a {
+  font: 400 13px/16px var(--mono);
+  text-transform: uppercase;
+}
+.ct__place {
+  margin: 0;
+  font: 400 12px/1.7 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.lt-now {
+  color: var(--red);
+}
+@media (min-width: 600px) and (max-width: 999px) {
+  /* Tablets: the direct lines in two columns under the form. */
+  .ct__aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct__line > span,
+  .ct__hand,
+  .ct__avail i,
+  .cf__done,
+  .cf__stamp,
+  .cf__tag,
+  .cf__tag.is-leaving,
+  .cf__bar i,
+  .cf__attach:hover .cf__attach-i,
+  .cf__blank:focus-within::after {
+    animation: none;
+  }
+}
