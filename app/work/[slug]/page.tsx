@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/site/JsonLd";
 import { CaseVideo } from "@/components/site/CaseVideo";
 import { CollabCta } from "@/components/site/CollabCta";
+import { HighgroveCase } from "@/components/site/HighgroveCase";
 import { Contact } from "@/components/site/Sections";
 import { Img } from "@/components/site/Img";
 import { PxButton } from "@/components/site/PxButton";
@@ -186,6 +187,11 @@ export default async function WorkPage({ params }: Params) {
         ])}
       />
       <main id="main" className="case">
+        {slug === "credentialing" ? (
+          // Highgrove Beds has its own layout, with real screens in mockups
+          <HighgroveCase />
+        ) : (
+          <>
         {/* Opening: back link, kicker, title, intro and facts rise in one after
             another on load (see "Case study page" in globals.css). */}
         <header className="case__head">
@@ -244,6 +250,8 @@ export default async function WorkPage({ params }: Params) {
               {`see it live: ${project.link.label}`}
             </PxButton>
           </p>
+        )}
+          </>
         )}
 
         <a className="case__next" href={`/work/${next.id}`}>

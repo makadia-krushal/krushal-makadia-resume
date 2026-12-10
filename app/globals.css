@@ -2896,7 +2896,7 @@ a {
   gap: 16px;
   flex-wrap: wrap;
   margin-top: 50px;
-  font: 400 11px var(--mono);
+  font: 400 14px var(--mono);
   text-transform: uppercase;
   color: var(--grey);
 }

@@ -102,45 +102,22 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
 
-  /* ── 02 · Digital credentialing platform ──────────────────────────── */
+  /* ── 02 · Highgrove Beds ──────────────────────────────────────────── */
+  // The page itself is a bespoke layout (components/site/HighgroveCase.tsx,
+  // copy in content/highgrove.ts); these fields feed the title, description,
+  // breadcrumbs and structured data.
   {
     slug: "credentialing",
-    // The title, breadcrumbs and facts strip as they were on 9 December 2026.
-    name: "Digital Credentialing Platform",
-    facts: [
-      ["Client", "India's public sector"],
-      ["Role", "UI/UX Designer at ViitorCloud"],
-      ["Platform", "Digital platform"],
-      ["Sector", "Government · Credentialing"],
-      ["Status", "Delivered"],
-    ],
-    kicker: "Case file 02 · Public sector · Credentialing",
-    headline: { before: "A credentialing platform", mark: "for India's public sector" },
-    dek: "A digital credentialing platform for India's public sector, designed at ViitorCloud from user flows to production-ready responsive UI.",
-    cover: { asset: "credentialMain", caption: TEMP },
-    note: "paperwork, made digital",
-    blocks: [
-      {
-        type: "text",
-        heading: "The brief",
-        body: [
-          "At ViitorCloud I design for clients across government and e-commerce. One of the products I delivered is a digital credentialing platform for India's public sector.",
-          "I owned the design from concept to final execution, working closely with stakeholders and developers.",
-        ],
-        highlight: "from concept to final execution",
-      },
-      {
-        type: "list",
-        heading: "What I produced",
-        items: [
-          { body: "User flows that map how people move through the platform." },
-          { body: "Wireframes and prototypes to test the structure early." },
-          { body: "Production-ready, responsive UI for developers to build." },
-        ],
-      },
-      { type: "todo", text: "Real screens and flows (check what the client allows you to show)." },
-      { type: "todo", text: "The client's name, if it is public, and the outcome after launch." },
-    ],
+    name: "Highgrove Beds",
+    metaTitle: "Highgrove Beds Dashboard Case Study · Krushal Makadia",
+    metaDescription:
+      "How I designed an ordering and product-management dashboard for Highgrove Beds, a UK bed maker with 700,000+ products: structure, flows and interface, at Syndell Technologies.",
+    kicker: "Case file 02 · Enterprise ordering dashboard",
+    headline: { before: "Highgrove Beds", mark: "ordering, made simple" },
+    dek: "An ordering and product-management dashboard for Highgrove Beds, a UK bed maker with a catalogue of more than 700,000 products, designed at Syndell Technologies.",
+    cover: { asset: "credentialMain", caption: "" },
+    note: "",
+    blocks: [],
   },
 
   /* ── 03 · E-commerce redesign ─────────────────────────────────────── */
