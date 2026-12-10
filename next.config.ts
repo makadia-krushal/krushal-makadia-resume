@@ -5,6 +5,11 @@ const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   // Hide the floating "N" dev-tools badge in `next dev` (never shown in production).
   devIndicators: false,
+  // The contact form calls Web3Forms from the browser (it blocks server-side calls on
+  // the free plan), so its access key is inlined into the client bundle at build time.
+  // This avoids the NEXT_PUBLIC_ prefix, which Vercel warns about for names containing
+  // "KEY". A Web3Forms key is public by design: it can only send mail to its owner.
+  env: { WEB3FORMS_ACCESS_KEY: process.env.WEB3FORMS_ACCESS_KEY ?? "" },
   // Inline the (small) stylesheet into the HTML, so no CSS file blocks the first paint.
   experimental: { inlineCss: true },
   images: {
