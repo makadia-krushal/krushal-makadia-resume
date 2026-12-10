@@ -78,6 +78,7 @@ export const highgrove = {
 
   solution: {
     heading: "Designed for getting orders right",
+    headingLines: ["Designed for getting", "orders right"],
     intro: "The heart of the product is the order: pick a product, configure it, check it, place it. Every decision below serves that one flow.",
     configure: "Configure: every option for the product on one screen, beside its photo.",
     review: "Review: each line with its code, discount and prices, then sub-total, VAT and total.",

@@ -142,9 +142,12 @@ export function HighgroveCase() {
       {/* 04 · Solution: two screens side by side, then the decisions in a quiet grid */}
       <section className="hgc-sec hgc-m" aria-labelledby="hgc-solution">
         <Label n={4}>The solution</Label>
-        <div className="hgc-split">
-          <h2 id="hgc-solution" className="display hgc-h2" data-reveal>
-            {solution.heading}
+        <div className="hgc-split hgc-split--wide">
+          {/* Two set lines; each stays whole so the heading never runs to three */}
+          <h2 id="hgc-solution" className="display hgc-h2 hgc-h2--2l" data-reveal>
+            {solution.headingLines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </h2>
           <p className="hgc-lead" data-reveal style={d(1)}>
             {solution.intro}
