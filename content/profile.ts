@@ -552,6 +552,8 @@ export const toolkit = [
 /* ── Contact ──────────────────────────────────────────────────────────── */
 
 export const finale = {
-  lead: "Curious minds make great things together. say hi at",
+  // A sign-off, not a second ask: the ink CTA panel above is the one
+  // invitation to get in touch, and the links below are the other ways in.
+  lead: "Curious minds make great things together.",
   slogan: "Design it whole",
 };

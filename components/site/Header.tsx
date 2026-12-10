@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { usePathname } from "next/navigation";
 import { pages as nav, profile } from "@/content/profile";
 import { Km } from "./Km";
+import { MenuGlyph } from "./MenuGlyph";
 import { Signoff } from "./Signoff";
 import { SocialIcon, type SocialIconName } from "./SocialIcon";
 
@@ -84,6 +85,11 @@ export function Header() {
   // The page you are on is marked in the menu (and announced as the current page).
   const path = usePathname();
   const isCurrent = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
+  // The link being pointed at (hover or keyboard focus); the picture on the
+  // right draws it, and falls back to the page you are on.
+  const [pointed, setPointed] = useState<number | null>(null);
+  const currentIndex = Math.max(0, nav.findIndex((n) => isCurrent(n.href)));
+  const shown = pointed ?? currentIndex;
 
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -98,6 +104,7 @@ export function Header() {
     const o = origin();
     setGrid(buildTiles(o.x, o.y));
     setSettled(false);
+    setPointed(null);
     setPhase("open");
     // Once every tile has grown and the links are in, the tiles hold still
     // (so a resize can rebuild them without replaying the wave).
@@ -208,11 +215,14 @@ export function Header() {
             ))}
           </div>
         )}
-        <ol>
+        <ol onMouseLeave={() => setPointed(null)}>
           {nav.map((n, i) => (
             <li key={n.key} style={{ ["--li" as string]: i }}>
               <a
                 href={n.href}
+                onMouseEnter={() => setPointed(i)}
+                onFocus={() => setPointed(i)}
+                onBlur={() => setPointed(null)}
                 className={isCurrent(n.href) ? "is-current" : undefined}
                 aria-current={isCurrent(n.href) ? "page" : undefined}
                 onClick={closeMenu}
@@ -225,6 +235,7 @@ export function Header() {
             </li>
           ))}
         </ol>
+        <MenuGlyph glyph={open ? nav[shown].key : null} index={shown + 1} title={nav[shown].title} />
         {/* Bottom bar: where to find me, and the handmade sign-off. It rises in
             after the last link and leaves with the links. */}
         <div className="menu__bar">

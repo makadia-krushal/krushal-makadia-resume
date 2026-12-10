@@ -1,0 +1,110 @@
+/*
+ * Menu pixel picture (MenuGlyph.tsx). Sits in the empty right half of the
+ * open menu, vertically centred on the links. A faint dot marks every cell of
+ * the canvas; drawn cells grow out of their dot as square pixels.
+ * Only shown where there is room beside the links.
+ */
+.mglyph {
+  display: none;
+}
+
+@media (min-width: 1100px) and (min-height: 620px) {
+  .mglyph {
+    /* kept smaller than the link type, so it accompanies rather than competes */
+    --cell: clamp(14px, min(1.7vw, 2.8vh), 26px);
+    --gap: max(3px, calc(var(--cell) * 0.12));
+    position: absolute;
+    top: 50%;
+    right: calc(var(--gutter) + clamp(0px, 4vw, 96px));
+    display: block;
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  /* rises in with the bottom bar, after the links */
+  .menu.is-open .mglyph {
+    opacity: 1;
+    transition: opacity 0.6s ease var(--bar-in);
+  }
+  .menu.is-closing .mglyph {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+}
+
+.mglyph__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cell));
+  gap: var(--gap);
+}
+.mglyph__grid i {
+  position: relative;
+  width: var(--cell);
+  aspect-ratio: 1;
+  /* the empty canvas: one faint dot per cell */
+  background: radial-gradient(circle, rgba(243, 243, 233, 0.16) 1.2px, transparent 1.7px);
+}
+.mglyph__grid i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--menu-text);
+  transform: scale(0);
+  transition:
+    transform 0.42s cubic-bezier(0.55, 0, 0.25, 1) var(--pd),
+    background-color 0.3s ease var(--pd);
+}
+.mglyph__grid i.on::after {
+  transform: scale(1);
+}
+.mglyph__grid i.red::after {
+  background: var(--red);
+}
+/* The first drawing waits for the links to arrive; later switches don't. */
+.menu.is-open:not(.is-settled) .mglyph__grid i::after {
+  transition-delay: calc(var(--links-in) + var(--pd) * 1.6);
+}
+/* Closing: everything clears at once, quickly. */
+.menu.is-closing .mglyph__grid i::after {
+  transition: transform 0.2s ease;
+}
+
+.mglyph__cap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: calc(var(--cell) * 1.1) 0 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--menu-muted);
+}
+.mglyph__no {
+  color: var(--red);
+}
+.mglyph__title {
+  color: var(--menu-text);
+}
+.mglyph__line {
+  grid-column: 1 / -1;
+  max-width: calc(11 * var(--cell) + 10 * var(--gap));
+  letter-spacing: 0.04em;
+  text-transform: none;
+  animation: mglyph-line 0.5s var(--ease) both;
+}
+@keyframes mglyph-line {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mglyph,
+  .mglyph__grid i::after {
+    transition: none !important;
+  }
+  .mglyph__line {
+    animation: none;
+  }
+}

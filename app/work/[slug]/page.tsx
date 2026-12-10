@@ -257,6 +257,9 @@ export default async function WorkPage({ params }: Params) {
         <a className="case__next" href={`/work/${next.id}`}>
           <span className="mono case__next-label">[ next case file ]</span>
           <p className="display">{next.name}</p>
+          <span className="case__next-arrow" aria-hidden="true">
+            →
+          </span>
         </a>
 
         <CollabCta />

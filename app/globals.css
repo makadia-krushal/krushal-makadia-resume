@@ -3378,29 +3378,63 @@ a {
 }
 
 /* Next case file: the title slides a touch on hover, like the menu links. */
+/* Next case file: its own tinted band, so it reads as a separate step
+   between the story above and the ink CTA panel below */
 .case__next {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--c1) var(--c2);
   margin-top: var(--c4);
-  padding-top: var(--c2);
-  border-top: 1px solid var(--line);
+  padding: clamp(28px, 3.6vw, 56px);
+  background: #e9e8dc;
   text-decoration: none;
+  transition: background-color 0.4s ease;
 }
 .case__next-label {
+  grid-column: 1 / -1;
   color: var(--red-text);
   letter-spacing: 0.08em;
 }
 .case__next .display {
-  margin-top: var(--c1);
+  margin: 0;
   font-size: var(--heading);
   transition:
     color 0.3s ease,
     transform 0.6s var(--ease);
 }
+.case__next-arrow {
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 4.4vw, 64px);
+  aspect-ratio: 1;
+  border: 1px solid var(--ink);
+  font: 400 clamp(18px, 1.8vw, 26px) / 1 var(--mono);
+  color: var(--ink);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.6s var(--ease);
+}
 @media (hover: hover) {
+  .case__next:hover {
+    background: #e3e2d5;
+  }
   .case__next:hover .display {
     color: var(--ink);
     transform: translateX(14px);
   }
+  .case__next:hover .case__next-arrow {
+    background: var(--red);
+    border-color: var(--red);
+    color: var(--spring);
+    transform: translateX(6px);
+  }
+}
+.case__next:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
 }
 
 /* Load: the opening rises in line by line, then the cover wipes open from the
