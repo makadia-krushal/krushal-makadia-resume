@@ -47,8 +47,11 @@ export function CollabCta() {
         <p className="collab__body">{body}</p>
         <div className="collab__act">
           <OpenContactButton>{button}</OpenContactButton>
-          <a className="collab__mail" href={`mailto:${profile.email}`}>
-            Write to {profile.email}
+          <a className="collab__mail" href={`mailto:${profile.email}`} aria-label={`Write to ${profile.email}`}>
+            {/* If the address must wrap, it breaks before the @, not mid-domain */}
+            <span className="collab__mail-lead">Write to </span>
+            {profile.email.split("@")[0]}
+            <wbr />@{profile.email.split("@")[1]}
           </a>
         </div>
       </div>

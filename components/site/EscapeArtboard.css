@@ -563,3 +563,15 @@
   padding: 4px 8px;
   background: var(--spring);
 }
+
+/* Tablets and phones: the shared touch button sizes (after the base rules, so it wins) */
+@media (max-width: 1024px) {
+  .ea__tool {
+    width: var(--btn-hit);
+    height: var(--btn-hit);
+  }
+  .ea__padbtn {
+    height: var(--btn-h-l);
+    font-size: var(--btn-fs-s);
+  }
+}

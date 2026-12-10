@@ -70,6 +70,33 @@
   --btn-space: 12px; /* between buttons side by side */
 }
 
+/* Buttons on tablets and phones (1024px and narrower): one touch-friendly
+   set for every button and control, 44 to 48px tall. Desktop keeps the set
+   above. Icons stay on whole pixels (3px a unit, a 21px glyph in a 20px
+   slot) so they remain crisp. */
+@media (max-width: 1024px) {
+  :root {
+    --btn-h-s: 44px;
+    --btn-h-m: 46px;
+    --btn-h-l: 48px;
+    --btn-fs-s: 14px;
+    --btn-fs-m: 15px;
+    --btn-fs-l: 16px;
+    --btn-pad-s: 16px;
+    --btn-pad-m: 20px;
+    --btn-pad-l: 24px;
+    --btn-icon-s: 20px;
+    --btn-icon-m: 20px;
+    --btn-icon-l: 20px;
+    --btn-unit-s: 3px;
+    --btn-unit-m: 3px;
+    --btn-unit-l: 3px;
+    --btn-gap-s: 8px;
+    --btn-gap-m: 8px;
+    --btn-gap-l: 8px;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -362,6 +389,10 @@ a {
 /* Letters: snapped into place on a strike, sprung home one by one after. */
 .pxb__label {
   display: inline-block;
+}
+/* one word: may move to the next line as a whole, never split */
+.pxb__w {
+  white-space: nowrap;
 }
 .pxb__l {
   display: inline-block;

@@ -337,11 +337,27 @@ export function PxButton({
         </span>
       </span>
       <span className="pxb__label" aria-hidden="true">
-        {Array.from(children).map((c, i) => (
-          <span key={i} className="pxb__l" style={{ ["--i" as string]: i }}>
-            {c}
-          </span>
-        ))}
+        {/* Letters are grouped by word, so a label that has to wrap (narrow
+            phones, large system text) breaks between words, never inside one.
+            --i keeps counting across words for the letter-knock timing. */}
+        {(() => {
+          let n = 0;
+          return children.split(" ").map((word, w) => (
+            <span key={w}>
+              {w > 0 && " "}
+              <span className="pxb__w">
+                {Array.from(word).map((c) => {
+                  const i = n++;
+                  return (
+                    <span key={i} className="pxb__l" style={{ ["--i" as string]: i }}>
+                      {c}
+                    </span>
+                  );
+                })}
+              </span>
+            </span>
+          ));
+        })()}
       </span>
     </>
   );

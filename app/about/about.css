@@ -817,6 +817,18 @@
   cursor: pointer;
   transition: color 0.2s ease;
 }
+/* Tablets and phones: a full touch target, text at the small button size */
+@media (max-width: 1024px) {
+  .pb__reset {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--btn-hit);
+    padding: 0 8px;
+    right: var(--frame);
+    bottom: var(--frame);
+    font-size: var(--btn-fs-s);
+  }
+}
 .pb__reset:hover,
 .pb__reset:focus-visible,
 .pb__reset.is-on {

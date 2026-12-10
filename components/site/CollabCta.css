@@ -165,7 +165,9 @@ main:not(.pg):not(.case) > .collab {
   letter-spacing: 0.06em;
   color: var(--on);
   text-decoration: none;
-  overflow-wrap: anywhere;
+  /* wrap at the word break or the <wbr> before @; break anywhere only as a
+     last resort */
+  overflow-wrap: break-word;
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease,
@@ -174,6 +176,55 @@ main:not(.pg):not(.case) > .collab {
 .collab__mail:hover {
   background: rgba(243, 243, 233, 0.1);
   border-color: var(--on);
+}
+/* Grid and flex items may shrink below their text's width; otherwise a long
+   button label (large system text, narrow phones) widens the row past the
+   panel's edge. */
+.collab__foot > *,
+.collab__act > * {
+  min-width: 0;
+  max-width: 100%;
+}
+/* Tablets and phones: the email button takes the shared touch sizes, the
+   same height and padding as the main button. */
+@media (max-width: 1024px) {
+  .collab__mail {
+    min-height: var(--btn-h-l);
+    padding: 0 var(--btn-pad-l);
+    font-size: var(--btn-fs-s);
+  }
+}
+/* Phones: the buttons keep their natural width and simply wrap onto two
+   rows. Only if a label still cannot fit (very narrow screens, large system
+   text) does it wrap inside its button, between words, rather than spill
+   past the panel. "Write to" is dropped so the address fits on one line. */
+@media (max-width: 599px) {
+  .collab .pxb {
+    height: auto;
+    min-height: var(--pxb-h);
+    padding-block: 10px;
+    line-height: 1.3;
+    white-space: normal;
+    text-align: left;
+  }
+  .collab__mail {
+    padding-block: 10px;
+  }
+  .collab__mail-lead {
+    display: none;
+  }
+}
+/* The narrowest phones (under 375px): a little less panel padding and
+   tracking, so both labels still sit on one line at full size. */
+@media (max-width: 374px) {
+  .collab {
+    --pad: 16px;
+  }
+  .collab .pxb,
+  .collab__mail {
+    padding-inline: 16px;
+    letter-spacing: 0.02em;
+  }
 }
 @media (min-width: 900px) {
   .collab__foot {
