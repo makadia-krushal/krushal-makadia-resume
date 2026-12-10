@@ -313,9 +313,9 @@ export const projects: Project[] = [
     sector: "Bedding manufacturing · Enterprise software",
     platform: "Web dashboard",
     status: "Delivered",
-    role: "UI/UX Designer at ViitorCloud",
+    role: "UI/UX Designer at Syndell Technologies",
     context:
-      "An enterprise ordering and product-management dashboard for Highgrove Beds, a UK-based bedding manufacturer, designed at ViitorCloud.",
+      "An enterprise ordering and product-management dashboard for Highgrove Beds, a UK-based bedding manufacturer, designed at Syndell Technologies, where I began my professional design career.",
     problem:
       "The catalogue runs past 700,000 products. The data is complex, yet everyday work such as building, pricing and placing an order had to feel simple.",
     contribution: [

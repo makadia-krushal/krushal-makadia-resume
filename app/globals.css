@@ -3317,6 +3317,44 @@ a {
   color: var(--red-text);
 }
 
+/* An intro line above a list, a note after it, and a real screen under a block. */
+.blk__intro {
+  margin: 0 0 1.1em;
+}
+.case .blk__body p.blk__after {
+  margin: 1.2em 0 0;
+}
+.blk__fig {
+  margin: var(--c2) 0 0;
+}
+.blk__shot {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+.blk__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.blk__fig figcaption {
+  margin-top: 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+/* A block with a screen lets the text keep its measure while the screen uses the whole column. */
+.blk__body:has(.blk__fig) {
+  max-width: none;
+}
+.blk__body:has(.blk__fig) > :not(.blk__fig) {
+  max-width: 40em;
+}
+.blk__body:has(.blk__fig) > .blk__cols {
+  max-width: none;
+}
+
 /* Notes still to fill in, and the live link. */
 .case__todo {
   margin: 12px 0 0;

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/site/JsonLd";
 import { CaseVideo } from "@/components/site/CaseVideo";
@@ -7,7 +8,7 @@ import { CollabCta } from "@/components/site/CollabCta";
 import { Contact } from "@/components/site/Sections";
 import { Img } from "@/components/site/Img";
 import { PxButton } from "@/components/site/PxButton";
-import { caseStudies, getCaseStudy, type Block } from "@/content/caseStudies";
+import { caseStudies, getCaseStudy, type Block, type Screen } from "@/content/caseStudies";
 import { profile, projects } from "@/content/profile";
 import { breadcrumbs, caseStudy } from "@/content/schema";
 import { site } from "@/content/site";
@@ -30,15 +31,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const study = getCaseStudy(slug);
   const project = projects.find((p) => p.id === slug);
   if (!study || !project) return {};
+  const name = study.name ?? project.name;
   // Search results cut a title off at about 60 characters, so a long project name drops the words "case study".
-  const full = `${project.name}: case study · ${profile.name}`;
-  const title = full.length <= 60 ? full : `${project.name} · ${profile.name}`;
+  const full = `${name}: case study · ${profile.name}`;
+  const title = study.metaTitle ?? (full.length <= 60 ? full : `${name} · ${profile.name}`);
+  const description = study.metaDescription ?? study.dek;
   return {
     title,
-    description: study.dek,
+    description,
     alternates: { canonical: `/work/${slug}` },
-    openGraph: { title: `${project.name}: case study`, description: study.dek, type: "article", url: `/work/${slug}`, siteName: profile.name, images: [shareImage] },
-    twitter: { card: "summary_large_image", title: `${project.name}: case study`, description: study.dek, images: [shareImage] },
+    openGraph: { title: study.metaTitle ?? `${name}: case study`, description, type: "article", url: `/work/${slug}`, siteName: profile.name, images: [shareImage] },
+    twitter: { card: "summary_large_image", title: study.metaTitle ?? `${name}: case study`, description, images: [shareImage] },
   };
 }
 
@@ -61,6 +64,18 @@ function Blk({ n, heading, children }: { n: number; heading: string; children: R
   );
 }
 
+/** A real screen under a block: a framed picture with a caption, in the text column. */
+function Fig({ shot }: { shot: Screen }) {
+  return (
+    <figure className="blk__fig" data-reveal>
+      <div className="blk__shot">
+        <Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes="(max-width: 900px) 92vw, 52vw" />
+      </div>
+      <figcaption className="mono">{shot.caption}</figcaption>
+    </figure>
+  );
+}
+
 function BlockView({ block, n }: { block: Block; n?: number }) {
   switch (block.type) {
     case "text": {
@@ -75,12 +90,14 @@ function BlockView({ block, n }: { block: Block; n?: number }) {
           {block.body.slice(1).map((t) => (
             <p key={t}>{t}</p>
           ))}
+          {block.figure && <Fig shot={block.figure} />}
         </Blk>
       );
     }
     case "list":
       return (
         <Blk n={n ?? 0} heading={block.heading}>
+          {block.intro && <p className="blk__intro">{block.intro}</p>}
           <ul className="blk__list">
             {block.items.map((it) => (
               <li key={it.body}>
@@ -89,11 +106,13 @@ function BlockView({ block, n }: { block: Block; n?: number }) {
               </li>
             ))}
           </ul>
+          {block.figure && <Fig shot={block.figure} />}
         </Blk>
       );
     case "steps":
       return (
         <Blk n={n ?? 0} heading={block.heading}>
+          {block.intro && <p className="blk__intro">{block.intro}</p>}
           <ol className="blk__list">
             {block.steps.map((s, i) => (
               <li key={s.title}>
@@ -102,11 +121,14 @@ function BlockView({ block, n }: { block: Block; n?: number }) {
               </li>
             ))}
           </ol>
+          {block.note && <p className="blk__after">{block.note}</p>}
+          {block.figure && <Fig shot={block.figure} />}
         </Blk>
       );
     case "split":
       return (
         <Blk n={n ?? 0} heading={block.heading}>
+          {block.intro && <p className="blk__intro">{block.intro}</p>}
           <div className="blk__cols">
             {block.columns.map((c) => (
               <div key={c.title}>
@@ -119,6 +141,8 @@ function BlockView({ block, n }: { block: Block; n?: number }) {
               </div>
             ))}
           </div>
+          {block.outro && <p className="blk__after">{block.outro}</p>}
+          {block.figure && <Fig shot={block.figure} />}
         </Blk>
       );
     case "todo":
@@ -148,16 +172,17 @@ export default async function WorkPage({ params }: Params) {
   const next = projects[(index + 1) % projects.length];
 
   let n = 0;
+  const name = study.name ?? project.name;
   const path = `/work/${slug}`;
-  const pageName = `${project.name}: case study`;
+  const pageName = `${name}: case study`;
   return (
     <>
-      <JsonLd data={caseStudy(path, pageName, study.dek)} />
+      <JsonLd data={caseStudy(path, pageName, study.metaDescription ?? study.dek)} />
       <JsonLd
         data={breadcrumbs([
           { name: "Home", path: "/" },
           { name: "Selected work", path: "/portfolio" },
-          { name: project.name, path },
+          { name, path },
         ])}
       />
       <main id="main" className="case">
@@ -179,14 +204,16 @@ export default async function WorkPage({ params }: Params) {
         </header>
 
         <dl className="facts">
-          {[
-            ["Client", project.client],
-            ["Role", project.role],
-            ["Platform", project.platform],
-            ["Sector", project.sector],
-            ["Status", project.status],
-            ...(project.tools ? [["Tools", project.tools.join(" · ")]] : []),
-          ].map(([k, v]) => (
+          {(
+            study.facts ?? [
+              ["Client", project.client],
+              ["Role", project.role],
+              ["Platform", project.platform],
+              ["Sector", project.sector],
+              ["Status", project.status],
+              ...(project.tools ? [["Tools", project.tools.join(" · ")]] : []),
+            ]
+          ).map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
               <dd>{v}</dd>
