@@ -7,8 +7,10 @@
  */
 export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://krushal-makadia.vercel.app").replace(/\/+$/, ""),
-  title: "Meet Krushal - A UI/UX & Product Designer.",
-  description: "Designing digital experiences, visual identities, and meaningful interactions with a multidisciplinary approach.",
+  title: "Krushal Makadia | UI/UX & Product Designer, Ahmedabad",
+  description: "Krushal Makadia is a UI/UX, product and visual designer in Ahmedabad, India, with 4+ years designing digital experiences, visual identities and events.",
+  /** When the content last changed. The sitemap reports it, so update it when you edit the site (a date that changes on every deploy makes Google ignore it). */
+  lastUpdated: "2026-12-10",
   imageAlt: "Meet Krushal - A UI/UX & Product Designer. Krushal Makadia's portfolio.",
   /**
    * Google Search Console ownership token, published as

@@ -47,7 +47,7 @@ export const collab = {
 export const contact = {
   meta: {
     title: "Contact · Krushal Makadia",
-    description: "Have something in mind? Write to Krushal Makadia, UI/UX and product designer in Ahmedabad, India.",
+    description: "Have something in mind? Write to Krushal Makadia, a UI/UX and product designer in Ahmedabad, India, about a project, an opportunity or a collaboration.",
   },
   // Three lines, broken exactly here; the last one is red.
   title: ["Good ideas", "deserve", "good design."],

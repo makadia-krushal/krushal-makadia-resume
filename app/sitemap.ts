@@ -9,7 +9,8 @@ import { site } from "@/content/site";
  * from content/site.ts (the same one the pages give as their canonical URL).
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
+  // A fixed date (content/site.ts), not "now": Google ignores a lastmod that changes on every build.
+  const now = new Date(site.lastUpdated);
   const page = (path: string, priority: number): MetadataRoute.Sitemap[number] => ({
     url: `${site.url}${path}`,
     lastModified: now,

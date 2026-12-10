@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
+import { breadcrumbs, ids, webPage } from "@/content/schema";
 import type { CSSProperties } from "react";
 import { CollabCta } from "@/components/site/CollabCta";
 import { PhotoBoard } from "@/components/site/PhotoBoard";
@@ -57,6 +59,8 @@ export default function AboutPage() {
 
   return (
     <>
+      <JsonLd data={webPage("ProfilePage", "/about", about.meta.title, about.meta.description, { mainEntity: { "@id": ids.person } })} />
+      <JsonLd data={breadcrumbs([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])} />
       <main id="main" className="pg ab">
         {/* Opening */}
         <header className="ab__hero">

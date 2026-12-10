@@ -7,7 +7,9 @@ import { MailFab, ScrollFX, Ticker } from "@/components/site/Client";
 import { ContactDrawer } from "@/components/site/ContactDrawer";
 import { INTRO_SCRIPT } from "@/components/site/introScript";
 import { PAGE_TRANSITION_SCRIPT, PageTransition } from "@/components/site/PageTransition";
+import { JsonLd } from "@/components/site/JsonLd";
 import { profile } from "@/content/profile";
+import { siteGraph } from "@/content/schema";
 import { analytics, site } from "@/content/site";
 import "./globals.css";
 
@@ -31,7 +33,13 @@ export const metadata: Metadata = {
   applicationName: profile.name,
   authors: [{ name: profile.name, url: site.url }],
   creator: profile.name,
-  alternates: { canonical: "/" },
+  // Explicit, so there is no doubt: index every page and follow every link.
+  // (Each page sets its own canonical URL; the home page does in app/page.tsx.)
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
   // Search engine ownership checks: Google Search Console and Bing Webmaster
   // Tools (content/site.ts). Keep them: removing one un-verifies the site.
   verification: {
@@ -63,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} ${hand.variable}`} suppressHydrationWarning>
       <body>
+        <JsonLd data={siteGraph} />
         {/* Decides, before first paint, whether the homepage loading screen plays. */}
         <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         {/* Keeps a page covered on arrival when the last one left with the pixel transition. */}

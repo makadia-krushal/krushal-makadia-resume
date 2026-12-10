@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
+import { breadcrumbs, webPage } from "@/content/schema";
 import type { CSSProperties } from "react";
 import { ContactForm, CopyEmail, LocalTime } from "@/components/site/ContactForm";
 import { PxButton } from "@/components/site/PxButton";
@@ -41,6 +43,8 @@ export default function ContactPage() {
   const [l1, l2, l3] = contact.title;
   return (
     <>
+      <JsonLd data={webPage("ContactPage", "/contact", contact.meta.title, contact.meta.description)} />
+      <JsonLd data={breadcrumbs([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])} />
       <main id="main" className="pg ct">
         <header className="ct__head">
           <h1 className="ct__title" aria-label={contact.title.join(" ")}>

@@ -92,14 +92,14 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
 
-  /* ── 02 · Digital credentialing platform ──────────────────────────── */
+  /* ── 02 · Highgrove Beds ──────────────────────────────────────────── */
   {
     slug: "credentialing",
-    kicker: "Case file 02 · Public sector · Credentialing",
-    headline: { before: "A credentialing platform", mark: "for India's public sector" },
-    dek: "A digital credentialing platform for India's public sector, designed at ViitorCloud from user flows to production-ready responsive UI.",
+    kicker: "Case file 02 · Bedding manufacturer · Enterprise dashboard",
+    headline: { before: "An ordering dashboard", mark: "for 700,000+ products" },
+    dek: "An enterprise dashboard for Highgrove Beds, a UK-based bedding manufacturer, designed at ViitorCloud to make a huge catalogue and everyday orders simple.",
     cover: { asset: "credentialMain", caption: TEMP },
-    note: "paperwork, made digital",
+    note: "700,000+ products, made simple",
     video: {
       src: "/video/highgrove-case-16x9.mp4",
       poster: "/video/highgrove-case-16x9-poster.webp",
@@ -112,22 +112,31 @@ export const caseStudies: CaseStudy[] = [
         type: "text",
         heading: "The brief",
         body: [
-          "At ViitorCloud I design for clients across government and e-commerce. One of the products I delivered is a digital credentialing platform for India's public sector.",
-          "I owned the design from concept to final execution, working closely with stakeholders and developers.",
+          "Highgrove Beds is a UK-based bedding manufacturer. It needed an intuitive enterprise dashboard to manage over 700,000 products, simplifying complex data and everyday operations.",
+          "I designed the end-to-end experience, from information architecture and user flows to high-fidelity interfaces.",
         ],
-        highlight: "from concept to final execution",
+        highlight: "over 700,000 products",
       },
       {
         type: "list",
-        heading: "What I produced",
+        heading: "What I designed",
         items: [
-          { body: "User flows that map how people move through the platform." },
-          { body: "Wireframes and prototypes to test the structure early." },
-          { body: "Production-ready, responsive UI for developers to build." },
+          { title: "Sign in and dashboard.", body: "A branded sign-in, then a dashboard that opens on the latest sales orders." },
+          { title: "Ordering.", body: "A guided flow: start from a mattress, base, headboard or full set, then configure it option by option." },
+          { title: "Place the order.", body: "A review with line items, discounts, sub total, VAT and total, a shipping address and clear Add More and Place Order actions." },
+          { title: "Catalogue management.", body: "Screens to create full-set products, manage product variations and set prices by group." },
         ],
       },
-      { type: "todo", text: "Real screens and flows (check what the client allows you to show)." },
-      { type: "todo", text: "The client's name, if it is public, and the outcome after launch." },
+      {
+        type: "steps",
+        heading: "From a huge catalogue to a simple flow",
+        steps: [
+          { title: "Information architecture", body: "Organising a catalogue of over 700,000 products so people can find their way." },
+          { title: "User flows", body: "Mapping the steps from sign-in to a placed order." },
+          { title: "High-fidelity interfaces", body: "The screens shown above, built to stay clear as the data grows." },
+        ],
+      },
+      { type: "todo", text: "Results you can share after launch, and the client's OK to show more screens." },
     ],
   },
 

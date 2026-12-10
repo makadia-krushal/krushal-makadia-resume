@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
+import { caseStudies } from "@/content/caseStudies";
+import { breadcrumbs, webPage } from "@/content/schema";
+import { site as siteInfo } from "@/content/site";
 import type { CSSProperties } from "react";
 import { FollowLink } from "@/components/site/Client";
 import { CollabCta } from "@/components/site/CollabCta";
@@ -118,6 +122,15 @@ export default function PortfolioPage() {
   let room = 0;
   return (
     <>
+      <JsonLd
+        data={webPage("CollectionPage", "/portfolio", portfolio.meta.title, portfolio.meta.description, {
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: caseStudies.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: `${siteInfo.url}/work/${c.slug}` })),
+          },
+        })}
+      />
+      <JsonLd data={breadcrumbs([{ name: "Home", path: "/" }, { name: "Selected work", path: "/portfolio" }])} />
       <main id="main" className="pg pf">
         <header className="pf__head">
           <p className="chap" data-reveal>

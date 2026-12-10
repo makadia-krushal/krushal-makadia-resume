@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/site/JsonLd";
 import { CaseVideo } from "@/components/site/CaseVideo";
 import { CollabCta } from "@/components/site/CollabCta";
 import { Contact } from "@/components/site/Sections";
@@ -8,6 +9,7 @@ import { Img } from "@/components/site/Img";
 import { PxButton } from "@/components/site/PxButton";
 import { caseStudies, getCaseStudy, type Block } from "@/content/caseStudies";
 import { profile, projects } from "@/content/profile";
+import { breadcrumbs, caseStudy } from "@/content/schema";
 import { site } from "@/content/site";
 
 // A page that sets its own openGraph replaces the inherited one, so the shared
@@ -28,8 +30,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const study = getCaseStudy(slug);
   const project = projects.find((p) => p.id === slug);
   if (!study || !project) return {};
+  // Search results cut a title off at about 60 characters, so a long project name drops the words "case study".
+  const full = `${project.name}: case study · ${profile.name}`;
+  const title = full.length <= 60 ? full : `${project.name} · ${profile.name}`;
   return {
-    title: `${project.name}: case study · ${profile.name}`,
+    title,
     description: study.dek,
     alternates: { canonical: `/work/${slug}` },
     openGraph: { title: `${project.name}: case study`, description: study.dek, type: "article", url: `/work/${slug}`, siteName: profile.name, images: [shareImage] },
@@ -143,8 +148,18 @@ export default async function WorkPage({ params }: Params) {
   const next = projects[(index + 1) % projects.length];
 
   let n = 0;
+  const path = `/work/${slug}`;
+  const pageName = `${project.name}: case study`;
   return (
     <>
+      <JsonLd data={caseStudy(path, pageName, study.dek)} />
+      <JsonLd
+        data={breadcrumbs([
+          { name: "Home", path: "/" },
+          { name: "Selected work", path: "/portfolio" },
+          { name: project.name, path },
+        ])}
+      />
       <main id="main" className="case">
         {/* Opening: back link, kicker, title, intro and facts rise in one after
             another on load (see "Case study page" in globals.css). */}
