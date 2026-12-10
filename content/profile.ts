@@ -12,7 +12,7 @@
  *  until you fill it in.
  */
 
-import type { AssetKey } from "./assets";
+import type { AssetKey, VideoSpec } from "./assets";
 
 /* ── Identity ─────────────────────────────────────────────────────────── */
 
@@ -112,7 +112,7 @@ export const faq = [
   },
   {
     q: "What are you doing now?",
-    a: "UI/UX, graphics and AI-assisted creative workflows at ViitorCloud Technologies, plus leading the visual identity for Laracon India 2026 and 2027.",
+    a: "UI/UX, graphics and AI-assisted creative workflows at ViitorCloud Technologies, plus leading the visual identity for Laracon India 2026.",
   },
   {
     q: "How do you use AI?",
@@ -214,7 +214,7 @@ export const journey: Milestone[] = [
     place: "Ahmedabad",
     kind: "job",
     featured: {
-      lead: "Creative Lead, Laracon India 2026 & 2027.",
+      lead: "Creative Lead, Laracon India 2026.",
       text: "Leading the complete visual identity for an international Laravel developer conference, from website to on-ground collateral.",
     },
     points: [
@@ -258,6 +258,8 @@ export type Project = {
   quote?: { text: string; by: string };
   link?: { label: string; href: string };
   images: { main: AssetKey; detail: AssetKey; extra?: AssetKey };
+  /** Optional: a looping clip shown in the homepage work section in place of `images.main`. */
+  video?: VideoSpec;
   motif: "forms" | "map" | "steps" | "film" | "wizard";
   annotation: string;
   /** Short copy beside the project on the homepage: the idea, and my part in it. */
@@ -272,7 +274,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "laracon",
-    name: "Laracon India 2026 & 2027",
+    name: "Laracon India 2026",
     workTitle: "Laracon India 2026",
     client: "Laracon India",
     sector: "Conference · Event design",
@@ -290,11 +292,11 @@ export const projects: Project[] = [
     ],
     process: ["Concept", "Identity", "Website", "Event collateral", "On-ground"],
     outcomes: [
-      { value: 2, suffix: " editions", label: "Laracon India 2026 and 2027" },
+      { value: 1, suffix: " edition", label: "Laracon India 2026" },
       { value: 5, suffix: " touchpoints", label: "T-shirts, badges, lanyards, backdrops, digital" },
       { value: 1, suffix: " owner", label: "of the identity, end to end" },
     ],
-    outcomeNote: "To add: attendance, speaker count or press once the editions you want to show are public.",
+    outcomeNote: "To add: attendance, speaker count or press once the edition you want to show is public.",
     images: { main: "laraconMain", detail: "laraconDetail", extra: "laraconExtra" },
     motif: "film",
     annotation: "one identity, screen to stage",
@@ -325,6 +327,13 @@ export const projects: Project[] = [
     outcomes: [{ value: 1, suffix: " platform", label: "designed from concept to final execution" }],
     outcomeNote: "To add: the client's name (if public), screens and a result, once you can share them.",
     images: { main: "credentialMain", detail: "credentialDetail" },
+    video: {
+      src: "/video/highgrove-showcase-1030x690.mp4",
+      poster: "/video/highgrove-showcase-1030x690-poster.webp",
+      width: 1030,
+      height: 690,
+      label: "Highgrove Beds intro: the logo, then the sign-in, dashboard, order and checkout screens of the ordering portal",
+    },
     motif: "forms",
     annotation: "paperwork, made digital",
     blurb: {

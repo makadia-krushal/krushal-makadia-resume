@@ -47,13 +47,13 @@ export const about = {
     note: "still being built",
     intro: [
       "I’m Krushal, a UI/UX and product designer from Ahmedabad, India. For more than four years I’ve designed digital products, web and mobile experiences, design systems, brands and marketing, and lately a conference you can walk through.",
-      "Today I’m at ViitorCloud Technologies and lead the visual identity for Laracon India 2026 and 2027. I like owning a thing end to end: the first flow, the last pixel and the people in between.",
+      "Today I’m at ViitorCloud Technologies and lead the visual identity for Laracon India 2026. I like owning a thing end to end: the first flow, the last pixel and the people in between.",
     ],
     facts: [
       { k: "Based in", v: "Ahmedabad, India" },
       { k: "Designing for", v: "4+ years" },
       { k: "Now at", v: "ViitorCloud Technologies" },
-      { k: "Leading", v: "Laracon India 2026 & 2027" },
+      { k: "Leading", v: "Laracon India 2026" },
     ],
   },
 

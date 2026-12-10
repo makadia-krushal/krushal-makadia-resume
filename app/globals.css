@@ -1890,11 +1890,17 @@ a {
 .xh__img {
   overflow: hidden;
 }
-.xh__img .frame img {
+.xh__img .frame img,
+.xh__video {
   display: block;
   width: 100%;
   height: auto;
   transition: transform 1.4s var(--ease);
+}
+/* The clip keeps its own 1030 x 690 shape, so it is shown whole, never cropped. */
+.xh__video {
+  aspect-ratio: 1030 / 690;
+  background: #1c1b1a;
 }
 .fx .xh__img {
   clip-path: inset(0 0 100% 0);
@@ -1903,15 +1909,18 @@ a {
 .fx .xh.in .xh__img {
   clip-path: inset(0 0 0 0);
 }
-.fx .xh__img .frame img {
+.fx .xh__img .frame img,
+.fx .xh__video {
   transform: scale(1.14);
 }
-.fx .xh.in .xh__img .frame img {
+.fx .xh.in .xh__img .frame img,
+.fx .xh.in .xh__video {
   transform: none;
 }
 @media (hover: hover) {
   .fx .xh.in .xh__link:hover .xh__img .frame img,
-  .xh__link:hover .xh__img .frame img {
+  .xh__link:hover .xh__img .frame img,
+  .xh__link:hover .xh__video {
     transform: scale(1.03);
   }
 }
@@ -2083,6 +2092,7 @@ a {
 }
 @media (prefers-reduced-motion: reduce) {
   .xh__img .frame img,
+  .xh__video,
   .xh__cursor {
     transition: none;
   }
@@ -3178,6 +3188,17 @@ a {
   line-height: 1.45;
 }
 
+/* Video cover: the clip is 1030 x 690, so the plate keeps that ratio and the page never shifts. */
+.case__cover--video {
+  background: #1c1b1a;
+}
+.case__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
 /* Cover: a calm 16:9 plate, square-cornered like the homepage pictures. */
 .case__cover {
   position: relative;
@@ -3691,7 +3712,8 @@ button {
     transform: scale(0.94);
     transform-origin: 80% 85%;
   }
-  .xh__link:active .xh__img .frame img {
+  .xh__link:active .xh__img .frame img,
+  .xh__link:active .xh__video {
     transform: scale(1.03);
   }
   .drw__item.open .chips li:active {

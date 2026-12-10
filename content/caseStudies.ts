@@ -12,7 +12,7 @@
  *  stay in one place. Covers are TEMPORARY stock photos (content/assets.ts).
  */
 
-import type { AssetKey } from "./assets";
+import type { AssetKey, VideoSpec } from "./assets";
 
 export type Figure = { asset: AssetKey; caption: string };
 
@@ -40,19 +40,21 @@ export type CaseStudy = {
   cover: Figure;
   /** Hand-written margin note beside the cover. */
   note: string;
+  /** Optional: shown in place of the cover image. */
+  video?: VideoSpec;
   blocks: Block[];
 };
 
 const TEMP = "Temporary stock photo. Replace with real work.";
 
 export const caseStudies: CaseStudy[] = [
-  /* ── 01 · Laracon India 2026 & 2027 ───────────────────────────────── */
+  /* ── 01 · Laracon India 2026 ───────────────────────────────── */
   {
     slug: "laracon",
     kicker: "Case file 01 · Laracon India · Event design",
     headline: { before: "One identity,", mark: "from the website to the stage" },
     headlineLineEm: 18.6,
-    dek: "I lead the complete visual identity for Laracon India 2026 and 2027, an international Laravel developer conference, across digital and on-ground touchpoints.",
+    dek: "I lead the complete visual identity for Laracon India 2026, an international Laravel developer conference, across digital and on-ground touchpoints.",
     cover: { asset: "laraconMain", caption: TEMP },
     note: "screen → badge → stage",
     blocks: [
@@ -98,6 +100,13 @@ export const caseStudies: CaseStudy[] = [
     dek: "A digital credentialing platform for India's public sector, designed at ViitorCloud from user flows to production-ready responsive UI.",
     cover: { asset: "credentialMain", caption: TEMP },
     note: "paperwork, made digital",
+    video: {
+      src: "/video/highgrove-case-16x9.mp4",
+      poster: "/video/highgrove-case-16x9-poster.webp",
+      width: 1280,
+      height: 720,
+      label: "Highgrove Beds intro: the logo, then the sign-in, dashboard, order and checkout screens of the ordering portal",
+    },
     blocks: [
       {
         type: "text",

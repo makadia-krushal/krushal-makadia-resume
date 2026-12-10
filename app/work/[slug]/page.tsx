@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { CaseVideo } from "@/components/site/CaseVideo";
 import { CollabCta } from "@/components/site/CollabCta";
 import { Contact } from "@/components/site/Sections";
 import { Img } from "@/components/site/Img";
@@ -178,10 +179,16 @@ export default async function WorkPage({ params }: Params) {
           ))}
         </dl>
 
-        <figure className="case__cover">
-          <Img asset={study.cover.asset} sizes="(max-width: 900px) 92vw, 1400px" priority />
-          <figcaption>{study.note}</figcaption>
-        </figure>
+        {study.video ? (
+          <figure className="case__cover case__cover--video">
+            <CaseVideo {...study.video} />
+          </figure>
+        ) : (
+          <figure className="case__cover">
+            <Img asset={study.cover.asset} sizes="(max-width: 900px) 92vw, 1400px" priority />
+            <figcaption>{study.note}</figcaption>
+          </figure>
+        )}
 
         <div className="case__story">
           {study.blocks.map((b, i) => {

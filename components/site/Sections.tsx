@@ -16,6 +16,7 @@ import { Drawers, FollowLink, SceneFrame } from "./Client";
 import { PxButton } from "./PxButton";
 import { Signoff } from "./Signoff";
 import { SocialIcon, type SocialIconName } from "./SocialIcon";
+import { CaseVideo } from "./CaseVideo";
 import { Img } from "./Img";
 import { PixelPortrait } from "./PixelPortrait";
 import { Km } from "./Km";
@@ -162,7 +163,7 @@ export function Work() {
           <div className="xh__media">
             <FollowLink href={"/work/" + p.id} className="xh__link" label={"Read the case file: " + p.workTitle}>
               <div className="xh__img">
-                <Img asset={p.images.main} sizes="(max-width: 1000px) 92vw, 62vw" />
+                {p.video ? <CaseVideo className="xh__video" {...p.video} /> : <Img asset={p.images.main} sizes="(max-width: 1000px) 92vw, 62vw" />}
               </div>
               <span className="xh__cursor" aria-hidden="true">
                 View

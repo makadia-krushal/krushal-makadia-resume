@@ -100,3 +100,6 @@ export const assets = {
 } satisfies Record<string, Asset>;
 
 export type AssetKey = keyof typeof assets;
+
+/** A muted, looping clip that stands in for a picture (see components/site/CaseVideo.tsx). */
+export type VideoSpec = { src: string; poster: string; width: number; height: number; label: string };

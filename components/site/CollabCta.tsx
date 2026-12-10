@@ -15,7 +15,7 @@ import "./CollabCta.css";
  * without shouting.
  *
  * Composition: a "Z" read. The label sits top left, the first line runs from
- * the left, the second (red, with a blinking pixel cursor) is set from the
+ * the left, the second (red) is set from the
  * right, and the note and the button close it underneath.
  *
  * Motion: each line is uncovered by a pixel veil when it scrolls in (see
@@ -37,7 +37,6 @@ export function CollabCta() {
           <span key={line} className={`collab__line collab__line--${i + 1} veil-line`} data-reveal style={{ "--d": i } as CSSProperties}>
             <span className="collab__text">
               {line}
-              {i === lines.length - 1 && <i className="collab__caret" aria-hidden="true" />}
             </span>
             <PixelVeil rows={9} seed={i} end={i === 1} />
           </span>

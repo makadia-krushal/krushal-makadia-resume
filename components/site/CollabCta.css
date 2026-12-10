@@ -62,21 +62,6 @@ main:not(.pg):not(.case) > .collab {
   text-align: right;
   color: var(--red);
 }
-/* An upright block cursor after the last full stop, still typing. */
-.collab__caret {
-  display: inline-block;
-  width: 0.09em;
-  height: 0.72em;
-  margin-left: 0.1em;
-  background: var(--red);
-  animation: collab-blink 1.1s steps(1, end) infinite;
-}
-@keyframes collab-blink {
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
 /* The pixel veil takes the panel's colour (not the page's), so it looks the
    same as before: the lines appear out of the panel. */
 .collab .veil i {
@@ -143,8 +128,7 @@ main:not(.pg):not(.case) > .collab {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .collab__dot,
-  .collab__caret {
+  .collab__dot {
     animation: none;
   }
 }
