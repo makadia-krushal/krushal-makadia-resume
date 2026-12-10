@@ -155,7 +155,7 @@
   color: var(--grey);
 }
 .lt-now {
-  color: var(--red);
+  color: var(--red-text);
 }
 @media (min-width: 600px) and (max-width: 999px) {
   /* Tablets: the direct lines in two columns under the form. */

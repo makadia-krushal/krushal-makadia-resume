@@ -469,7 +469,7 @@ export function ScrollFX() {
           best = off;
           active = i;
         }
-        el.style.setProperty("--op", String(Math.max(0.35, 1 - dist * 0.55).toFixed(2)));
+        el.style.setProperty("--op", String(Math.max(0.65, 1 - dist * 0.55).toFixed(2)));
       });
       // The sharp item turns red; the rest stay ink.
       focus.forEach((el, i) => el.classList.toggle("is-on", i === active && blurs[i] < 1.5));

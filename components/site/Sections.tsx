@@ -19,22 +19,10 @@ import { SocialIcon, type SocialIconName } from "./SocialIcon";
 import { Img } from "./Img";
 import { PixelPortrait } from "./PixelPortrait";
 import { Km } from "./Km";
+import { Face } from "./Face";
 import { SCENES } from "./Scenes";
 
 const pad = (n: number) => String(n).padStart(2, "0");
-
-/**
- * The animated 😂 (Google Noto emoji, supplied code). The pop-in and bob are in
- * app/globals.css (.face) and start when the phrase reaches the middle of the screen.
- */
-function Face() {
-  return (
-    <picture className="face">
-      <source srcSet="https://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.webp" type="image/webp" />
-      <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f602/512.gif" alt="😂" width="32" height="32" />
-    </picture>
-  );
-}
 
 /**
  * Splits a word into letters so each can rise into place in turn (a masked,

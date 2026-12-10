@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   turbopack: { root: process.cwd() },
   // Hide the floating "N" dev-tools badge in `next dev` (never shown in production).
   devIndicators: false,
+  // Inline the (small) stylesheet into the HTML, so no CSS file blocks the first paint.
+  experimental: { inlineCss: true },
   images: {
     // Temporary imagery is served from Unsplash. Remove this host once
     // every entry in content/assets.ts points at a local /public file.

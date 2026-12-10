@@ -8,6 +8,8 @@
   --ink: #1c1b1a;
   --red: #e33529;
   --red-deep: #e33529;
+  /* The same red, a shade deeper, for small text (4.5:1 on the cream). */
+  --red-text: #c82a20;
   --cherub: #f4ced3;
   --sail: #afd8fb;
   --grey: #6b6862;
@@ -399,6 +401,13 @@ a {
 .fx [data-reveal].in {
   opacity: 1;
   transform: none;
+}
+
+/* The note under the hero only slides up (no fade), so its red is always at full strength. */
+.fx .note .hand[data-reveal] {
+  opacity: 1;
+  transition: transform 1s var(--ease);
+  transition-delay: calc(var(--d, 0) * 90ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1979,14 +1988,14 @@ a {
   color: var(--grey);
 }
 .xh__meta span:first-child {
-  color: var(--red);
+  color: var(--red-text);
 }
 .xh__label {
   margin: 0 0 8px;
   font: 400 11px/1 var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 .xh__text {
   margin: 0 0 26px;
@@ -2113,7 +2122,7 @@ a {
   font: 400 12px/1.4 var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--red);
+  color: var(--red-text);
 }
 .row__role {
   font-family: var(--display);
@@ -2195,7 +2204,7 @@ a {
   display: block;
   margin-bottom: 12px;
   font: 400 12px/1 var(--mono);
-  color: var(--red);
+  color: var(--red-text);
 }
 .faq__q {
   margin: 0 0 14px;
@@ -2625,7 +2634,7 @@ a {
 }
 .drw__no {
   font: 400 12px/1 var(--mono);
-  color: var(--red);
+  color: var(--red-text);
 }
 .drw__name {
   font-family: var(--display);
@@ -2867,7 +2876,7 @@ a {
   color: var(--red);
 }
 .fnav small {
-  color: var(--red);
+  color: var(--red-text);
   margin-left: 10px;
   font: 400 11px var(--mono);
 }
@@ -3161,7 +3170,7 @@ a {
   font: 400 11px/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 .facts dd {
   margin: 8px 0 0;
@@ -3219,7 +3228,7 @@ a {
 .blk__no {
   font: 400 12px/1 var(--mono);
   letter-spacing: 0.08em;
-  color: var(--red);
+  color: var(--red-text);
 }
 .case .blk h2 {
   margin: 0;
@@ -3284,7 +3293,7 @@ a {
   font: 400 12px/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 /* Notes still to fill in, and the live link. */
@@ -3318,7 +3327,7 @@ a {
   text-decoration: none;
 }
 .case__next-label {
-  color: var(--red);
+  color: var(--red-text);
   letter-spacing: 0.08em;
 }
 .case__next .display {
@@ -3429,6 +3438,10 @@ a {
   text-transform: uppercase;
   padding: 3px 6px;
   z-index: 3;
+}
+/* The words are drawn here, not in the HTML, so they are not part of the link's text. */
+.frame .temp::before {
+  content: "temp image";
 }
 
 /* ── Pixel cursor ─────────────────────────────────────────────────────────────
@@ -3838,7 +3851,7 @@ button.pxb:disabled:active {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--red);
+  color: var(--red-text);
 }
 .menu ol li a.is-current small::before {
   content: "";
@@ -3877,7 +3890,7 @@ button.pxb:disabled:active {
 }
 .chap b {
   font-weight: 400;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 /* ── Pixel veil (components/site/PixelVeil.tsx) ──────────────────────────────

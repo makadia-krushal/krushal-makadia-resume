@@ -11,7 +11,7 @@ export function Img({ asset, sizes, priority }: { asset: AssetKey; sizes: string
   return (
     <div className="frame">
       <Image src={a.src} alt={a.alt} width={a.width} height={a.height} sizes={sizes} priority={priority} />
-      {a.temp && SHOW_TEMP_BADGES && <span className="temp">temp image</span>}
+      {a.temp && SHOW_TEMP_BADGES && <span className="temp" aria-hidden="true" />}
     </div>
   );
 }

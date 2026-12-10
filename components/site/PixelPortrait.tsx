@@ -174,7 +174,9 @@ export function PixelPortrait({
   return (
     <div ref={wrap} className={className}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={sketch} alt={alt} width={width} height={height} />
+      {/* The portrait is the largest thing on the first screen: fetch it first. */}
+      <link rel="preload" as="image" href={sketch} type="image/webp" fetchPriority="high" />
+      <img src={sketch} alt={alt} width={width} height={height} fetchPriority="high" decoding="async" />
       <canvas ref={canvas} aria-hidden="true" />
     </div>
   );

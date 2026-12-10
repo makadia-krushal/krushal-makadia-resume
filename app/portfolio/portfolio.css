@@ -89,7 +89,7 @@
   text-transform: uppercase;
   font-size: var(--h8);
   line-height: 1;
-  color: var(--red);
+  color: var(--red-text);
   transition: transform 0.4s var(--ease);
 }
 .pfi__dots {
@@ -271,7 +271,7 @@
   color: var(--grey);
 }
 .ex__meta span:first-child {
-  color: var(--red);
+  color: var(--red-text);
 }
 .ex__name {
   font-size: clamp(42px, 5vw, 84px);
@@ -293,7 +293,7 @@
   font: 400 11px/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 .ex__copy dd {
   margin: 8px 0 0;
@@ -484,7 +484,7 @@
   font: 400 11px/1 var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 .ps__name {
   font-size: var(--h5);

@@ -4,7 +4,8 @@
  */
 export function Km({ size }: { size?: number }) {
   return (
-    <a className="km" href="/" aria-label="Krushal Makadia, home" style={size ? { fontSize: size } : undefined}>
+    <a className="km" href="/" style={size ? { fontSize: size } : undefined}>
+      <span className="sr-only">Krushal Makadia, home</span>
       <span className="km__l" aria-hidden="true">K</span>
       <span className="km__r" aria-hidden="true">
         <span>rushal</span>

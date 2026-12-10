@@ -51,8 +51,8 @@ export const assets = {
   portrait: {
     src: "/images/krushal-makadia.webp",
     alt: "Illustrated portrait of Krushal standing with his hands in his pockets in front of a large Adobe event sign, wearing a black T-shirt, jeans and a conference lanyard.",
-    width: 1333,
-    height: 2000,
+    width: 900,
+    height: 1350,
     temp: false,
   },
   // Krushal-Makadia-Sketch: the line drawing, shown by default; it fades to the
@@ -60,8 +60,8 @@ export const assets = {
   portraitSketch: {
     src: "/images/krushal-makadia-sketch.webp",
     alt: "Black-and-white line drawing of Krushal standing with his hands in his pockets in front of a large Adobe event sign.",
-    width: 1333,
-    height: 2000,
+    width: 900,
+    height: 1350,
     temp: false,
   },
 
