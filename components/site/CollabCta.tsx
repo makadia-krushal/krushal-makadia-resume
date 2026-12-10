@@ -10,9 +10,10 @@ import "./CollabCta.css";
  * Portfolio and case study pages, just above the footer (not the Contact
  * page, where the form already is). Copy: content/contact.ts → collab.
  *
- * Look: a quiet panel, a shade darker than the page, with a hairline border
- * and a short red rule on its top edge, so it reads as the place to act
- * without shouting.
+ * Look: an ink panel with cream type and a short red rule on its top edge:
+ * the one dark moment before the footer, so it reads as the place to act.
+ * The main button is solid (cream, deep red on hover); the email beside it
+ * is an outlined button.
  *
  * Composition: a "Z" read. The label sits top left, the first line runs from
  * the left, the second (red) is set from the
@@ -47,7 +48,7 @@ export function CollabCta() {
         <div className="collab__act">
           <OpenContactButton>{button}</OpenContactButton>
           <a className="collab__mail" href={`mailto:${profile.email}`}>
-            or write to {profile.email}
+            Write to {profile.email}
           </a>
         </div>
       </div>
