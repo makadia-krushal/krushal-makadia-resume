@@ -558,8 +558,9 @@ a {
 .head::before {
   content: "";
   position: absolute;
-  inset: 0 0 -14px;
-  background: linear-gradient(var(--spring) 60%, transparent);
+  inset: 0;
+  background: var(--spring); /* solid, with a faint hairline below */
+  border-bottom: 1px solid rgba(28, 27, 26, 0.12);
   z-index: -1;
   pointer-events: none;
 }

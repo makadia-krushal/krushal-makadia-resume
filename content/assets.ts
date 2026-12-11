@@ -75,10 +75,26 @@ export const assets = {
 
   // ── Selected work · one pair or trio per project ────────────────────
   // Replace each with real screens or event photography when ready.
+  // Laracon India 2026: the event website on a desktop monitor (homepage showcase)
+  laraconShowcase: {
+    src: "/images/laracon/showcase.webp",
+    alt: "The Laracon India 2026 website on a desktop monitor, under the LARACON.IN wordmark: the hero reads Laracon India 2026, 31 January to 1 February 2026, Ahmedabad, beside an orange stamp illustration of a decorated elephant.",
+    width: 2000,
+    height: 1344,
+    temp: false,
+  },
   laraconMain: temp("1540575467063-178a50c2df87", "Laracon India stage and event visuals", 1600, 1000),
   laraconDetail: temp("1505373877841-8d25f7d46678", "Laracon India on-ground collateral", 900, 675),
   laraconExtra: temp("1521737604893-d14cc237f11d", "Laracon India community moments", 900, 675),
 
+  // Highgrove Beds: the ordering portal on a tablet (same file as the case study hero)
+  highgroveMain: {
+    src: "/images/highgrove/hero.webp",
+    alt: "The Highgrove Beds ordering portal on a tablet held in both hands, under the Highgrove logo: the Add New Order screen with photo tiles for Mattress, Base, HeadBoard and Full Set.",
+    width: 2000,
+    height: 1125,
+    temp: false,
+  },
   credentialMain: temp("1450101499163-c8848c66ca85", "the public-sector credentialing platform screens", 1600, 1000),
   credentialDetail: temp("1551836022-d5d88e9218df", "a credentialing flow detail", 900, 675),
 

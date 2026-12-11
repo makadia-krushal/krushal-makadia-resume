@@ -297,7 +297,7 @@ export const projects: Project[] = [
       { value: 1, suffix: " owner", label: "of the identity, end to end" },
     ],
     outcomeNote: "To add: attendance, speaker count or press once the edition you want to show is public.",
-    images: { main: "laraconMain", detail: "laraconDetail", extra: "laraconExtra" },
+    images: { main: "laraconShowcase", detail: "laraconDetail", extra: "laraconExtra" },
     motif: "film",
     annotation: "one identity, screen to stage",
     blurb: {
@@ -326,14 +326,7 @@ export const projects: Project[] = [
     process: ["Information architecture", "User flows", "High-fidelity interfaces"],
     outcomes: [{ value: 700000, suffix: "+ products", label: "managed from one dashboard" }],
     outcomeNote: "To add: launch results, once you can share them.",
-    images: { main: "credentialMain", detail: "credentialDetail" },
-    video: {
-      src: "/video/highgrove-showcase-1030x690.mp4",
-      poster: "/video/highgrove-showcase-1030x690-poster.webp",
-      width: 1030,
-      height: 690,
-      label: "Highgrove Beds intro: the logo, then the sign-in, dashboard, order and checkout screens of the ordering portal",
-    },
+    images: { main: "highgroveMain", detail: "credentialDetail" },
     motif: "forms",
     annotation: "700,000+ products, made simple",
     blurb: {

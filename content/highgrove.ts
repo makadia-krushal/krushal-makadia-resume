@@ -17,6 +17,11 @@ const shot = (name: string, alt: string, height: number): Shot => ({
 });
 
 export const screens = {
+  tiles: shot(
+    "tiles",
+    "Highgrove ordering, step one: four large photo tiles for Mattress, Base, Headboard and Full Set under a progress bar, beside the dark sidebar.",
+    1389,
+  ),
   configurator: shot(
     "configurator",
     "Highgrove full set configurator: the bed photo on the left, product details at the top and every option on the right as labelled groups: size, springs, headboard height and size, headboard, split headboard and feet.",
@@ -26,6 +31,11 @@ export const screens = {
     "place1",
     "Highgrove Place Order screen: customer details and delivery dates, a line-item table with product code, quantity, discount and unit prices, then sub-total, VAT and total above Add More and Place Order.",
     1389,
+  ),
+  list: shot(
+    "fullsetlist",
+    "Highgrove Full Set product list: one table with search, status filters, bulk actions and pagination, each row showing a product's code, name and status.",
+    1410,
   ),
 };
 
@@ -43,12 +53,13 @@ export const highgrove = {
       ["Timeline", "2022 – 2024"],
       ["Platform", "Web dashboard, desktop"],
     ] as [string, string][],
-    video: {
-      src: "/video/highgrove-case-16x9.mp4",
-      poster: "/video/highgrove-case-16x9-poster.webp",
-      width: 1280,
-      height: 720,
-      label: "Highgrove Beds intro: the logo, then the sign-in, dashboard, ordering and checkout screens of the portal.",
+    image: {
+      src: "/images/highgrove/hero.webp",
+      alt: "The Highgrove Beds ordering portal on a tablet held in both hands, under the Highgrove logo: the Add New Order screen with photo tiles for Mattress, Base, HeadBoard and Full Set beside the dark sidebar.",
+      width: 2000,
+      height: 1125,
+      where: "Orders · Add new order",
+      caption: "The ordering portal, step one: pick a product",
     },
   },
 
@@ -83,11 +94,11 @@ export const highgrove = {
     configure: "Configure: every option for the product on one screen, beside its photo.",
     review: "Review: each line with its code, discount and prices, then sub-total, VAT and total.",
     decisions: [
-      { title: "Start from what people buy", body: "Ordering opens with four photo tiles, mattress, base, headboard and full set, because the team thinks in products, not codes." },
-      { title: "All options in one view", body: "Choices sit in labelled groups beside the photo. Nothing hides in a dropdown, so a wrong combination stands out." },
-      { title: "Check before you commit", body: "The review shows every line and the totals. Add More and Place Order sit apart, so placing an order is always deliberate." },
-      { title: "One table that scales", body: "Products, variations and prices share one pattern: search, status, bulk actions, pages. New lines add rows, not screens." },
-    ],
+      { shot: "tiles", where: "Orders · New order", title: "Start from what people buy", body: "Ordering opens with four photo tiles, mattress, base, headboard and full set, because the team thinks in products, not codes." },
+      { shot: "configurator", where: "Orders · Configure full set", title: "All options in one view", body: "Choices sit in labelled groups beside the photo. Nothing hides in a dropdown, so a wrong combination stands out." },
+      { shot: "review", where: "Orders · Place order", title: "Check before you commit", body: "The review shows every line and the totals. Add More and Place Order sit apart, so placing an order is always deliberate." },
+      { shot: "list", where: "Products · Full sets", title: "One table that scales", body: "Products, variations and prices share one pattern: search, status, bulk actions, pages. New lines add rows, not screens." },
+    ] as { shot: keyof typeof screens; where: string; title: string; body: string }[],
   },
 
   outcome: {

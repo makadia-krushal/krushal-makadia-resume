@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { ACHIEVEMENTS, LEVELS, notFound, type AchId } from "@/content/notFound";
 import { Engine, type Hud, type Phase, type PowerKind, type Sound } from "./artboard/engine";
+import { Music } from "./artboard/music";
 import { PxButton } from "./PxButton";
 import "./EscapeArtboard.css";
 
@@ -22,6 +23,7 @@ import "./EscapeArtboard.css";
 const KEY_BEST = "ea:best";
 const KEY_ACH = "ea:achievements";
 const KEY_SOUND = "ea:sound";
+const KEY_MUSIC = "ea:music";
 
 const POWER_NAME: Record<PowerKind, string> = { shield: "Shield", double: "2× points", slow: "Slow-mo" };
 
@@ -82,12 +84,16 @@ const store = {
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
-function PixelIcon({ name }: { name: "pause" | "play" | "sound" | "mute" }) {
+function PixelIcon({ name }: { name: "pause" | "play" | "sound" | "mute" | "music" | "musicOff" }) {
   const shapes = {
     pause: "M1 1h2v5h-2z M4 1h2v5h-2z",
     play: "M1 0h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1z",
     sound: "M0 2h2v3h-2z M2 1h1v5h-1z M3 0h1v7h-1z M5 2h1v3h-1z",
     mute: "M0 2h2v3h-2z M2 1h1v5h-1z M3 0h1v7h-1z M5 2h1v1h-1z M6 3h1v1h-1z M5 4h1v1h-1z",
+    // a note: stem, flag and head
+    music: "M3 0h1v5h-1z M4 0h2v1h-2z M5 1h1v1h-1z M1 4h2v3h-2z M3 5h1v1h-1z",
+    // the note, smaller, with a cross beside it
+    musicOff: "M2 0h1v5h-1z M3 0h1v1h-1z M0 4h2v3h-2z M2 5h1v1h-1z M5 3h1v1h-1z M4 2h1v1h-1z M6 2h1v1h-1z M4 4h1v1h-1z M6 4h1v1h-1z",
   };
   return (
     <svg viewBox="0 0 7 7" width="14" height="14" shapeRendering="crispEdges" aria-hidden="true">
@@ -118,6 +124,10 @@ export function EscapeArtboard() {
   const [soundOn, setSoundOn] = useState(false);
   const soundRef = useRef(false);
   const audioRef = useRef<AudioContext | null>(null);
+  // background music: on by default, starts with a run (a click, so browsers allow it)
+  const [musicOn, setMusicOn] = useState(true);
+  const musicOnRef = useRef(true);
+  const musicRef = useRef<Music | null>(null);
   const [unlocked, setUnlocked] = useState<AchId[]>([]);
   const unlockedRef = useRef<Set<AchId>>(new Set());
   const [toast, setToast] = useState<{ id: AchId; key: number } | null>(null);
@@ -162,6 +172,35 @@ export function EscapeArtboard() {
     }
   };
 
+  /** The shared AudioContext and the music player, created on a click. */
+  const ensureAudio = useCallback(() => {
+    try {
+      audioRef.current ??= new AudioContext();
+      void audioRef.current.resume();
+      musicRef.current ??= new Music(audioRef.current);
+    } catch {
+      /* no Web Audio: stay silent */
+    }
+  }, []);
+
+  const toggleMusic = () => {
+    const next = !musicOnRef.current;
+    musicOnRef.current = next;
+    setMusicOn(next);
+    store.set(KEY_MUSIC, next ? "on" : "off");
+    if (next) ensureAudio();
+  };
+
+  // The music follows the run: plays while running, pauses with it, fades out
+  // when the run ends.
+  useEffect(() => {
+    const music = musicRef.current;
+    if (!music) return;
+    if (phase === "running" && musicOn) music.play();
+    else if (phase === "paused" || (phase === "running" && !musicOn)) music.pause();
+    else music.stop(phase === "over" ? 1.8 : 0.6);
+  }, [phase, musicOn]);
+
   /* ── Achievement toasts, one at a time ── */
   const showNextToast = useCallback(() => {
     const id = toastQueue.current.shift();
@@ -200,6 +239,10 @@ export function EscapeArtboard() {
       }
     } catch {
       /* ignore a damaged entry */
+    }
+    if (store.get(KEY_MUSIC) === "off") {
+      musicOnRef.current = false;
+      setMusicOn(false);
     }
     if (store.get(KEY_SOUND) === "on") {
       soundRef.current = true; // the AudioContext waits for the first click
@@ -310,8 +353,13 @@ export function EscapeArtboard() {
       window.removeEventListener("blur", away);
       engine.destroy();
       engineRef.current = null;
-      void audioRef.current?.close();
+      // leaving the page: fade the music out, then close the audio
+      const ctx = audioRef.current;
+      musicRef.current?.stop(0.5);
+      musicRef.current?.dispose();
+      musicRef.current = null;
       audioRef.current = null;
+      if (ctx) window.setTimeout(() => void ctx.close(), 600);
     };
   }, [play, showNextToast]);
 
@@ -320,13 +368,14 @@ export function EscapeArtboard() {
     const engine = engineRef.current;
     if (!engine) return;
     hudCache.current = { score: -1, pixels: -1, level: -1, speed: "", power: "" };
+    if (musicOnRef.current) ensureAudio();
     setResult(null);
     setBanner(null);
     engine.start();
     setPhase("running");
     setAnnounce(`Level 01: ${LEVELS[0].name}. Go.`);
     stageRef.current?.focus({ preventScroll: true });
-  }, []);
+  }, [ensureAudio]);
 
   const pause = useCallback(() => {
     engineRef.current?.pause();
@@ -498,6 +547,9 @@ export function EscapeArtboard() {
               aria-label={phase === "paused" ? "Resume" : "Pause"}
             >
               <PixelIcon name={phase === "paused" ? "play" : "pause"} />
+            </button>
+            <button type="button" className="ea__tool" onClick={toggleMusic} aria-pressed={musicOn} aria-label="Music">
+              <PixelIcon name={musicOn ? "music" : "musicOff"} />
             </button>
             <button type="button" className="ea__tool" onClick={toggleSound} aria-pressed={soundOn} aria-label="Sound effects">
               <PixelIcon name={soundOn ? "sound" : "mute"} />
