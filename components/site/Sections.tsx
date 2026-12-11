@@ -148,8 +148,8 @@ const PLATE = ["xh--v1", "xh--v2", "xh--v3", "xh--v4", "xh--v5"];
 
 /**
  * The work section, set as a small exhibition: each project is a plate with
- * its image (shown whole, never cropped), a large title that overlaps the
- * picture's edge, and a wall-label caption. The picture is unmasked as it
+ * its image (shown whole, never cropped) and a wall-label caption headed by
+ * the project name. The picture is unmasked as it
  * scrolls in; a "view" cue follows the pointer over it.
  */
 export function Work() {
@@ -169,11 +169,11 @@ export function Work() {
                 View
               </span>
             </FollowLink>
+          </div>
+          <div className="xh__cap">
             <h3 className="xh__name display">
               <Letters text={p.workTitle} from={0} />
             </h3>
-          </div>
-          <div className="xh__cap">
             <p className="xh__meta">
               <span>No. {pad(i + 1)}</span>
               <span>{p.workSector ?? p.sector}</span>

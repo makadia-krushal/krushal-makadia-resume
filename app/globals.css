@@ -1990,14 +1990,11 @@ a {
 }
 
 /* The title overlaps the picture's edge; its letters rise in once the plate is seen. */
+/* The project name heads its caption: medium display type, red. */
 .xh__name {
-  position: absolute;
-  z-index: 3;
-  margin: 0;
-  max-width: 8.6em;
-  font-size: var(--heading);
-  line-height: 0.9;
-  pointer-events: none;
+  margin: 0 0 18px;
+  font-size: clamp(30px, 2.6vw, 40px);
+  line-height: 0.95;
 }
 .fx .xh__name .lt__c {
   animation: none;
@@ -2049,49 +2046,27 @@ a {
   --m: 1 / 9;
   --c: 9 / 13;
 }
-.xh--v1 .xh__name {
-  left: -2vw;
-  bottom: -0.42em;
-}
 .xh--v2 {
   --m: 5 / 12;
   --c: 1 / 5;
   --cj: end;
   padding-top: clamp(100px, 14vw, 205px);
 }
-.xh--v2 .xh__name {
-  right: -2vw;
-  bottom: calc(100% - 0.5em);
-  text-align: right;
-}
 .xh--v3 {
   --m: 2 / 9;
   --c: 9 / 13;
   --ca: end;
-}
-.xh--v3 .xh__name {
-  right: -3vw;
-  bottom: -0.42em;
-  text-align: right;
 }
 .xh--v4 {
   --m: 1 / 7;
   --c: 8 / 12;
   padding-top: clamp(100px, 14vw, 205px);
 }
-.xh--v4 .xh__name {
-  left: 5vw;
-  bottom: calc(100% - 0.5em);
-}
 .xh--v5 {
   --m: 4 / 12;
   --c: 1 / 4;
   --cj: end;
   --ca: start;
-}
-.xh--v5 .xh__name {
-  left: -4vw;
-  bottom: -0.42em;
 }
 /* When the last project's name hangs below the project (it sits 0.42em under
    its picture on desktop), make room for exactly that much, so the gap to the
@@ -2105,17 +2080,6 @@ a {
     display: block;
     margin-bottom: 90px;
     padding-top: 0;
-  }
-  .xh .xh__name {
-    position: relative;
-    left: auto;
-    right: auto;
-    top: auto;
-    bottom: auto;
-    margin: -0.5em 0 0;
-    max-width: 9em;
-    font-size: var(--heading);
-    text-align: left;
   }
   .xh .xh__cap {
     max-width: 520px;
