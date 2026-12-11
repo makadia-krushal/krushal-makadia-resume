@@ -277,7 +277,7 @@ export const projects: Project[] = [
     name: "Laracon India 2026",
     workTitle: "Laracon India 2026",
     client: "Laracon India",
-    sector: "Conference · Event design",
+    sector: "International Conference · Event design",
     platform: "Website, print & on-ground collateral",
     status: "In progress",
     role: "Creative Lead: Design & Visual Identity",
