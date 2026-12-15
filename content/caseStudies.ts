@@ -111,7 +111,7 @@ export const caseStudies: CaseStudy[] = [
     name: "Highgrove Beds",
     metaTitle: "Highgrove Beds Dashboard Case Study · Krushal Makadia",
     metaDescription:
-      "How I designed an ordering and product-management dashboard for Highgrove Beds, a UK bed maker with 700,000+ products: structure, flows and interface, at Syndell Technologies.",
+      "How I designed an ordering and product-management dashboard for Highgrove Beds, a UK bed maker with 700,000+ products, at Syndell Technologies.",
     kicker: "Case file 02 · Enterprise ordering dashboard",
     headline: { before: "Highgrove Beds", mark: "ordering, made simple" },
     dek: "An ordering and product-management dashboard for Highgrove Beds, a UK bed maker with a catalogue of more than 700,000 products, designed at Syndell Technologies.",

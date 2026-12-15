@@ -28,7 +28,8 @@ export const siteGraph = {
       address: { "@type": "PostalAddress", addressLocality: "Ahmedabad", addressCountry: "IN" },
       worksFor: { "@type": "Organization", name: profile.company },
       knowsAbout: ["UI/UX design", "Product design", "Visual design", "Graphic design", "Event design"],
-      sameAs: [profile.links.linkedin, profile.links.dribbble, profile.links.behance, profile.links.instagram, profile.links.portfolio],
+      // Dribbble is left out while that profile is not public (it returns 404, which weakens the profile links for search engines).
+      sameAs: [profile.links.linkedin, profile.links.behance, profile.links.instagram, profile.links.portfolio],
     },
     {
       "@type": "WebSite",
