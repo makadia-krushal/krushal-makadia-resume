@@ -30,7 +30,7 @@ export type Asset = {
 };
 
 /** Toggle the small "temp image" tags rendered on placeholder images. */
-export const SHOW_TEMP_BADGES = true;
+export const SHOW_TEMP_BADGES = false;
 
 const unsplash = (id: string, w = 1600) =>
   `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
