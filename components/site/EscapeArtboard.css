@@ -575,3 +575,21 @@
     font-size: var(--btn-fs-s);
   }
 }
+/* Phones: the square tool buttons are 40 x 40, like every other button. (Their
+   notched clip-path also clips taps, so the touch area is the 40px square.) */
+@media (max-width: 599px) {
+  .ea__tool {
+    width: 40px;
+    height: 40px;
+  }
+  /* The pad buttons: 40px drawn, with an invisible strip that makes the touch
+     area 44px tall (3.5px past the 37px inside the 1.5px border). */
+  .ea__padbtn {
+    position: relative;
+  }
+  .ea__padbtn::after {
+    content: "";
+    position: absolute;
+    inset: -3.5px 0;
+  }
+}

@@ -97,6 +97,20 @@
   }
 }
 
+/* Phones (599px and narrower): every button is drawn 40px tall (square icon
+   buttons 40 x 40). Type, padding and icons keep the tablet set above, so only
+   the height changes. Hit areas built from these tokens (.pxb::after, the
+   contact form's chips and copy button) still reach the 44px --btn-hit, 2px
+   past the top and bottom, which stays inside the 8 to 12px gaps between
+   neighbouring buttons. */
+@media (max-width: 599px) {
+  :root {
+    --btn-h-s: 40px;
+    --btn-h-m: 40px;
+    --btn-h-l: 40px;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -742,6 +756,15 @@ a {
   .pxbtn {
     --px: 6px;
     --nudge: 1px;
+    /* A 40 x 40 button around the same 24px glyph. The -8px margin cancels
+       the extra size, so the glyph and the header layout stay exactly put. */
+    width: 40px;
+    height: 40px;
+    margin: -8px;
+  }
+  /* The 48px hit square, now measured from the 40px button. */
+  .pxbtn::after {
+    inset: -4px;
   }
 }
 .pxbtn__px {
