@@ -20,6 +20,42 @@ export const projectTypes = [
 ] as const;
 
 /** A courtesy limit per browser (the server limits too): sends in a window. */
+/**
+ * The optional attachment. The browser checks the kind and size before sending.
+ * 4 MB is a conservative limit for one file in a form post.
+ */
+export const attachment = {
+  maxBytes: 4 * 1024 * 1024,
+  // Extension → MIME types browsers report for it (some report none, e.g. for .zip).
+  types: {
+    pdf: ["application/pdf"],
+    jpg: ["image/jpeg"],
+    jpeg: ["image/jpeg"],
+    png: ["image/png"],
+    webp: ["image/webp"],
+    docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+    pptx: ["application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+    zip: ["application/zip", "application/x-zip-compressed", "application/x-zip", "multipart/x-zip"],
+  } as Record<string, string[]>,
+  accept: ".pdf,.jpg,.jpeg,.png,.webp,.docx,.pptx,.zip",
+  kinds: "PDF, JPG, PNG, WEBP, DOCX, PPTX or ZIP",
+};
+
+/** The file's extension, lower case, or "" when it has none. */
+export const extOf = (name: string) => {
+  const m = /\.([a-z0-9]+)$/i.exec(name);
+  return m ? m[1].toLowerCase() : "";
+};
+
+/** Why a file can't be attached, or null when it can. */
+export function attachmentProblem(file: { name: string; size: number; type: string }): string | null {
+  const allowed = attachment.types[extOf(file.name)];
+  if (!allowed || (file.type && !allowed.includes(file.type))) return `Only ${attachment.kinds} files, please.`;
+  if (file.size === 0) return "That file looks empty.";
+  if (file.size > attachment.maxBytes) return "That file is over 4 MB. Try a smaller one.";
+  return null;
+}
+
 export const sendLimit = { perWindow: 3, windowMs: 10 * 60 * 1000 };
 
 /**
@@ -62,11 +98,12 @@ export const contact = {
     email: { before: "and you can reach me at", placeholder: "email address" },
     type: { before: "I’m thinking about" },
     idea: { before: "Here’s the idea:", placeholder: "Tell me about your idea: what it is, who it’s for, and anything you already know." },
-    /* Optional: a link to files or a brief (Drive, Figma, WeTransfer…). */
+    /* Optional: one attached file. */
     files: {
-      before: "A link to files or a brief to look at?",
       optional: "optional",
-      placeholder: "Google Drive, Dropbox, Figma, WeTransfer…",
+      attach: "Attach a file",
+      replace: "Replace",
+      remove: "Remove file",
     },
     send: "send it over",
     sending: "sending",

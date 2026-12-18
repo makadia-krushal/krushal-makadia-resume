@@ -3115,7 +3115,7 @@ a {
    One system for all five case files (app/work/[slug]/page.tsx).
 
    Spacing steps, each scaling with the screen:
-     --c1  inside a group        (kicker → title, label → value)
+     --c1  inside a group        (label → value)
      --c2  between related items (list to note)
      --c3  between parts of the opening (intro → facts → cover)
      --c4  between chapters      (cover → story → next)
@@ -3133,13 +3133,8 @@ a {
 }
 
 /* Opening */
-.case__kicker {
-  margin: var(--c2) 0 0;
-  color: var(--grey);
-  letter-spacing: 0.08em;
-}
 .case h1 {
-  margin: var(--c1) 0 0;
+  margin: calc(var(--c2) + var(--c1)) 0 0;
   /* Case study headline: up to 1600px wide (the page gutters still apply). */
   max-width: 1600px;
   font-size: var(--heading);
@@ -3375,23 +3370,6 @@ a {
 }
 
 /* Notes still to fill in, and the live link. */
-.case__todo {
-  margin: 12px 0 0;
-}
-.case .blk + .case__todo {
-  margin-top: var(--c3);
-}
-.todo {
-  display: inline-block;
-  background: #f7d84a;
-  padding: 10px 14px;
-  font: 400 12px/1.5 var(--mono);
-  text-transform: uppercase;
-  transform: rotate(-0.8deg);
-}
-.todo b {
-  font-weight: 500;
-}
 .case__live {
   margin: var(--c3) 0 0;
 }
@@ -3465,9 +3443,6 @@ a {
   }
   .case__back {
     animation-delay: 0.05s;
-  }
-  .case__kicker {
-    animation-delay: 0.12s;
   }
   .case h1 {
     animation-delay: 0.2s;

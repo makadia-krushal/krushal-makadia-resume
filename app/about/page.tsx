@@ -149,11 +149,6 @@ export default function AboutPage() {
             </p>
           </div>
           <PhotoBoard photos={offClock.photos} notes={offClock.notes} stickers={offClock.stickers} hint={offClock.hint} reset={offClock.reset} />
-          <p className="ab__life-todo">
-            <span className="todo">
-              <b>To add:</b> {offClock.todo}
-            </span>
-          </p>
         </section>
 
         <CollabCta />

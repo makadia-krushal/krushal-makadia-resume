@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/site/JsonLd";
-import { caseStudies } from "@/content/caseStudies";
+import { projects } from "@/content/profile";
 import { breadcrumbs, webPage } from "@/content/schema";
 import { site as siteInfo } from "@/content/site";
 import type { CSSProperties } from "react";
@@ -126,7 +126,7 @@ export default function PortfolioPage() {
         data={webPage("CollectionPage", "/portfolio", portfolio.meta.title, portfolio.meta.description, {
           mainEntity: {
             "@type": "ItemList",
-            itemListElement: caseStudies.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: `${siteInfo.url}/work/${c.slug}` })),
+            itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${siteInfo.url}/work/${p.slug}` })),
           },
         })}
       />

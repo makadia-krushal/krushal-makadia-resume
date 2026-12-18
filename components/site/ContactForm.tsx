@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { contact, projectTypes, sendLimit } from "@/content/contact";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { attachment, attachmentProblem, contact, projectTypes, sendLimit } from "@/content/contact";
 import "./ContactForm.css";
 import { profile } from "@/content/profile";
 import { PxButton } from "./PxButton";
@@ -17,7 +17,11 @@ import { SocialIcon } from "./SocialIcon";
  * leave them and again on send; errors sit right under the line they belong
  * to and are announced.
  *
- * A link to files (Drive, Figma…) can be shared as well.
+ * Files (optional): the paperclip and its words are the label of a real file
+ * input, so a click opens the device's own file picker (Explorer, Finder, or
+ * the phone's file and photo chooser). One file, checked at once (kind and
+ * size, content/contact.ts); the chosen file shows as a tag with its size, a
+ * "replace" and a ×.
  *
  * Sending posts straight to Web3Forms from the browser (it blocks
  * server-side calls on the free plan), which emails it to Krushal with the
@@ -36,8 +40,8 @@ import { SocialIcon } from "./SocialIcon";
  * CopyEmail: the address with a copy button. LocalTime: the time in Ahmedabad.
  */
 
-type Field = "name" | "email" | "type" | "idea" | "files";
-type TextField = Field;
+type Field = "name" | "email" | "type" | "idea" | "file";
+type TextField = Exclude<Field, "file">;
 type Errors = Partial<Record<Field, string>>;
 type Values = Record<TextField, string>;
 type Status = "idle" | "sending" | "sent";
@@ -45,26 +49,16 @@ type ErrorKey = keyof typeof contact.form.errors;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_IDEA = 3000;
-const ORDER: Field[] = ["name", "email", "type", "idea", "files"];
-const MAX_LINK = 500;
-const EMPTY: Values = { name: "", email: "", type: "", idea: "", files: "" };
+const ORDER: Field[] = ["name", "email", "type", "idea", "file"];
+const EMPTY: Values = { name: "", email: "", type: "", idea: "" };
 
-/**
- * The optional link to files: blank, or a web address. "drive.google.com/…"
- * without https:// is accepted (https:// is added). Returns the address to
- * send, "" for none, or null if it isn't a usable link.
- */
-function fileLink(raw: string): string | null {
-  const s = raw.trim();
-  if (!s) return "";
-  if (s.length > MAX_LINK) return null;
-  try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(s) ? s : `https://${s}`);
-    if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname.includes(".")) return null;
-    return url.href;
-  } catch {
-    return null;
-  }
+const fmtSize = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
+/** "a-very-long-file-name.pdf" → "a-very-lo…name.pdf": the end (and extension) stays readable. */
+function shortName(name: string, max = 34) {
+  if (name.length <= max) return name;
+  const keep = max - 1;
+  return `${name.slice(0, Math.ceil(keep * 0.55))}…${name.slice(-Math.floor(keep * 0.45))}`;
 }
 /** The chosen project types are kept as one string, in list order. */
 const TYPE_SEP = ", ";
@@ -98,7 +92,6 @@ function check(v: Values): Errors {
   if (!EMAIL.test(v.email.trim())) e.email = "That email doesn’t look right.";
   if (!v.type) e.type = "Pick at least one.";
   if (v.idea.trim().length < 10) e.idea = "A few more words, please.";
-  if (fileLink(v.files) === null) e.files = "That doesn’t look like a link. Paste the full address.";
   return e;
 }
 
@@ -108,22 +101,28 @@ type Reply = { ok: boolean; error?: "send_failed" | "not_configured" };
 const ACCESS_KEY = process.env.WEB3FORMS_ACCESS_KEY;
 
 /** Sends the enquiry to Web3Forms from the browser (it blocks server-side calls on the free plan). */
-async function post(d: { name: string; email: string; type: string; idea: string; files: string; honeypot: string }): Promise<Reply> {
+async function post(d: { name: string; email: string; type: string; idea: string; honeypot: string }, file: File | null): Promise<Reply> {
   if (!ACCESS_KEY) return { ok: false, error: "not_configured" };
+  const fields = {
+    access_key: ACCESS_KEY,
+    subject: `New enquiry: ${d.type} · ${d.name}`.replace(/[\r\n]+/g, " ").slice(0, 160),
+    from_name: "Portfolio contact form",
+    name: d.name,
+    email: d.email, // Web3Forms sets Reply-To from this
+    "Project type": d.type,
+    message: d.idea,
+    botcheck: d.honeypot, // Web3Forms drops the message when this is filled
+  };
+  // With a file the post is multipart (the browser sets its boundary); without, plain JSON as before.
+  const form = file ? new FormData() : null;
+  if (form && file) {
+    for (const [k, val] of Object.entries(fields)) form.set(k, val);
+    form.set("attachment", file, file.name);
+  }
   const res = await fetch("https://api.web3forms.com/submit", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({
-      access_key: ACCESS_KEY,
-      subject: `New enquiry: ${d.type} · ${d.name}`.replace(/[\r\n]+/g, " ").slice(0, 160),
-      from_name: "Portfolio contact form",
-      name: d.name,
-      email: d.email, // Web3Forms sets Reply-To from this
-      "Project type": d.type,
-      Link: d.files || "none",
-      message: d.idea,
-      botcheck: d.honeypot, // Web3Forms drops the message when this is filled
-    }),
+    headers: form ? { Accept: "application/json" } : { "Content-Type": "application/json", Accept: "application/json" },
+    body: form ?? JSON.stringify(fields),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   const body = (await res.json().catch(() => null)) as { success?: boolean } | null;
@@ -140,6 +139,9 @@ export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [notice, setNotice] = useState<ErrorKey | null>(null);
   const [sent, setSent] = useState<{ name: string; email: string; time: string } | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [leaving, setLeaving] = useState(false); // the file tag is animating out
+  const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
   const openedAt = useRef(0);
@@ -172,12 +174,40 @@ export function ContactForm() {
     setErrors((e) => ({ ...e, [k]: check(v)[k] }));
   };
 
+  /** A file was chosen in the picker (a new one, or a replacement). */
+  const pick = (e: ChangeEvent<HTMLInputElement>) => {
+    const chosen = e.target.files?.[0] ?? null;
+    e.target.value = ""; // so choosing the same file again still fires
+    if (!chosen) return; // the picker was cancelled: keep what was there
+    const problem = attachmentProblem(chosen);
+    setErrors((x) => ({ ...x, file: problem ?? undefined }));
+    if (problem) return; // keep the earlier file, if any
+    setLeaving(false);
+    setFile(chosen);
+  };
+  /** The ×: the tag steps out, then focus goes back to the picker. */
+  const removeFile = () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setErrors((x) => ({ ...x, file: undefined }));
+    if (reduced) {
+      setFile(null);
+      fileRef.current?.focus();
+      return;
+    }
+    setLeaving(true);
+    window.setTimeout(() => {
+      setFile(null);
+      setLeaving(false);
+      fileRef.current?.focus();
+    }, 260);
+  };
+
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (status === "sending") return;
-    const found: Errors = check(v);
+    const found: Errors = { ...check(v), ...(errors.file ? { file: errors.file } : {}) };
     setErrors(found);
-    setTouched({ name: true, email: true, type: true, idea: true, files: true });
+    setTouched({ name: true, email: true, type: true, idea: true });
     if (Object.keys(found).length) {
       // Take the visitor to the first line that needs a look.
       const first = ORDER.find((k) => found[k]);
@@ -202,10 +232,10 @@ export function ContactForm() {
       return;
     }
 
-    const clean: Values = { name: v.name.trim(), email: v.email.trim(), type: v.type, idea: v.idea.trim(), files: fileLink(v.files) ?? "" };
+    const clean: Values = { name: v.name.trim(), email: v.email.trim(), type: v.type, idea: v.idea.trim() };
     setStatus("sending");
     try {
-      const data = await post({ ...clean, honeypot: trap });
+      const data = await post({ ...clean, honeypot: trap }, file);
       if (data.ok) {
         noteSend();
         const time = new Intl.DateTimeFormat("en-US", IST_CLOCK).format(new Date());
@@ -227,6 +257,7 @@ export function ContactForm() {
 
   const reset = () => {
     setV(EMPTY);
+    setFile(null);
     setErrors({});
     setTouched({});
     setSent(null);
@@ -358,32 +389,59 @@ export function ContactForm() {
       <p className="cf__errs">{err("idea")}</p>
 
       <div className="cf__line cf__filesline">
-        <p className="cf__files-q" id={id("files-q")}>
-          {f.files.before} <span className="cf__opt">{f.files.optional}</span>
-        </p>
-
-        {/* A link to files or a brief (Drive, Figma, WeTransfer…). */}
-        <div className="cf__or">
-          <span className={`cf__blank cf__blank--link${v.files ? " is-filled" : ""}${errors.files ? " is-bad" : ""}`}>
-            <input
-              id={id("files")}
-              aria-labelledby={id("files-q")}
-              data-field="files"
-              name="files"
-              type="url"
-              inputMode="url"
-              autoComplete="url"
-              maxLength={MAX_LINK}
-              placeholder={f.files.placeholder}
-              value={v.files}
-              onChange={(e) => set("files", e.target.value)}
-              onBlur={() => leave("files")}
-              {...a11y("files")}
-            />
-          </span>
+        {/* One optional file. The paperclip and its words are the input's label, so a
+            click opens the device's file picker; the input itself stays in the tab
+            order (unseen), so the keyboard opens it too. */}
+        <div className={`cf__file${file ? " has-file" : ""}${errors.file ? " is-bad" : ""}`}>
+          <input
+            ref={fileRef}
+            id={id("file")}
+            data-field="file"
+            className="cf__file-input"
+            type="file"
+            name="file"
+            accept={attachment.accept}
+            onChange={pick}
+            disabled={sending}
+            aria-describedby={errors.file ? id("file-err") : undefined}
+            aria-invalid={errors.file ? true : undefined}
+          />
+          {file ? (
+            <>
+              <span className={`cf__tag${leaving ? " is-leaving" : ""}`}>
+                <SocialIcon name="attach" className="cf__tag-i" />
+                <span className="cf__tag-name" title={file.name}>
+                  {shortName(file.name)}
+                </span>
+                <span className="cf__tag-size">{fmtSize(file.size)}</span>
+                <button
+                  type="button"
+                  className="cf__tag-x"
+                  onClick={removeFile}
+                  disabled={sending}
+                  aria-label={`${f.files.remove}: ${file.name}`}
+                >
+                  <svg className="cf__tag-xi" viewBox="0 0 7 7" aria-hidden="true" shapeRendering="crispEdges">
+                    <path d="M0 0h1v1h-1zM1 1h1v1h-1zM2 2h1v1h-1zM3 3h1v1h-1zM4 4h1v1h-1zM5 5h1v1h-1zM6 6h1v1h-1zM6 0h1v1h-1zM5 1h1v1h-1zM4 2h1v1h-1zM2 4h1v1h-1zM1 5h1v1h-1zM0 6h1v1h-1z" fill="currentColor" />
+                  </svg>
+                </button>
+              </span>
+              <label htmlFor={id("file")} className="cf__replace">
+                {f.files.replace}
+              </label>
+            </>
+          ) : (
+            <>
+              <label htmlFor={id("file")} className="cf__attach">
+                <SocialIcon name="attach" className="cf__attach-i" />
+                <span className="cf__attach-t">{f.files.attach}</span>
+              </label>
+              <span className="cf__opt">{f.files.optional}</span>
+            </>
+          )}
         </div>
       </div>
-      <p className="cf__errs">{err("files")}</p>
+      <p className="cf__errs">{err("file")}</p>
 
       {/* For bots only: people never see or fill this. */}
       <div className="cf__hp" aria-hidden="true">

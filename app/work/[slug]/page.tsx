@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { JsonLd } from "@/components/site/JsonLd";
 import { CaseVideo } from "@/components/site/CaseVideo";
 import { CollabCta } from "@/components/site/CollabCta";
@@ -20,17 +20,16 @@ const shareImage = { url: "/opengraph-image", width: 1200, height: 630, alt: sit
 
 type Params = { params: Promise<{ slug: string }> };
 
-// Every case study is known at build time; anything else is a 404.
-export const dynamicParams = false;
-
+// Every case study is built ahead of time, at an address made from its project's name.
+// An older address (the project's former key) redirects to the current one; anything else is a 404.
 export function generateStaticParams() {
-  return caseStudies.map((c) => ({ slug: c.slug }));
+  return projects.filter((p) => getCaseStudy(p.id)).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const study = getCaseStudy(slug);
-  const project = projects.find((p) => p.id === slug);
+  const project = projects.find((p) => p.slug === slug);
+  const study = project && getCaseStudy(project.id);
   if (!study || !project) return {};
   const name = study.name ?? project.name;
   // Search results cut a title off at about 60 characters, so a long project name drops the words "case study".
@@ -146,14 +145,6 @@ function BlockView({ block, n }: { block: Block; n?: number }) {
           {block.figure && <Fig shot={block.figure} />}
         </Blk>
       );
-    case "todo":
-      return (
-        <p className="case__todo" data-reveal>
-          <span className="todo">
-            <b>To add:</b> {block.text}
-          </span>
-        </p>
-      );
   }
 }
 
@@ -165,10 +156,16 @@ function splitOnce(text: string, phrase: string): [string, string | null] {
 
 export default async function WorkPage({ params }: Params) {
   const { slug } = await params;
-  const study = getCaseStudy(slug);
-  const index = projects.findIndex((p) => p.id === slug);
-  if (!study || index < 0) notFound();
+  const index = projects.findIndex((p) => p.slug === slug);
+  if (index < 0) {
+    // A former address (the project's old key) goes to the current one for good.
+    const old = projects.find((p) => p.id === slug);
+    if (old && getCaseStudy(old.id)) permanentRedirect(`/work/${old.slug}`);
+    notFound();
+  }
   const project = projects[index];
+  const study = getCaseStudy(project.id);
+  if (!study) notFound();
   // Wraps around, so the last case file leads back to the first.
   const next = projects[(index + 1) % projects.length];
 
@@ -187,18 +184,17 @@ export default async function WorkPage({ params }: Params) {
         ])}
       />
       <main id="main" className="case">
-        {slug === "credentialing" ? (
+        {project.id === "credentialing" ? (
           // Highgrove Beds has its own layout, with real screens in mockups
           <HighgroveCase />
         ) : (
           <>
-        {/* Opening: back link, kicker, title, intro and facts rise in one after
+        {/* Opening: back link, title, intro and facts rise in one after
             another on load (see "Case study page" in globals.css). */}
         <header className="case__head">
           <PxButton size="s" className="case__back" href="/portfolio" icon="arrow-left">
             all work
           </PxButton>
-          <p className="mono case__kicker">{study.kicker}</p>
           <h1
             className={`display${study.headlineLineEm ? " case__h1--line" : ""}`}
             style={study.headlineLineEm ? ({ "--line-em": study.headlineLineEm } as React.CSSProperties) : undefined}
@@ -254,7 +250,7 @@ export default async function WorkPage({ params }: Params) {
           </>
         )}
 
-        <a className="case__next" href={`/work/${next.id}`}>
+        <a className="case__next" href={`/work/${next.slug}`}>
           <span className="mono case__next-label">[ next case file ]</span>
           <p className="display">{next.name}</p>
           <span className="case__next-arrow" aria-hidden="true">

@@ -161,7 +161,7 @@ export function Work() {
       {projects.map((p, i) => (
         <article key={p.id} className={"xh " + PLATE[i % PLATE.length]} data-mask>
           <div className="xh__media">
-            <FollowLink href={"/work/" + p.id} className="xh__link" label={"Read the case file: " + p.workTitle}>
+            <FollowLink href={"/work/" + p.slug} className="xh__link" label={"Read the case file: " + p.workTitle}>
               <div className="xh__img">
                 {p.video ? <CaseVideo className="xh__video" {...p.video} /> : <Img asset={p.images.main} sizes="(max-width: 1000px) 92vw, 62vw" />}
               </div>
@@ -182,7 +182,7 @@ export function Work() {
             <p className="xh__text">{p.blurb.idea}</p>
             <p className="xh__label">My contributions</p>
             <p className="xh__text">{p.blurb.part}</p>
-            <PxButton href={"/work/" + p.id} icon="arrow-right">
+            <PxButton href={"/work/" + p.slug} icon="arrow-right">
               read the case file
             </PxButton>
           </div>

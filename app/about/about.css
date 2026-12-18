@@ -853,9 +853,6 @@
   height: 6px;
   background: var(--red);
 }
-.ab__life-todo {
-  margin: var(--c2) 0 0;
-}
 
 /* Motion. The board rises in; then each piece is pinned on in turn, dropping a
    few pixels in stepped frames (photos first, top to bottom). */

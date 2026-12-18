@@ -112,7 +112,7 @@ export const faq = [
   },
   {
     q: "What are you doing now?",
-    a: "UI/UX, graphics and AI-assisted creative workflows at ViitorCloud Technologies, plus leading the visual identity for Laracon India 2026.",
+    a: "UI/UX, graphics and AI-assisted creative workflows, plus leading the visual identity for Laracon India 2026.",
   },
   {
     q: "How do you use AI?",
@@ -232,8 +232,21 @@ export const journey: Milestone[] = [
 
 export type Outcome = { value: number; prefix?: string; suffix: string; label: string };
 
+/** "Highgrove Beds" → "highgrove-beds": the address of a case study, always made from the project's name. */
+export const slugify = (s: string) =>
+  s
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 export type Project = {
+  /** An internal key (links the project to its case study); never shown in an address. */
   id: string;
+  /** The case study's address, /work/<slug>. Made from `name` below, so it always matches. */
+  slug: string;
   name: string;
   /**
    * The title shown on the homepage (Work section). TEMPORARY names where the real
@@ -271,7 +284,7 @@ export type Project = {
  * touchpoints, accounts). No traffic, conversion or revenue figures are
  * claimed. Add real results where the notes say "To add".
  */
-export const projects: Project[] = [
+const projectList: Omit<Project, "slug">[] = [
   {
     id: "laracon",
     name: "Laracon India 2026",
@@ -313,9 +326,9 @@ export const projects: Project[] = [
     sector: "Bedding manufacturing · Enterprise software",
     platform: "Web dashboard",
     status: "Delivered",
-    role: "UI/UX Designer at Syndell Technologies",
+    role: "UI/UX Designer",
     context:
-      "An enterprise ordering and product-management dashboard for Highgrove Beds, a UK-based bedding manufacturer, designed at Syndell Technologies, where I began my professional design career.",
+      "An enterprise ordering and product-management dashboard for Highgrove Beds, a UK-based bedding manufacturer, designed early in my professional design career.",
     problem:
       "The catalogue runs past 700,000 products. The data is complex, yet everyday work such as building, pricing and placing an order had to feel simple.",
     contribution: [
@@ -342,9 +355,9 @@ export const projects: Project[] = [
     sector: "925 sterling silver jewelry online store",
     platform: "Website",
     status: "Delivered",
-    role: "UI/UX Designer at ViitorCloud",
+    role: "UI/UX Designer",
     context:
-      "A full e-commerce site redesign delivered at ViitorCloud, from user flows and wireframes to production-ready responsive UI.",
+      "A full e-commerce site redesign, from user flows and wireframes to production-ready responsive UI.",
     problem:
       "A redesign has to be scalable and business-focused while staying consistent with the brand across every page.",
     contribution: [
@@ -367,12 +380,12 @@ export const projects: Project[] = [
     id: "vista60",
     name: "Vista 360° Virtual Property Experiences",
     workTitle: "Legal Discovery",
-    client: "Unada Labs · real-estate clients",
+    client: "Real-estate clients",
     sector: "Real estate · Immersive",
     workSector: "Legal tech · Information design",
     platform: "Interactive virtual experiences",
     status: "Delivered",
-    role: "UI/UX Designer at Unada Labs",
+    role: "UI/UX Designer",
     context:
       "Immersive virtual property experiences that let prospective buyers explore real-estate projects digitally before visiting the actual site. Presented sky-high views, apartments, interiors, amenities, floor layouts and property environments.",
     problem:
@@ -388,7 +401,6 @@ export const projects: Project[] = [
       { value: 6, suffix: " views", label: "sky-high, apartments, interiors, amenities, layouts, environments" },
     ],
     outcomeNote: "Client accounts: Global & Co., Casagrand, Skyi, Rajyash, Sora & Saki, Sattva Lummina, Centroid - Sanghavi Realty and Legal Discovery.",
-    link: { label: "unada.io", href: "https://www.unada.io/" },
     images: { main: "vistaMain", detail: "vistaDetail" },
     motif: "map",
     annotation: "walk it before you visit it",
@@ -398,10 +410,10 @@ export const projects: Project[] = [
     },
   },
   {
-    id: "zorior",
+    id: "restaurant-pos",
     name: "Restaurant Order-Management & POS",
     workTitle: "Centroid - Sanghavi Realty",
-    client: "Zorior",
+    client: "International restaurant-tech product",
     sector: "Vista 360°",
     platform: "Software interfaces & hardware touchpoints",
     status: "Delivered",
@@ -418,7 +430,6 @@ export const projects: Project[] = [
     process: ["Workflows", "Order flow", "Software UI", "Hardware touchpoints", "Consistency"],
     outcomes: [{ value: 2, suffix: " surfaces", label: "software interfaces and hardware touchpoints" }],
     outcomeNote: "To add: screens and the result for staff (speed, fewer errors) if you can share them.",
-    link: { label: "zorior.com", href: "https://www.zorior.com/" },
     images: { main: "posMain", detail: "posDetail" },
     motif: "wizard",
     annotation: "fast for staff under pressure",
@@ -429,16 +440,19 @@ export const projects: Project[] = [
   },
 ];
 
+/** Every project, with its address made from its name. A new project only needs a `name`. */
+export const projects: Project[] = projectList.map((p) => ({ ...p, slug: slugify(p.name) }));
+
 /**
  * The case study page for a name in the ticker (hero.ticker), if it has one:
  * the project whose work title starts with that name ("Laracon India" →
- * "Laracon India 2026" → /work/laracon). Names without a case study return
+ * "Laracon India 2026" → /work/laracon-india-2026). Names without a case study return
  * undefined and stay plain text in the ticker.
  */
 export function tickerCase(name: string): string | undefined {
   const key = name.trim().toLowerCase();
   const p = projects.find((x) => x.workTitle.toLowerCase().startsWith(key));
-  return p ? `/work/${p.id}` : undefined;
+  return p ? `/work/${p.slug}` : undefined;
 }
 
 /* ── How I think ─────────────────────────────────────────── */

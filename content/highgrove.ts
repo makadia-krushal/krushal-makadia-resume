@@ -1,6 +1,6 @@
 /*
  * Copy and screens for the Highgrove Beds case study
- * (components/site/HighgroveCase.tsx, served at /work/credentialing).
+ * (components/site/HighgroveCase.tsx, served at /work/highgrove-beds).
  *
  * Everything here comes from the project brief and from what the delivered
  * screens show. There are no invented metrics, research findings or results:
@@ -41,17 +41,18 @@ export const screens = {
 
 export const highgrove = {
   hero: {
-    kicker: "Case file 02 · Enterprise ordering dashboard",
     title: "Highgrove Beds",
-    /** The two-line subtitle under the title (one entry per line). */
-    subtitle: ["Ordering dashboard for a UK bed maker,", "keeping 700,000+ products easy to order."],
+    /** The subtitle under the title: one sentence per line. */
+    subtitle: [
+      "Ordering dashboard for a UK bed maker, keeping 700,000+ products easy to order.",
+      "The sales team configures, checks and places each order, with every customer's own prices.",
+    ],
     line: "700,000 products. One calm way to order.",
     summary:
       "An ordering and product-management dashboard for Highgrove Beds, a UK bed maker. I designed how the sales team builds, prices and places orders, and how a catalogue of more than 700,000 products stays manageable.",
     meta: [
       ["Client", "Highgrove Beds Ltd, UK"],
       ["Role", "UI/UX Designer"],
-      ["Company", "Syndell Technologies"],
       ["Timeline", "2022 – 2024"],
       ["Platform", "Web dashboard, desktop"],
     ] as [string, string][],
@@ -60,8 +61,6 @@ export const highgrove = {
       alt: "The Highgrove Beds ordering portal on a tablet held in both hands, under the Highgrove logo: the Add New Order screen with photo tiles for Mattress, Base, HeadBoard and Full Set beside the dark sidebar.",
       width: 2000,
       height: 1125,
-      where: "Orders · Add new order",
-      caption: "The ordering portal, step one: pick a product",
     },
   },
 
@@ -79,7 +78,7 @@ export const highgrove = {
 
   approach: {
     heading: "My role & process",
-    lead: "As the UI/UX designer at Syndell Technologies, where I began my professional design career, I shaped the product end to end, from its structure to the final screens, working with the developers who built it.",
+    lead: "As the UI/UX designer, early in my professional design career, I shaped the product end to end, from its structure to the final screens, working with the developers who built it.",
     steps: [
       { title: "Discovery", body: "How an order comes together and how prices change." },
       { title: "Structure", body: "Every task grouped into one clear sidebar." },
@@ -112,6 +111,5 @@ export const highgrove = {
     statement: "One dashboard where a correctly configured order takes a few clear steps, and 700,000+ products, variations and prices stay under control.",
     reflection:
       "Highgrove was one of my first real products. It taught me that enterprise design isn't about showing less data, it's about making the next step obvious, and that is still how I approach complex interfaces.",
-    note: "Launch figures and client feedback aren't mine to share, so this case study shows the design itself.",
   },
 };

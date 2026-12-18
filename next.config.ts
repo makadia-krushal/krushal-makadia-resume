@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
     formats: ["image/avif", "image/webp"],
   },
+  // This project's page moved from /work/zorior: a permanent redirect keeps old links and search results working.
+  async redirects() {
+    return [{ source: "/work/zorior", destination: "/work/restaurant-pos", permanent: true }];
+  },
   // Baseline security headers for every route (honoured by Netlify's Next.js runtime).
   // No Content-Security-Policy yet: the layout relies on a small inline script
   // that sets the motion mode before first paint.

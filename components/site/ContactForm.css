@@ -224,11 +224,8 @@
 .cf__filesline {
   margin-top: 10px;
 }
-.cf__files-q {
-  margin: 0;
-}
 .cf__opt {
-  margin-left: 4px;
+  margin-left: -6px;
   font: 400 11px/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -418,31 +415,6 @@
 }
 .cf__replace:hover {
   color: var(--red);
-}
-
-/* Or a link: a full-width blank after a small mono lead-in. */
-.cf__or {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  margin-top: 6px;
-}
-.cf__or-l {
-  flex: none;
-  font: 400 11px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--grey);
-}
-.cf__blank--link {
-  flex: 1 1 260px;
-  min-width: 0;
-}
-.cf__blank--link input {
-  width: 100%;
-  field-sizing: fixed;
-  font-size: clamp(17px, 1.3vw, 20px);
 }
 
 .cf__count {

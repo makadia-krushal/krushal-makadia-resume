@@ -41,7 +41,7 @@ const fromProject = (id: string, name: string): Exhibit => {
     overview: p.blurb.idea,
     contribution: p.blurb.part,
     images: [p.images.main, p.images.detail, ...(p.images.extra ? [p.images.extra] : [])],
-    caseHref: `/work/${p.id}`,
+    caseHref: `/work/${p.slug}`,
   };
 };
 
@@ -59,12 +59,12 @@ export const portfolio = {
     fromProject("laracon", "Laracon India"),
     { id: "million-mind", name: "Million Mind Tech City" },
     fromProject("credentialing", "Highgrove Beds Ltd"),
-    fromProject("zorior", "Centroid - Sanghavi Realty"),
+    fromProject("restaurant-pos", "Centroid - Sanghavi Realty"),
     // Rajyash is one of the client accounts named in the Vista 360° work (resume).
     {
       id: "rajyash",
       name: "Rajyash Group",
-      note: "One of the client accounts behind the Vista 360° virtual property experiences at Unada Labs.",
+      note: "One of the client accounts behind the Vista 360° virtual property experiences.",
     },
     { id: "ratna", name: "Ratna Group" },
     { id: "adani", name: "ADANI" },

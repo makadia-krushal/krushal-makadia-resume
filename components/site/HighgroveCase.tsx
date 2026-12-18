@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { highgrove as c, screens } from "@/content/highgrove";
 import Image from "next/image";
 import { PxButton } from "./PxButton";
@@ -32,15 +32,6 @@ const sections = [
   { id: "outcome", label: "Outcome" },
 ];
 
-/** Section label: number and name, as in the section bar. */
-function Label({ n, children }: { n: number; children: ReactNode }) {
-  return (
-    <p className="hgc-label mono" data-reveal>
-      <span>{pad(n)}</span>
-      {children}
-    </p>
-  );
-}
 
 /* Small pixel icons for the three challenge cards, drawn on a 5 x 5 grid:
    options (stacked layers), price (a tag), repetitive work (a loop). */
@@ -61,7 +52,7 @@ function PxIcon({ i }: { i: number }) {
 
 export function HighgroveCase() {
   const { hero, challenge, approach, solution, outcome } = c;
-  const [role, company] = [hero.meta[1][1], hero.meta[2][1]];
+  const role = hero.meta[1][1];
 
   // Each decision with its screen; the two flow captions ride along on their screens.
   const captions: Partial<Record<keyof typeof screens, string>> = {
@@ -83,7 +74,6 @@ export function HighgroveCase() {
         <PxButton size="s" className="case__back" href="/portfolio" icon="arrow-left">
           all work
         </PxButton>
-        <p className="mono hgc-hero__kicker">{hero.kicker}</p>
         <h1 className="display hgc-hero__title">{hero.title}</h1>
         <p className="hgc-hero__sub">
           {hero.subtitle.map((line) => (
@@ -103,10 +93,6 @@ export function HighgroveCase() {
               priority
             />
           </div>
-          <figcaption className="hgc-hero__cap mono">
-            <span>{hero.image.where}</span>
-            <span>{hero.image.caption}</span>
-          </figcaption>
         </figure>
       </header>
 
@@ -135,7 +121,6 @@ export function HighgroveCase() {
       {/* 01 · Challenge: an ink band, then the three challenges as cards */}
       <section id="challenge" className="hgc-sec" aria-labelledby="hgc-challenge">
         <div className="hgc-band" data-reveal>
-          <Label n={1}>The challenge</Label>
           <div className="hgc-why">
             <div>
               <h2 id="hgc-challenge" className="display hgc-h2" data-reveal>
@@ -170,7 +155,6 @@ export function HighgroveCase() {
       {/* 02 · Role & process: centred heading and role, then five step cards */}
       <section id="process" className="hgc-sec" aria-labelledby="hgc-approach">
         <div className="hgc-center">
-          <Label n={2}>Role &amp; process</Label>
           <h2 id="hgc-approach" className="display hgc-h2" data-reveal>
             {approach.heading}
           </h2>
@@ -193,7 +177,6 @@ export function HighgroveCase() {
       <section id="solution" className="hgc-sec" aria-labelledby="hgc-solution">
         <div className="hgc-band" data-reveal>
           <div className="hgc-center">
-            <Label n={3}>The solution</Label>
             <h2 id="hgc-solution" className="display hgc-h2 hgc-h2--2l" data-reveal>
               {solution.headingLines.map((line) => (
                 <span key={line}>{line}</span>
@@ -212,7 +195,6 @@ export function HighgroveCase() {
       {/* 04 · Outcome: the statement, then the reflection as a quote beside the results */}
       <section id="outcome" className="hgc-sec hgc-out" aria-labelledby="hgc-outcome">
         <div className="hgc-center">
-          <Label n={4}>Outcome</Label>
           <h2 id="hgc-outcome" className="hgc-out__statement" data-reveal>
             {outcome.statement}
           </h2>
@@ -226,7 +208,7 @@ export function HighgroveCase() {
             <figcaption>
               <b>Krushal Makadia</b>
               <span className="mono">
-                {role}, {company}
+                {role}
               </span>
             </figcaption>
           </figure>
@@ -242,10 +224,6 @@ export function HighgroveCase() {
             ))}
           </ol>
         </div>
-        <p className="hgc-out__note mono" data-reveal>
-          <i aria-hidden="true" />
-          {outcome.note}
-        </p>
       </section>
     </article>
   );

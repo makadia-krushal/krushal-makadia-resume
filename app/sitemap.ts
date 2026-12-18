@@ -39,15 +39,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const workImages = real(projects.flatMap((p) => [p.images.main, p.images.detail, p.images.extra]));
   const portrait = real(["portraitSketch", "portrait"]);
 
-  // Images per case study page. Highgrove (/work/credentialing) has its own real screens;
+  // Images per case study page. Highgrove (/work/highgrove-beds) has its own real screens;
   // the others show their cover, which is listed only once it is a real image.
   const studyImages = (slug: string, cover: AssetKey): string[] =>
     slug === "credentialing" ? [highgrove.hero.image.src, ...Object.values(screens).map((s) => s.src)] : real([cover]);
 
   // Only case studies that have a page (a study and its project both exist).
   const studies = caseStudies
-    .filter((c) => projects.some((p) => p.id === c.slug))
-    .map((c) => page(`/work/${c.slug}`, 0.7, studyImages(c.slug, c.cover.asset)));
+    .flatMap((c) => {
+      const p = projects.find((x) => x.id === c.slug);
+      return p ? [page(`/work/${p.slug}`, 0.7, studyImages(c.slug, c.cover.asset))] : [];
+    });
 
   return [
     page("/", 1, [...portrait, ...homeImages]),

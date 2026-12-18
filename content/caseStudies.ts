@@ -23,17 +23,16 @@ export type Block =
   | { type: "text"; heading: string; body: string[]; highlight?: string; figure?: Screen }
   | { type: "list"; heading: string; intro?: string; items: { title?: string; body: string }[]; figure?: Screen }
   | { type: "steps"; heading: string; intro?: string; steps: { title: string; body: string }[]; note?: string; figure?: Screen }
-  | { type: "split"; heading: string; intro?: string; columns: { title: string; items: string[] }[]; outro?: string; figure?: Screen }
-  | { type: "todo"; text: string };
+  | { type: "split"; heading: string; intro?: string; columns: { title: string; items: string[] }[]; outro?: string; figure?: Screen };
 
 export type CaseStudy = {
+  /** The key of the project this study belongs to (its `id` in content/profile.ts). The page address is made from the project name instead. */
   slug: string;
   /** Optional: the name used in the page title, breadcrumbs and structured data, when it differs from the project's name. */
   name?: string;
   /** Optional: the facts strip, when it differs from the project's own facts. */
   facts?: [string, string][];
   /** Kicker above the headline. */
-  kicker: string;
   /** Headline; the `mark` part gets the highlighter. */
   headline: { before: string; mark: string; after?: string };
   /**
@@ -61,7 +60,6 @@ export const caseStudies: CaseStudy[] = [
   /* ── 01 · Laracon India 2026 ───────────────────────────────── */
   {
     slug: "laracon",
-    kicker: "Case file 01 · Laracon India · Event design",
     headline: { before: "One identity,", mark: "from the website to the stage" },
     headlineLineEm: 18.6,
     dek: "I lead the complete visual identity for Laracon India 2026, an international Laravel developer conference, across digital and on-ground touchpoints.",
@@ -97,8 +95,6 @@ export const caseStudies: CaseStudy[] = [
           { title: "On-ground execution", body: "Seeing the identity through at the event itself." },
         ],
       },
-      { type: "todo", text: "Real visuals: the logo, website screens and event photography. Add them in content/assets.ts." },
-      { type: "todo", text: "Results you can share: attendance, speakers or press, once public." },
     ],
   },
 
@@ -111,10 +107,9 @@ export const caseStudies: CaseStudy[] = [
     name: "Highgrove Beds",
     metaTitle: "Highgrove Beds Dashboard Case Study · Krushal Makadia",
     metaDescription:
-      "How I designed an ordering and product-management dashboard for Highgrove Beds, a UK bed maker with 700,000+ products, at Syndell Technologies.",
-    kicker: "Case file 02 · Enterprise ordering dashboard",
+      "How I designed an ordering and product-management dashboard for Highgrove Beds, a UK bed maker with 700,000+ products.",
     headline: { before: "Highgrove Beds", mark: "ordering, made simple" },
-    dek: "An ordering and product-management dashboard for Highgrove Beds, a UK bed maker with a catalogue of more than 700,000 products, designed at Syndell Technologies.",
+    dek: "An ordering and product-management dashboard for Highgrove Beds, a UK bed maker with a catalogue of more than 700,000 products.",
     cover: { asset: "credentialMain", caption: "" },
     note: "",
     blocks: [],
@@ -123,9 +118,8 @@ export const caseStudies: CaseStudy[] = [
   /* ── 03 · E-commerce redesign ─────────────────────────────────────── */
   {
     slug: "ecommerce",
-    kicker: "Case file 03 · E-commerce · Redesign",
     headline: { before: "A full e-commerce site,", mark: "redesigned" },
-    dek: "A full e-commerce site redesign delivered at ViitorCloud, from user flows and wireframes to responsive, production-ready UI.",
+    dek: "A full e-commerce site redesign, from user flows and wireframes to responsive, production-ready UI.",
     cover: { asset: "shopMain", caption: TEMP },
     note: "browse → choose → buy",
     blocks: [
@@ -149,14 +143,12 @@ export const caseStudies: CaseStudy[] = [
           { title: "Delivery", body: "Production-ready UI handed to developers." },
         ],
       },
-      { type: "todo", text: "The client's name, before/after screens and any results (conversion, speed, etc.)." },
     ],
   },
 
   /* ── 04 · Vista 360° virtual property experiences ───────────────────── */
   {
     slug: "vista60",
-    kicker: "Case file 04 · Unada Labs · Real estate",
     headline: { before: "Walk the property", mark: "before you visit it" },
     dek: "Immersive Vista 360° virtual property experiences that let prospective buyers explore real-estate projects digitally before visiting the site.",
     cover: { asset: "vistaMain", caption: TEMP },
@@ -166,7 +158,7 @@ export const caseStudies: CaseStudy[] = [
         type: "text",
         heading: "The brief",
         body: [
-          "At Unada Labs I designed and contributed to Vista 360°, immersive virtual property experiences. They let buyers explore a real-estate project digitally before they ever stand on the actual site.",
+          "I designed and contributed to Vista 360°, immersive virtual property experiences. They let buyers explore a real-estate project digitally before they ever stand on the actual site.",
           "The experiences covered sky-high views, apartments, interiors, amenities, floor layouts and property environments, held together by intuitive navigation and visual storytelling.",
         ],
         highlight: "intuitive navigation and visual storytelling",
@@ -188,14 +180,12 @@ export const caseStudies: CaseStudy[] = [
           "I also mapped and contributed UI/UX across projects for eight client accounts: Global & Co., Casagrand, Skyi, Rajyash, Sora & Saki, Sattva Lummina, Centroid - Sanghavi Realty and Legal Discovery.",
         ],
       },
-      { type: "todo", text: "Screens or walk-through captures you are allowed to show." },
     ],
   },
 
-  /* ── 05 · Zorior order-management & POS ───────────────────────────── */
+  /* ── 05 · Restaurant order-management & POS ───────────────────────────── */
   {
-    slug: "zorior",
-    kicker: "Case file 05 · Zorior · Restaurant tech",
+    slug: "restaurant-pos",
     headline: { before: "Order management", mark: "that keeps up with a kitchen" },
     dek: "UI/UX workflows for an international restaurant order-management and POS product, across software interfaces and hardware touchpoints.",
     cover: { asset: "posMain", caption: TEMP },
@@ -205,7 +195,7 @@ export const caseStudies: CaseStudy[] = [
         type: "text",
         heading: "The brief",
         body: [
-          "At Zorior I designed intuitive UI/UX workflows for an international restaurant order-management and POS product, to simplify order processing and day-to-day operations for restaurant staff.",
+          "I designed intuitive UI/UX workflows for an international restaurant order-management and POS product, to simplify order processing and day-to-day operations for restaurant staff.",
           "I contributed to the end-to-end product ecosystem: the software interfaces and the related hardware touchpoints, with a focus on usability, efficiency and visual consistency.",
         ],
         highlight: "usability, efficiency, and visual consistency",
@@ -218,7 +208,6 @@ export const caseStudies: CaseStudy[] = [
           { title: "Hardware", items: ["Related touchpoints in the ecosystem"] },
         ],
       },
-      { type: "todo", text: "Real screens and the result for staff (speed, fewer errors), if you can share them." },
     ],
   },
 ];
