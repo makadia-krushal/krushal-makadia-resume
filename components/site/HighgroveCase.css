@@ -196,23 +196,25 @@
   text-transform: uppercase;
   animation: hgc-mask 1s var(--ease) 0.12s both;
 }
-.hgc-hero__by {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 6px 14px;
+/* Subtitle: two short lines in the body sans, the same voice as the intro
+   line on the other case studies, centred under the title. Each line is its
+   own block, one row each from 320px up. */
+.hgc-hero__sub {
   margin: clamp(16px, 1.8vw, 24px) 0 0;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--grey);
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.4;
+  color: var(--ink);
   animation: hgc-up 0.9s var(--ease) 0.28s both;
 }
-.hgc-hero__by i {
-  width: 6px;
-  height: 6px;
-  background: var(--red);
+.hgc-hero__sub span {
+  display: block;
+  text-wrap: balance;
+}
+/* The narrowest phones: a touch smaller, so each line still fits on one row. */
+@media (max-width: 374px) {
+  .hgc-hero__sub {
+    font-size: 14.5px;
+  }
 }
 .hgc-hero__visual {
   width: 100%;

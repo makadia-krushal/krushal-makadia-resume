@@ -61,7 +61,7 @@ function PxIcon({ i }: { i: number }) {
 
 export function HighgroveCase() {
   const { hero, challenge, approach, solution, outcome } = c;
-  const [client, role, company] = [hero.meta[0][1], hero.meta[1][1], hero.meta[2][1]];
+  const [role, company] = [hero.meta[1][1], hero.meta[2][1]];
 
   // Each decision with its screen; the two flow captions ride along on their screens.
   const captions: Partial<Record<keyof typeof screens, string>> = {
@@ -85,8 +85,10 @@ export function HighgroveCase() {
         </PxButton>
         <p className="mono hgc-hero__kicker">{hero.kicker}</p>
         <h1 className="display hgc-hero__title">{hero.title}</h1>
-        <p className="mono hgc-hero__by">
-          {client} <i aria-hidden="true" /> {company}
+        <p className="hgc-hero__sub">
+          {hero.subtitle.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
         </p>
         {/* The image keeps its own 16:9 shape; it opens from the centre on load. */}
         <figure className="hgc-hero__visual">

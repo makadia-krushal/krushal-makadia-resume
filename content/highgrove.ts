@@ -43,6 +43,8 @@ export const highgrove = {
   hero: {
     kicker: "Case file 02 · Enterprise ordering dashboard",
     title: "Highgrove Beds",
+    /** The two-line subtitle under the title (one entry per line). */
+    subtitle: ["Ordering dashboard for a UK bed maker,", "keeping 700,000+ products easy to order."],
     line: "700,000 products. One calm way to order.",
     summary:
       "An ordering and product-management dashboard for Highgrove Beds, a UK bed maker. I designed how the sales team builds, prices and places orders, and how a catalogue of more than 700,000 products stays manageable.",
