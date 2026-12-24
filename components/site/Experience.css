@@ -1,0 +1,182 @@
+/* ── About · 01 The journey (components/site/Experience.tsx) ─────────────── */
+.xp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--c3);
+}
+.xp__title {
+  margin: 0;
+  max-width: 12em;
+  color: var(--red);
+  font-size: var(--heading);
+  text-wrap: balance;
+}
+.xp__side > .pxb {
+  margin-top: var(--c2);
+}
+
+.xp__list {
+  --rail: 8px;
+  --indent: clamp(24px, 3.4vw, 52px);
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--indent);
+}
+/* The rail: a column of square pixels, filled red as far as you have read. */
+.xp__list::before,
+.xp__list::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--rail);
+  background: repeating-linear-gradient(var(--c, rgba(28, 27, 26, 0.14)) 0 8px, transparent 8px 12px);
+}
+.xp__list::after {
+  --c: var(--red);
+  clip-path: inset(0 0 calc((1 - var(--p, 1)) * 100%) 0);
+}
+
+.xp__item {
+  position: relative;
+  padding: clamp(28px, 3.6vw, 52px) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.xp__item:first-child {
+  padding-top: 0;
+}
+/* A pixel marker on the rail, level with the company name. */
+.xp__item::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: calc(-1 * var(--indent) - 4px);
+  top: calc(clamp(28px, 3.6vw, 52px) + 6px);
+  width: 16px;
+  height: 16px;
+  background: var(--spring);
+  border: 4px solid var(--ink);
+  transition: background 0.2s steps(2), border-color 0.2s steps(2), transform 0.3s var(--pop);
+}
+.xp__item:first-child::before {
+  top: 6px;
+}
+.xp__item[data-past="true"]::before {
+  border-color: var(--red);
+}
+.xp__item[data-active="true"]::before {
+  background: var(--red);
+  transform: scale(1.35);
+}
+
+.xp__org {
+  margin: 0;
+  font-size: clamp(32px, 4.6vw, 68px);
+  line-height: 0.98;
+  color: var(--ink);
+  text-wrap: balance;
+  transition: color 0.4s var(--ease), transform 0.5s var(--ease);
+}
+.xp__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: clamp(16px, 1.8vw, 24px);
+}
+.xp__role {
+  margin: 0;
+  flex: 1 1 260px;
+  font: 600 clamp(17px, 1.6vw, 22px)/1.3 var(--sans);
+}
+.xp__role span {
+  display: block;
+  margin-top: 6px;
+  font: 400 12px/1.4 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+/* The date chip, with its corners stepped in by one pixel. */
+.xp__when {
+  padding: 10px 16px;
+  font: 400 12px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: rgba(28, 27, 26, 0.06);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px);
+  transition: background 0.3s steps(3), color 0.3s steps(3);
+}
+.xp__item[data-active="true"] .xp__when {
+  background: var(--red-text);
+  color: var(--spring);
+}
+
+.xp__points {
+  list-style: none;
+  margin: clamp(16px, 1.8vw, 24px) 0 0;
+  padding: 0;
+  max-width: 40em;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.xp__points li {
+  position: relative;
+  margin-top: 8px;
+  padding-left: 20px;
+}
+.xp__points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  background: var(--red);
+}
+.xp__feature strong {
+  color: var(--red-text);
+  font-weight: 600;
+}
+
+/* With motion: chapters away from the reading line step back. */
+.xp__list.is-live .xp__item[data-active="false"] .xp__org {
+  color: rgba(28, 27, 26, 0.32);
+}
+.xp__list.is-live .xp__item[data-active="true"] .xp__org {
+  transform: translateX(8px);
+}
+@media (hover: hover) {
+  .xp__list.is-live .xp__item:hover .xp__org,
+  .xp__item:hover .xp__org {
+    color: var(--red);
+  }
+}
+
+@media (min-width: 900px) {
+  .xp {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(40px, 6vw, 112px);
+    align-items: start;
+  }
+  /* The title stays while the chapters pass. */
+  .xp__side {
+    position: sticky;
+    top: calc(var(--bar) + var(--nav) + 32px);
+  }
+  .xp__title {
+    font-size: clamp(40px, 4.8vw, 80px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp__org,
+  .xp__item::before,
+  .xp__when {
+    transition: none;
+  }
+}

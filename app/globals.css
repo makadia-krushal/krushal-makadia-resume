@@ -2627,7 +2627,6 @@ a {
   }
 }
 
-
 /* --gap between the last "How I think" step and the toolkit label. */
 #toolkit {
   /* + whatever the pinned How I think stage lets hang out on short windows
@@ -3260,11 +3259,7 @@ a {
   align-items: flex-start;
   gap: 14px;
 }
-.blk__no {
-  font: 400 12px/1 var(--mono);
-  letter-spacing: 0.08em;
-  color: var(--red-text);
-}
+
 .case .blk h2 {
   margin: 0;
   max-width: 12em;
@@ -3388,11 +3383,7 @@ a {
   text-decoration: none;
   transition: background-color 0.4s ease;
 }
-.case__next-label {
-  grid-column: 1 / -1;
-  color: var(--red-text);
-  letter-spacing: 0.08em;
-}
+
 .case__next .display {
   margin: 0;
   font-size: var(--heading);
@@ -3757,7 +3748,6 @@ html.px-cursor :is(a[href], button, [role="button"], summary, label, select) * {
   }
 }
 
-
 /* ── Touch screens ──────────────────────────────────────────────────────────
    Hover effects are kept for mouse and trackpad (see the (hover: hover) blocks
    above). On touch, a tap gives a brief pressed state instead, and the grey tap
@@ -3958,27 +3948,6 @@ button.pxb:disabled:active {
   --c4: clamp(80px, 10vw, 144px);
   --rule: rgba(28, 27, 26, 0.16);
   padding: calc(var(--bar) + var(--nav) + clamp(28px, 3.5vw, 48px)) var(--gutter) 0;
-}
-.chap {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 var(--c2);
-  font: 400 12px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--grey);
-}
-.chap::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--red);
-}
-.chap b {
-  font-weight: 400;
-  color: var(--red-text);
 }
 
 /* ── Pixel veil (components/site/PixelVeil.tsx) ──────────────────────────────

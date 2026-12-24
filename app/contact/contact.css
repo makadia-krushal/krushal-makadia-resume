@@ -120,9 +120,6 @@
     top: calc(var(--bar) + var(--nav) + 24px);
   }
 }
-.ct__body .chap {
-  font-weight: 400;
-}
 
 /* The note itself (the form) is styled in components/site/ContactForm.css, so
    the contact drawer on every page shares it. */
@@ -132,9 +129,7 @@
   display: grid;
   gap: var(--c3);
 }
-.ct__block .chap {
-  margin-bottom: 16px;
-}
+
 /* The address with its copy button (.ce): components/site/ContactForm.css. */
 .ct__social {
   list-style: none;

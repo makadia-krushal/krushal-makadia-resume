@@ -69,10 +69,6 @@ function Room({ ex, n, layout }: { ex: Exhibit; n: number; layout: string }) {
       </div>
 
       <div className="ex__text">
-        <p className="ex__meta" data-reveal>
-          <span>No. {pad(n)}</span>
-          {ex.discipline && <span>{ex.discipline}</span>}
-        </p>
         <h2 id={`${ex.id}-name`} className="display ex__name" data-reveal>
           <a href={href}>{ex.name}</a>
         </h2>
@@ -133,10 +129,6 @@ export default function PortfolioPage() {
       <JsonLd data={breadcrumbs([{ name: "Home", path: "/" }, { name: "Selected work", path: "/portfolio" }])} />
       <main id="main" className="pg pf">
         <header className="pf__head">
-          <p className="chap" data-reveal>
-            <b>{pad(exhibits.length)}</b>
-            projects, one designer
-          </p>
           <h1 className="display pf__title">
             {portfolio.title.split(" ").map((w, i) => (
               <span key={w} className="pf__tw" style={{ "--i": i } as CSSProperties}>

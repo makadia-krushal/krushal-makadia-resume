@@ -48,26 +48,7 @@
 main:not(.pg):not(.case) > .collab {
   margin-inline: var(--gutter);
 }
-.collab__label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: fit-content;
-  margin: 0 0 clamp(22px, 2.6vw, 36px);
-  padding: 9px 16px 9px 13px;
-  border: 1px solid rgba(243, 243, 233, 0.28);
-  font: 400 12px/1 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--on);
-}
-.collab__dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  background: var(--red);
-  animation: status-pulse 2.8s ease-in-out infinite;
-}
+
 .collab__title {
   /* Fits the first line to the panel's inner width: the page width minus the
      gutters, the panel's padding and border, and room for a scrollbar. */
@@ -239,7 +220,5 @@ main:not(.pg):not(.case) > .collab {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .collab__dot {
-    animation: none;
-  }
+  
 }

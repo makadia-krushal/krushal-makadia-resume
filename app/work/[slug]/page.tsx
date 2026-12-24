@@ -56,7 +56,6 @@ function Blk({ n, heading, children }: { n: number; heading: string; children: R
   return (
     <section className="blk" data-reveal>
       <header className="blk__head">
-        <span className="blk__no">{pad(n)}</span>
         <h2>{heading}</h2>
       </header>
       <div className="blk__body">{children}</div>
@@ -251,7 +250,6 @@ export default async function WorkPage({ params }: Params) {
         )}
 
         <a className="case__next" href={`/work/${next.slug}`}>
-          <span className="mono case__next-label">[ next case file ]</span>
           <p className="display">{next.name}</p>
           <span className="case__next-arrow" aria-hidden="true">
             →

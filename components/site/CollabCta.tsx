@@ -26,13 +26,9 @@ import "./CollabCta.css";
  * beside it for anyone who would rather write straight away.
  */
 export function CollabCta() {
-  const { label, lines, body, button } = collab;
+  const { lines, body, button } = collab;
   return (
     <section className="collab" aria-labelledby="collab-title">
-      <p className="collab__label" data-reveal>
-        <i className="collab__dot" aria-hidden="true" />
-        {label}
-      </p>
       <h2 id="collab-title" className="collab__title display">
         {lines.map((line, i) => (
           <span key={line} className={`collab__line collab__line--${i + 1} veil-line`} data-reveal style={{ "--d": i } as CSSProperties}>

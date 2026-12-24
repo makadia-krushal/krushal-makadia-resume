@@ -20,22 +20,7 @@
   justify-items: center;
   width: 100%;
 }
-.ea__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--red-text);
-  animation: ea-rise 0.8s var(--ease) both;
-}
-.ea__label i {
-  width: 8px;
-  height: 8px;
-  background: var(--red);
-}
+
 .ea__title {
   margin: clamp(12px, 1.4vw, 18px) 0 0;
   font-size: clamp(44px, 6.4vw, 92px);

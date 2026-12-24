@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { ButtonCursor } from "./ButtonCursor";
 
 /*
  * A pixel cursor and a short trail of square pixels.
@@ -156,5 +157,5 @@ export function PixelCursor() {
     };
   }, []);
 
-  return null;
+  return <ButtonCursor />;
 }

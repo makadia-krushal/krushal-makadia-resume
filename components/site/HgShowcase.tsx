@@ -101,9 +101,6 @@ export function HgShowcase({ items }: { items: ShowcaseItem[] }) {
 
       <div className="hgs__stage" role="tabpanel" id="hgs-panel" aria-labelledby={`hgs-tab-${active}`}>
         <div className="hgs__copy" key={active}>
-          <p className="hgs__step mono">
-            Decision {pad(active + 1)} <span>/ {pad(items.length)}</span>
-          </p>
           <h3>{item.title}</h3>
           <p className="hgs__body">{item.body}</p>
           {item.caption && <p className="hgs__cap">{item.caption}</p>}

@@ -1,0 +1,90 @@
+/* ── The cursor over a button (components/site/ButtonCursor.tsx) ─────────── */
+
+/* While the arrow is up it replaces the system cursor. (The class is repeated to
+   outweigh the pointer rules in globals.css.) */
+html.px-cursor.px-button.px-button,
+html.px-cursor.px-button.px-button * {
+  cursor: none !important;
+}
+
+/* The arrow's two colours are registered so that a change between them eases. */
+@property --bc-dot {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e33529;
+}
+
+.bc {
+  --bc-dot: var(--red);
+  --bc-lit: var(--spring);
+  transition: --bc-dot 0.2s ease;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 10000;
+  pointer-events: none;
+  visibility: hidden;
+  /* One ink edge and a cream rim around the whole shape, so it reads on cream,
+     ink and red alike. */
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink)) drop-shadow(0 0 1px var(--spring));
+}
+.bc.is-live {
+  visibility: visible;
+}
+
+/* Folded, every pixel sits on the click point at 2.5 times its size: together
+   they are the 10px square of the resting cursor. */
+.bc i {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  background: var(--bc-dot);
+  transform: translate(0, 0) scale(2.5);
+  transition: transform 0.2s steps(4, end);
+}
+/* Unfolded: the pixels step out to their places, tail last. */
+.bc.is-on i {
+  transform: translate(var(--x), var(--y)) scale(1);
+  transition: transform 0.24s steps(5, end) calc((8 - var(--k)) * 12ms);
+  animation: bc-light 1.8s steps(1, end) calc(0.45s + var(--k) * 55ms) infinite;
+}
+@keyframes bc-light {
+  0% {
+    background: var(--bc-lit);
+  }
+  5%,
+  100% {
+    background: var(--bc-dot);
+  }
+}
+
+/* Over a red button: a white arrow, with a pale pink running light. */
+.bc.is-white {
+  --bc-dot: #fff;
+  --bc-lit: var(--cherub);
+}
+
+/* Press: the arrow packs into its tip. Release springs it out. */
+.bc.is-down i {
+  transform: translate(calc(var(--x) * 0.4), calc(var(--y) * 0.4)) scale(1.1);
+  transition: transform 0.08s steps(2, end);
+}
+
+/* The KM monogram keeps the resting square: no larger pointer over it. */
+html.px-cursor.px-cursor a.km,
+html.px-cursor.px-cursor a.km * {
+  cursor: var(--px-arrow), auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc,
+  .bc i,
+  .bc.is-on i {
+    transition: none;
+    animation: none;
+  }
+}

@@ -502,10 +502,6 @@ export function EscapeArtboard() {
   return (
     <div className={`ea__wrap is-${phase}`}>
       <header className="ea__head">
-        <p className="ea__label mono">
-          <i aria-hidden="true" />
-          {notFound.label}
-        </p>
         <h1 className="display ea__title">
           {notFound.heading} <em>{notFound.headingAccent}</em>
         </h1>

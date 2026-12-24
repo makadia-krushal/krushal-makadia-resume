@@ -614,16 +614,7 @@
 .hgs__copy {
   animation: hgc-up 0.6s var(--ease) both;
 }
-.hgs__step {
-  margin: 0 0 clamp(18px, 2vw, 28px);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--hg-red-ink);
-}
-.hgs__step span {
-  color: rgba(243, 243, 233, 0.45);
-}
+
 .hgs__copy h3 {
   font-size: clamp(24px, 2.2vw, 32px);
   color: var(--spring);

@@ -4,7 +4,6 @@ import {
   faq,
   finale,
   hero,
-  journey,
   pages,
   profile,
   projects,
@@ -188,56 +187,6 @@ export function Work() {
           </div>
         </article>
       ))}
-    </section>
-  );
-}
-
-/**
- * The career timeline: "From fixing pixels to shaping the bigger picture."
- * It lives on the About page (it used to close the homepage's middle). The
- * page passes its own chapter label and class, so it sits in the page frame.
- */
-export function Journey({ className = "sec", label }: { className?: string; label?: React.ReactNode }) {
-  return (
-    <section id="journey" className={className} aria-labelledby="journey-title">
-      {label}
-      <h2 id="journey-title" className="display sec__title" data-reveal>
-        From fixing pixels to shaping the bigger picture.
-      </h2>
-      <ol className="rows">
-        {journey.map((m, i) => (
-          <li key={`${m.when}-${m.org}`} className={`row${m.kind === "milestone" ? " row--milestone" : ""}`} data-reveal style={{ ["--d" as string]: i % 3 }}>
-            <div>
-              <span className="row__when">{m.when}</span>
-              <p className="row__org">
-                {m.org}
-                {m.place ? ` · ${m.place}` : ""}
-              </p>
-            </div>
-            <h3 className="row__role">
-              {m.role.includes("\n")
-                ? m.role.split("\n").map((line) => (
-                    <span key={line} className="row__line">
-                      {line}
-                    </span>
-                  ))
-                : m.role}
-            </h3>
-            <div className="row__body">
-              <ul>
-                {m.featured && (
-                  <li className="row__feature">
-                    <strong>{m.featured.lead}</strong> {m.featured.text}
-                  </li>
-                )}
-                {m.points.map((pt) => (
-                  <li key={pt}>{pt}</li>
-                ))}
-              </ul>
-            </div>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

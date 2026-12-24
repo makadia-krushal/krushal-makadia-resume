@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type SyntheticEvent } from "react";
 import { collab } from "@/content/contact";
 import { ContactForm, CopyEmail } from "./ContactForm";
 import { PxButton, type PxSize } from "./PxButton";
@@ -27,18 +27,8 @@ import "./ContactDrawer.css";
 
 const OPEN_EVENT = "contact:open";
 const DRAWER_ID = "contact-drawer";
-/** How long the pixel curtain takes to close the panel (matches the CSS). */
-const CLOSE_MS = 700;
-
-/** Pixel curtain size: columns × rows over the panel. */
-const COLS = 10;
-const ROWS = 18;
-
-/** A fixed 0..1 value per cell, so the pattern is the same on every render. */
-const jitter = (x: number, y: number) => {
-  const n = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-  return n - Math.floor(n);
-};
+/** How long the panel takes to slide out (matches the CSS). */
+const CLOSE_MS = 520;
 
 /** Opens the drawer; focus goes back to `from` when it closes. */
 export function openContact(from?: HTMLElement | null) {
@@ -95,7 +85,12 @@ export function ContactDrawer() {
     returnTo.current = from ?? (document.activeElement as HTMLElement | null);
     setKept(hasNote(d));
     setMounted(true);
-    if (!d.open) d.showModal();
+    if (!d.open) {
+      d.showModal();
+      // Settle the off-screen position first, so the slide has somewhere to start from.
+      void d.querySelector<HTMLElement>(".cdr__panel")?.getBoundingClientRect();
+      void getComputedStyle(d, "::backdrop").backgroundColor;
+    }
     document.body.classList.add("locked");
     setState("open");
     // Focus the title, so it is announced and Tab leads into the form.
@@ -140,23 +135,6 @@ export function ContactDrawer() {
     if (e.target === e.currentTarget) close();
   };
 
-  const cells = [];
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const r = jitter(x, y);
-      // In: a sweep from the page's edge (the panel's left); out: back to it.
-      const d = Math.round(x * 20 + r * 100);
-      const out = Math.round((COLS - 1 - x) * 20 + r * 100);
-      cells.push(
-        <i
-          key={`${x}-${y}`}
-          className={r > 0.9 ? "is-red" : undefined}
-          style={{ "--d": `${d}ms`, "--o": `${out}ms` } as CSSProperties}
-        />,
-      );
-    }
-  }
-
   return (
     <dialog
       ref={dialog}
@@ -167,17 +145,8 @@ export function ContactDrawer() {
       onClick={onBackdrop}
     >
       <div className="cdr__panel">
-        {/* The pixels the panel is built from (decorative). */}
-        <span className="cdr__px" style={{ "--cols": COLS, "--rows": ROWS } as CSSProperties} aria-hidden="true">
-          {cells}
-        </span>
-
         <div className="cdr__inner">
           <header className="cdr__head">
-            <p className="cdr__label">
-              <i className="cdr__dot" aria-hidden="true" />
-              {t.label}
-            </p>
             <PxButton size="s" icon="close" className="cdr__close" onClick={close}>
               {t.close}
             </PxButton>

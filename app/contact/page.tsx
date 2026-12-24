@@ -69,8 +69,7 @@ export default function ContactPage() {
 
         <div className="ct__body">
           <section className="ct__form" aria-labelledby="ct-form-title" data-reveal>
-            <h2 id="ct-form-title" className="chap">
-              <b>01</b>
+            <h2 id="ct-form-title" className="sr-only">
               Tell me about it
             </h2>
             <ContactForm />
@@ -78,15 +77,13 @@ export default function ContactPage() {
 
           <aside className="ct__aside" aria-label="Other ways to reach me" data-reveal style={{ "--d": 1 } as CSSProperties}>
             <div className="ct__block">
-              <h2 className="chap">
-                <b>02</b>
+              <h2 className="sr-only">
                 Or write directly
               </h2>
               <CopyEmail />
             </div>
             <div className="ct__block">
-              <h2 className="chap">
-                <b>03</b>
+              <h2 className="sr-only">
                 Elsewhere
               </h2>
               <ul className="ct__social">
@@ -101,8 +98,7 @@ export default function ContactPage() {
               </ul>
             </div>
             <div className="ct__block">
-              <h2 className="chap">
-                <b>04</b>
+              <h2 className="sr-only">
                 The paperwork
               </h2>
               <PxButton href={profile.links.resume} icon="eyes" external>
