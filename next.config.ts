@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
     // every entry in content/assets.ts points at a local /public file.
     remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
     formats: ["image/avif", "image/webp"],
+    // 75 is the default for every image; 90 is for the Highgrove case study hero.
+    qualities: [75, 90],
   },
   // This project's page moved from /work/zorior: a permanent redirect keeps old links and search results working.
   async redirects() {
