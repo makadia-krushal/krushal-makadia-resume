@@ -11,8 +11,8 @@ import { site } from "@/content/site";
  * from content/site.ts (the same one the pages give as their canonical URL).
  *
  * Each page also lists its real images (<image:image>), so Google Images can
- * find the work. Temporary stock photos (temp: true in content/assets.ts) are
- * left out on purpose: they are not Krushal's work and must not be indexed as it.
+ * find the work. Concept visuals (concept: true in content/assets.ts) are
+ * left out on purpose: they are not client work and must not be indexed as it.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   // A fixed date (content/site.ts), not "now": Google ignores a lastmod that changes on every build.
@@ -22,9 +22,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const abs = (src: string) => (src.startsWith("http") ? src : `${site.url}${src}`);
   // Unique, absolute image URLs.
   const imgs = (srcs: string[]) => [...new Set(srcs.map(abs))];
-  // Only real (non-stock) assets.
+  // Only real (non-concept) assets.
   const real = (keys: (AssetKey | undefined)[]) =>
-    keys.flatMap((k) => (k && !assets[k].temp ? [assets[k].src] : []));
+    keys.flatMap((k) => (k && !("concept" in assets[k]) ? [assets[k].src] : []));
 
   const page = (path: string, priority: number, images: string[] = []): MetadataRoute.Sitemap[number] => ({
     url: `${site.url}${path}`,

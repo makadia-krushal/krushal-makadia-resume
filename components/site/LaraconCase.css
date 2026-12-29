@@ -1,0 +1,662 @@
+/* ── Laracon India 2026 case study (components/site/LaraconCase.tsx) ─────── */
+.lc {
+  --pad: var(--gutter);
+  --space: clamp(72px, 9vw, 140px);
+  --g: clamp(12px, 1.6vw, 24px);
+}
+
+/* Opening: the hall, full bleed, fading into the page, with the name on the fade. */
+.lc-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: max(520px, 100svh);
+  padding: calc(var(--bar) + var(--nav) + 20px) var(--pad) clamp(20px, 3vw, 40px);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--spring);
+}
+.lc-hero__bg {
+  z-index: -2;
+  object-fit: cover;
+}
+/* The fade: clear over the stage, solid page colour behind the name. The stops
+   ease in, so there is no visible edge where it begins. */
+.lc-hero::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 -1px;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    rgb(243 243 233 / 0) 0%,
+    rgb(243 243 233 / 0.08) 14%,
+    rgb(243 243 233 / 0.28) 28%,
+    rgb(243 243 233 / 0.6) 42%,
+    rgb(243 243 233 / 0.86) 54%,
+    rgb(243 243 233 / 0.98) 64%,
+    var(--spring) 72%
+  );
+}
+.lc-hero__back {
+  position: absolute;
+  top: calc(var(--bar) + var(--nav) + 20px);
+  left: var(--pad);
+  background: var(--spring);
+}
+.lc .lc-hero__title {
+  margin: 0;
+  font-size: clamp(36px, 9vw, 64px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--red);
+}
+.lc-hero__title span {
+  display: inline-block;
+  animation: lc-rise 0.9s var(--ease) both;
+}
+.lc-hero__title span + span {
+  animation-delay: 0.12s;
+}
+@keyframes lc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+
+.lc-intro {
+  display: grid;
+  gap: var(--g) var(--pad);
+  padding: var(--space) var(--pad) 0;
+}
+.lc .lc-intro__line {
+  margin: 0;
+  font-size: clamp(40px, 5.4vw, 92px);
+  line-height: 0.94;
+  text-wrap: balance;
+}
+.lc-intro__line em {
+  font-style: normal;
+  color: var(--red);
+}
+.lc-intro__copy p {
+  margin: 0 0 14px;
+  max-width: 34em;
+  font-size: clamp(17px, 1.5vw, 22px);
+  line-height: 1.45;
+}
+/* The facts as a conference pass (see Pass in the component). Ink ticket, red
+   stub, pixel-notched corners and a perforation of square holes. */
+.lc-pass {
+  --n: 8px;
+  grid-column: 1 / -1;
+  display: grid;
+  margin: clamp(20px, 3vw, 44px) 0 0;
+  color: var(--spring);
+}
+.fx .lc-pass[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.lc-pass dt {
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--spring) 58%, transparent);
+}
+.lc-pass dd {
+  margin: 10px 0 0;
+  font-size: clamp(15px, 1.25vw, 18px);
+  line-height: 1.4;
+}
+.lc-pass__main,
+.lc-pass__stub {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(24px, 3.2vw, 48px);
+}
+/* The ground, with corners notched by one pixel like the site's buttons. Drawn
+   on its own layer so the perforation holes can straddle the join. */
+.lc-pass__main::before,
+.lc-pass__stub::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  clip-path: polygon(0 var(--n), var(--n) var(--n), var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n), 100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%, var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)));
+}
+.lc-pass__main {
+  display: grid;
+  --bg: var(--ink);
+  gap: 28px;
+}
+.lc-pass__role dd {
+  font-size: clamp(17px, 1.6vw, 24px);
+}
+/* (Scoped so it wins over the global .display colour.) */
+.lc .lc-pass__role .display {
+  display: block;
+  margin-bottom: 6px;
+  font-size: clamp(48px, 6.4vw, 104px);
+  line-height: 0.92;
+  color: var(--spring);
+}
+.lc-pass__stub {
+  --bg: var(--red-text);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  transform-origin: 0 100%;
+  transition: translate 0.45s var(--pop), rotate 0.45s var(--pop);
+}
+.lc-pass__stub dt {
+  color: var(--spring);
+}
+.lc .lc-pass__stub .display {
+  display: block;
+  /* Sized from the stub, so the longest word always fits on one line. */
+  font-size: clamp(24px, 16cqi, 64px);
+  line-height: 0.95;
+  color: var(--spring);
+}
+.lc-pass__stub dd {
+  container-type: inline-size;
+}
+/* The perforation: square holes of page colour along the join. */
+.lc-pass__perf {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 16px;
+}
+.lc-pass__perf i {
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  background: var(--spring);
+}
+/* Completed: the pixels fill once, left to right, and stay full. */
+.lc-pass__load {
+  display: flex;
+  gap: 4px;
+  margin-top: 18px;
+}
+.lc-pass__load i {
+  width: 12px;
+  height: 12px;
+  background: var(--spring);
+}
+.fx .lc-pass.in .lc-pass__load i {
+  animation: lc-load 0.1s steps(1, end) calc(1.2s + var(--i) * 0.12s) backwards;
+}
+@keyframes lc-load {
+  from {
+    background: color-mix(in srgb, var(--spring) 28%, transparent);
+  }
+}
+
+/* Arrival: the pass prints across in steps, the holes punch one by one and the
+   stub drops into place. */
+.fx .lc-pass .lc-pass__main,
+.fx .lc-pass .lc-pass__stub {
+  opacity: 0;
+}
+.fx .lc-pass.in .lc-pass__main {
+  opacity: 1;
+  animation: lc-print 0.7s steps(12, end) both;
+}
+.fx .lc-pass.in .lc-pass__stub {
+  opacity: 1;
+  animation: lc-drop 0.5s var(--pop) 0.6s backwards;
+}
+.fx .lc-pass .lc-pass__perf i {
+  scale: 0;
+}
+.fx .lc-pass.in .lc-pass__perf i {
+  scale: 1;
+  transition: scale 0.15s steps(2, end) calc(0.9s + var(--i) * 35ms);
+}
+@keyframes lc-print {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes lc-slot {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+@keyframes lc-drop {
+  from {
+    opacity: 0;
+    translate: 0 -16px;
+  }
+}
+/* Pointing at the pass tugs the stub along the perforation. */
+@media (hover: hover) {
+  .lc-pass:hover .lc-pass__stub {
+    translate: 0 10px;
+    rotate: 1.2deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-pass__stub {
+    transition: none;
+  }
+  .fx .lc-pass.in .lc-pass__load i {
+    animation: none;
+  }
+}
+
+.lc-sec {
+  padding: var(--space) var(--pad) 0;
+}
+/* A chapter opening: name left, the point of it right. */
+.lc-head,
+.lc-role {
+  display: grid;
+  gap: 16px var(--pad);
+}
+.lc-head {
+  margin-bottom: clamp(36px, 4.4vw, 68px);
+}
+.lc .lc-head h2,
+.lc .lc-role__head h2 {
+  margin: 0;
+  font-size: var(--heading);
+  line-height: 0.94;
+  color: var(--red);
+  text-wrap: balance;
+}
+.lc-head p,
+.lc-role__head p {
+  margin: 0;
+  max-width: 27em;
+  font-size: clamp(19px, 1.9vw, 28px);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.lc-role__head p {
+  margin-top: 16px;
+}
+
+/* Titled notes: one column on phones, columns or ruled rows when wide. */
+.lc-points,
+.lc-steps {
+  display: grid;
+  gap: 28px var(--pad);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lc-points h3,
+.lc-steps h3 {
+  margin: 0 0 8px;
+  font: 600 clamp(18px, 1.4vw, 21px)/1.25 var(--sans, inherit);
+  color: var(--ink);
+}
+.lc-points p,
+.lc-steps p,
+.lc-why p {
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.lc-points--rows {
+  gap: 0;
+}
+.lc-points--rows li {
+  padding-block: 20px;
+  border-top: 1px solid rgba(28, 27, 26, 0.16);
+}
+
+/* Process: one pixel line runs through the five stages and fills as it arrives. */
+.lc-steps {
+  gap: 0;
+}
+.lc-steps li {
+  position: relative;
+  padding: 0 0 28px 32px;
+}
+.lc-steps li:last-child {
+  padding-bottom: 0;
+}
+.lc-steps li::before,
+.lc-steps li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  background: var(--red);
+}
+.lc-steps li::before {
+  top: 6px;
+  width: 12px;
+  height: 12px;
+}
+.lc-steps li::after {
+  top: 26px;
+  bottom: 2px;
+  left: 4px;
+  width: 4px;
+  background: repeating-linear-gradient(to bottom, var(--red) 0 4px, transparent 4px 8px);
+}
+.lc-steps li:last-child::after {
+  display: none;
+}
+
+/* A picture and the pixel cells that uncover it. */
+.lc-shot {
+  position: relative;
+  overflow: hidden;
+}
+.fx .lc-shot[data-reveal] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.lc-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.9s var(--ease);
+}
+@media (hover: hover) {
+  .lc-shot:hover img {
+    scale: 1.04;
+  }
+}
+.lc .pxm {
+  display: none;
+}
+.fx .lc .pxm {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  pointer-events: none;
+}
+.lc .pxm i {
+  --c: var(--spring);
+  display: block;
+  width: calc(100% + 1px);
+  height: calc(100% + 1px);
+  background: var(--spring);
+}
+.lc .pxm i.is-red {
+  --c: var(--red);
+}
+.fx .lc .lc-shot.in .pxm i {
+  animation: veil-off 0.42s steps(3, jump-none) calc(0.1s + var(--d)) both;
+}
+
+/* Creative decisions: words and the picture that shows them, side by side. */
+.lc-row {
+  display: grid;
+  gap: clamp(24px, 3vw, 40px) var(--pad);
+  align-items: center;
+}
+.lc-row + .lc-row {
+  margin-top: var(--space);
+}
+.lc .lc-why h3 {
+  margin: 0 0 clamp(14px, 1.4vw, 22px);
+  max-width: 12em;
+  font-size: clamp(30px, 3.4vw, 54px);
+  line-height: 0.98;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.lc-why p + p {
+  margin-top: 1em;
+}
+.lc-why .pxb {
+  margin-top: clamp(20px, 2vw, 30px);
+}
+.lc-mark {
+  display: grid;
+  place-items: center;
+  padding: clamp(28px, 4vw, 64px);
+  background: #ff9933;
+}
+.lc-mark img {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.lc-inks {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--g);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+}
+.lc-inks i {
+  display: block;
+  height: clamp(72px, 9vw, 132px);
+  margin-bottom: 10px;
+  border: 1px solid rgba(28, 27, 26, 0.14);
+}
+.lc-end__pic {
+  margin: 0 calc(-1 * var(--pad)) clamp(32px, 4vw, 60px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .lc-hero__bg {
+      animation: lc-sink linear both;
+      animation-timeline: scroll();
+      animation-range: 0 100svh;
+    }
+  }
+}
+@keyframes lc-sink {
+  to {
+    translate: 0 12%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-hero__title span {
+    animation: none;
+  }
+}
+
+/* Badges fanned out like a hand of cards, on ink so the bands glow. */
+.lc-badges {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding: clamp(56px, 7vw, 110px) clamp(16px, 2.4vw, 36px);
+  background: var(--ink);
+  list-style: none;
+}
+.lc-badges li {
+  --turn: calc((var(--i) - 1.5) * 5deg);
+  width: min(24%, 300px);
+  margin-inline: -0.6%;
+  rotate: var(--turn);
+  translate: 0 calc((var(--i) - 1.5) * (var(--i) - 1.5) * 10px);
+  transition: rotate 0.5s var(--pop), translate 0.5s var(--pop);
+}
+.fx .lc-badges:not(.in) li {
+  rotate: 0deg;
+  translate: calc((1.5 - var(--i)) * 100%) 0;
+}
+.lc-badges img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+@media (hover: hover) {
+  .lc-badges.in li:hover {
+    position: relative;
+    z-index: 2;
+    rotate: 0deg;
+    translate: 0 -18px;
+  }
+}
+@media (min-width: 800px) {
+  .lc-intro {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+  }
+  .lc-pass {
+    grid-template-columns: minmax(0, 1fr) clamp(230px, 24%, 340px);
+  }
+  .lc-pass__main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--pad);
+  }
+  .lc-pass__role {
+    grid-column: 1 / -1;
+  }
+  .lc-pass__perf {
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    padding: 16px 0;
+  }
+  .lc-pass__perf i {
+    margin: 0 0 0 -4px;
+  }
+  .fx .lc-pass.in .lc-pass__stub {
+    animation-name: lc-slot;
+  }
+  @media (hover: hover) {
+    .lc-pass:hover .lc-pass__stub {
+      translate: 10px 0;
+    }
+  }
+  .lc-head {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+  .lc-role {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+  .lc-points:not(.lc-points--rows) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lc-points--rows li {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
+    gap: var(--g);
+    padding-block: 26px;
+  }
+  .lc-points--rows h3 {
+    margin: 0;
+  }
+  .lc-row--mark {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .lc-row--web {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .lc-row--ink {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .lc-row--tee {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .lc-row--badges {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+@media (min-width: 1000px) {
+  .lc-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .lc-steps li,
+  .lc-steps li:last-child {
+    padding: 36px clamp(16px, 2vw, 32px) 0 0;
+  }
+  .lc-steps li::before {
+    top: 0;
+  }
+  .lc-steps li::after {
+    top: 4px;
+    right: 8px;
+    bottom: auto;
+    left: 20px;
+    width: auto;
+    height: 4px;
+    background: repeating-linear-gradient(to right, var(--red) 0 4px, transparent 4px 8px);
+  }
+}
+
+/* The story opens full bleed: it drops the case page's outer padding (the
+   next-case link below keeps its margins). */
+.case:has(> .lc) {
+  padding: 0;
+}
+.case:has(> .lc) > .case__next {
+  margin-inline: var(--gutter);
+}
+
+/* Narrow: every decision reads words first, then its picture, edge to edge. */
+@media (max-width: 799px) {
+  .lc-row > .lc-why {
+    order: -1;
+  }
+  .lc-row > .lc-shot,
+  .lc-row > .lc-mark,
+  .lc-row > .lc-badges {
+    margin-inline: calc(-1 * var(--pad));
+  }
+  .lc-row > .lc-mark {
+    padding-block: 15vw;
+  }
+  .lc-row > .lc-shot,
+  .lc-end__pic {
+    aspect-ratio: 1;
+  }
+  .lc-row--tee > .lc-shot {
+    aspect-ratio: 1600 / 1292;
+  }
+  .lc-row--web > .lc-shot {
+    aspect-ratio: 1713 / 1160;
+  }
+}
+/* Tablets: the same, a little shorter, so pictures do not outweigh the words. */
+@media (min-width: 600px) and (max-width: 799px) {
+  .lc-row--tee > .lc-shot,
+  .lc-end__pic {
+    aspect-ratio: 3 / 2;
+  }
+  .lc-row > .lc-mark {
+    padding-block: 7vw;
+  }
+}
+
+/* Phones: the name stacks at the left, clear of the floating mail button. */
+@media (max-width: 599px) {
+  .lc-hero {
+    align-items: flex-start;
+  }
+  .lc .lc-hero__title {
+    max-width: 7em;
+    text-align: left;
+  }
+}

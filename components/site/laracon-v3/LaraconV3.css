@@ -1,0 +1,648 @@
+/* ── Laracon India 2026, Version 3: "One thread" (LaraconV3.tsx, Parts.tsx) ── */
+.l3 {
+  --pad: var(--gutter);
+  --w: clamp(18px, 3.4vw, 56px); /* the strap */
+  --space: clamp(88px, 11vw, 176px);
+  --saffron: #ff9933; /* the event's own orange */
+  --left: var(--pad);
+  --right: calc(100% - var(--pad) - var(--w));
+  --mid: calc(50% - var(--w) / 2);
+  overflow-x: clip;
+}
+.case:has(> .l3) {
+  padding: 0;
+}
+.case:has(> .l3) > .case__next {
+  margin-inline: var(--gutter);
+}
+.l3 img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── Opening: the pass on its strap ── */
+.l3-hero {
+  position: relative;
+  display: grid;
+  min-height: max(600px, 100svh);
+  padding: calc(var(--bar) + var(--nav) + 20px) var(--pad) clamp(28px, 4vw, 60px);
+  background: var(--saffron);
+  overflow: clip;
+}
+.l3-hero__back {
+  position: absolute;
+  top: calc(var(--bar) + var(--nav) + 20px);
+  left: var(--pad);
+  z-index: 3;
+  background: var(--spring);
+}
+.l3-hero__words {
+  align-self: end;
+  max-width: min(56vw, 860px);
+}
+.l3 .l3-hero h1 {
+  margin: 0;
+  max-width: none;
+  font-size: clamp(60px, min(11.4vw, 22svh), 210px);
+  line-height: 0.9;
+  color: var(--ink);
+}
+.l3-hero h1 span {
+  display: block;
+  white-space: nowrap;
+}
+.l3-hero__words p {
+  margin: clamp(18px, 2vw, 32px) 0 0;
+  max-width: 27em;
+  font-size: clamp(17px, 1.45vw, 21px);
+  line-height: 1.45;
+  color: var(--ink);
+}
+/* The point it hangs from sits just under the site's header. */
+.l3-hero__hang {
+  --card: min(25vw, 41svh, 380px);
+  --drop: clamp(90px, 17svh, 200px);
+  position: absolute;
+  top: 0;
+  right: calc(var(--pad) + 4vw);
+  width: var(--card);
+  height: 100%;
+  pointer-events: none;
+}
+.l3-pend {
+  --a: 0deg;
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(var(--a));
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+.l3-pend__strap {
+  width: var(--w);
+  height: calc(var(--bar) + var(--nav) + var(--drop));
+  background: url("/images/laracon/strap-v.webp") 50% 100% / 100% auto;
+}
+.l3-pend__clip {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--w) * 0.62);
+  height: 34px;
+  margin: -4px 0 -16px;
+  border: 5px solid #b9b7af;
+  border-top-width: 11px;
+  border-radius: 3px 3px 12px 12px;
+}
+.l3-pass {
+  /* The meander border from the event's badges, drawn as one repeating tile. */
+  --key: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='20'%3E%3Cpath d='M0 18H21V2H5V12H14V8' fill='none' stroke='%231c1b1a' stroke-width='2.4'/%3E%3C/svg%3E");
+  width: 100%;
+  padding: 30px 0 0;
+  background: var(--key) 0 0 / 24px 20px repeat-x, #f7f8fa;
+  box-shadow: 0 26px 40px -14px rgb(90 42 0 / 0.5);
+  text-align: center;
+  color: var(--ink);
+  pointer-events: auto;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.is-held .l3-pass {
+  cursor: grabbing;
+}
+.l3-pass__word {
+  display: block;
+  margin-top: 8px;
+  font: 400 calc(var(--card) * 0.13) / 1 var(--display);
+}
+.l3-pass__word b {
+  font-weight: inherit;
+  color: var(--saffron);
+}
+.l3 .l3-pass img {
+  width: 66%;
+  margin: 5% auto 4%;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.l3-pass p {
+  margin: 0;
+  padding: 0 10px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.l3-pass strong {
+  display: block;
+  font-size: clamp(17px, calc(var(--card) * 0.075), 26px);
+}
+.l3-pass .l3-pass__role {
+  margin-top: 6%;
+  padding: 12px 10px;
+  background: var(--red-text);
+  color: #fff;
+  font-size: clamp(16px, calc(var(--card) * 0.06), 21px);
+  font-weight: 600;
+}
+
+/* ── The strap down the page. --x is where this length hangs, --to where it goes next. ── */
+.l3-sec {
+  position: relative;
+  padding: var(--space) var(--pad);
+}
+.l3-open {
+  --x: var(--right);
+  --to: var(--left);
+}
+.l3-concept {
+  --x: var(--left);
+  --to: var(--right);
+}
+.l3-id {
+  --x: var(--right);
+  --to: var(--left);
+}
+.l3-web,
+.l3-venue {
+  --x: var(--left);
+}
+.l3-speak {
+  --x: var(--mid);
+  --to: var(--left);
+}
+.l3-strap__v,
+.l3-strap__h {
+  position: absolute;
+  pointer-events: none;
+}
+.l3-strap__v {
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: var(--w);
+  background: url("/images/laracon/strap-v.webp") 0 0 / 100% auto repeat-y;
+}
+.l3-strap__h {
+  bottom: 0;
+  left: min(var(--x), var(--to));
+  width: calc(max(var(--x), var(--to)) - min(var(--x), var(--to)) + var(--w));
+  height: var(--w);
+  background: url("/images/laracon/strap-h.webp") 0 0 / auto 100% repeat-x;
+}
+/* The folds: plain cloth turned over at 45 degrees where the strap changes direction. */
+.l3-strap__h::before,
+.l3-strap__h::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: var(--w);
+  height: 100%;
+}
+.l3-strap__h::before {
+  left: 0;
+}
+.l3-strap__h::after {
+  right: 0;
+}
+.l3-strap__h--left::before,
+.l3-strap__h--left::after {
+  background: linear-gradient(135deg, #1e1d1c 49.4%, #6d6a64 49.4% 51%, #343230 51%);
+}
+.l3-strap__h--right::before,
+.l3-strap__h--right::after {
+  background: linear-gradient(45deg, #1e1d1c 49.4%, #6d6a64 49.4% 51%, #343230 51%);
+}
+
+.l3-head {
+  margin-bottom: clamp(32px, 4vw, 64px);
+}
+.l3 .l3-head h2 {
+  margin: 0;
+  font-size: var(--heading);
+  line-height: 0.94;
+  color: var(--red);
+}
+.l3-head p {
+  margin: 14px 0 0;
+  max-width: 24em;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.4;
+}
+
+/* The strap's --x is also the name the button's letters move by: clear it here. */
+.l3-head__live {
+  --x: initial;
+  margin-top: clamp(18px, 1.8vw, 28px);
+}
+
+/* ── Overview ── */
+.l3 .l3-open__line {
+  margin: 0;
+  max-width: 12em;
+  font-size: clamp(44px, 7vw, 128px);
+  line-height: 0.94;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.l3-open__line em {
+  font-style: normal;
+  color: var(--red);
+}
+.l3-open dl {
+  display: grid;
+  gap: 22px var(--pad);
+  margin: clamp(48px, 6vw, 100px) 0 0;
+}
+.l3-open dt {
+  font-size: 16px;
+  color: var(--grey);
+}
+.l3-open dd {
+  margin: 4px 0 0;
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.4;
+}
+
+/* ── Concept ── */
+.l3-concept__brief {
+  margin: 0;
+  max-width: 19em;
+  font-size: clamp(26px, 3.5vw, 58px);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.l3-concept ul {
+  display: grid;
+  gap: 24px var(--pad);
+  margin: clamp(40px, 5vw, 80px) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(17px, 1.3vw, 20px);
+  line-height: 1.45;
+}
+
+/* ── Identity: the elephant walks across, behind the strap ── */
+.l3-id {
+  overflow-x: clip;
+}
+.l3-id .l3-strap {
+  position: relative;
+  z-index: 1;
+}
+.l3-id .l3-strap,
+.l3-id__walk {
+  display: block;
+}
+.l3-id .l3-strap {
+  position: static;
+}
+.l3-id .l3-strap i {
+  z-index: 1;
+}
+.l3-id__walk img {
+  width: min(62vw, 1000px, 96svh);
+  margin-inline: auto;
+  mix-blend-mode: multiply;
+}
+
+/* ── Collateral: one strap, everything hanging from it ── */
+.l3-rail {
+  position: relative;
+}
+.l3-rail .l3-head {
+  margin: 0;
+  padding: var(--space) var(--pad) clamp(28px, 4vw, 48px) calc(var(--pad) * 2 + var(--w));
+}
+.l3-rail__view {
+  position: relative;
+}
+/* The strap carries on past this heading until it meets the one across. */
+.l3-rail:not(.is-pinned) .l3-head {
+  position: relative;
+}
+.l3-rail:not(.is-pinned) .l3-head::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--left);
+  width: var(--w);
+  background: url("/images/laracon/strap-v.webp") 0 0 / 100% auto repeat-y;
+}
+.l3-rail__scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+}
+.l3-rail__scroll:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.l3-rail__track {
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+.l3-rail__strap {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: var(--w);
+  background: url("/images/laracon/strap-h.webp") 0 0 / auto 100% repeat-x;
+}
+.l3-rail ul {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(24px, 3.4vw, 60px);
+  margin: 0;
+  padding: var(--w) var(--pad) 36px;
+  list-style: none;
+}
+.l3-hang {
+  --a: 0deg;
+  --size: 44svh;
+  flex: none;
+  width: calc(var(--size) * var(--k, 1.24));
+  max-width: 78vw;
+  padding-top: var(--drop);
+  position: relative;
+  transform: rotate(var(--a));
+  transform-origin: 50% 0;
+}
+.l3-hang--s {
+  --k: 0.62;
+}
+.l3-hang--m {
+  --k: 1;
+}
+/* A short strap and the clip that grips the piece. */
+.l3-hang::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: calc(var(--drop) - 4px);
+  background: #1e1d1c;
+}
+.l3-hang::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--drop) - 10px);
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 20px;
+  background: linear-gradient(#cfcdc5, #98958c);
+}
+.l3-hang figure {
+  margin: 0;
+}
+.l3-hang figcaption {
+  margin-top: 10px;
+  font-size: 16px;
+  text-align: center;
+}
+@media (min-width: 900px) {
+  .l3-rail.is-pinned {
+    height: calc(100svh + var(--travel, 0px));
+  }
+  .is-pinned .l3-rail__view {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    padding-top: calc(var(--bar) + var(--nav));
+  }
+  .is-pinned .l3-rail__scroll {
+    overflow: visible;
+  }
+  .is-pinned .l3-rail__track {
+    will-change: transform;
+  }
+  .is-pinned .l3-head {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: end;
+    gap: 14px 40px;
+    padding: 0 200px clamp(20px, 3vw, 40px) var(--pad);
+  }
+  .is-pinned .l3-hang {
+    --size: min(52svh, 38vw);
+  }
+}
+
+/* ── Speakers: hung either side of the strap ── */
+.l3-speak ul {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.l3-speak li {
+  position: relative;
+}
+
+/* ── Venue ── */
+.l3-venue {
+  padding-bottom: 0;
+}
+.l3-venue__stage {
+  display: grid;
+  gap: clamp(14px, 2vw, 32px);
+  padding-bottom: var(--space);
+}
+.l3-end img {
+  height: clamp(320px, 66vw, 100svh);
+  object-fit: cover;
+}
+
+@media (min-width: 900px) {
+  /* Text keeps clear of whichever side the strap is on. */
+  .l3-open,
+  .l3-id {
+    padding-right: calc(var(--pad) * 2 + var(--w));
+  }
+  .l3-concept,
+  .l3-web,
+  .l3-venue {
+    padding-left: calc(var(--pad) * 2 + var(--w));
+  }
+  .l3-open dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .l3-concept ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .l3-concept b {
+    display: block;
+  }
+  .l3-speak ul {
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(28px, 4vw, 64px) calc(var(--w) + 2 * clamp(20px, 3vw, 48px));
+  }
+  .l3-speak li:nth-child(even) {
+    top: clamp(60px, 9vw, 150px);
+  }
+  .l3-speak {
+    padding-bottom: calc(var(--space) + clamp(60px, 9vw, 150px));
+  }
+  .l3-venue__stage {
+    grid-template-columns: minmax(0, 1fr) 26%;
+  }
+  .l3-venue__stage img:nth-child(2) {
+    grid-area: 1 / 2 / 3;
+    align-self: start;
+  }
+}
+
+/* Phones and small tablets: the strap keeps to the left edge and the page hangs beside it. */
+@media (max-width: 899px) {
+  .l3 {
+    --left: 0px;
+    --right: 0px;
+    --mid: 0px;
+    --w: 18px;
+  }
+  .l3-sec {
+    padding-left: calc(var(--w) + var(--pad));
+  }
+  .l3-strap__h {
+    display: none;
+  }
+  .l3-rail .l3-head {
+    padding-left: calc(var(--w) + var(--pad));
+  }
+  .l3-rail__track {
+    --w: 30px;
+  }
+  .l3-hang {
+    --size: min(58vw, 40svh);
+  }
+  .l3-hero {
+    --card: min(46vw, 27svh, 300px);
+    --drop: clamp(16px, 4svh, 60px);
+  }
+  /* The words start below the pass, however small the screen. */
+  .l3-hero__words {
+    max-width: none;
+    padding-top: calc(var(--drop) + var(--card) * 1.52 + 48px);
+  }
+  .l3 .l3-hero h1 {
+    font-size: clamp(56px, min(19vw, 13svh), 150px);
+  }
+  .l3-hero__words p {
+    max-width: 30em;
+    padding-right: 84px; /* clear of the floating mail button */
+    font-size: 16px;
+  }
+  .l3-hero__hang {
+    --card: inherit;
+    --drop: inherit;
+    --w: 30px;
+    right: 9vw;
+  }
+  /* The small pass keeps the name and role; the craft is in the facts below. */
+  .l3-pass p span {
+    display: none;
+  }
+  .l3-id__walk img {
+    width: 100%;
+  }
+  .l3-venue__stage img:nth-child(2) {
+    width: 56%;
+  }
+}
+
+/* Phones on their side: words and pass sit next to each other. */
+@media (max-width: 899px) and (orientation: landscape) {
+  .l3-hero {
+    --card: 170px;
+    --drop: 4px;
+    min-height: max(390px, 100svh);
+  }
+  .l3-hero__words {
+    max-width: 62%;
+    padding-top: 56px;
+  }
+  .l3 .l3-hero h1 {
+    font-size: min(12vw, 88px);
+  }
+  .l3-hero__words p {
+    padding-right: 0;
+  }
+  .l3-hero__hang {
+    right: 14vw;
+  }
+}
+
+/* ── Motion ── */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The strap is drawn at reading height: down the side, then across, then down again. */
+    .l3-strap__v,
+    .l3-rail:not(.is-pinned) .l3-head::before {
+      animation: l3-down linear both;
+      animation-timeline: view();
+      animation-range: cover 48vh cover calc(100% - 65vh);
+    }
+    .l3-open .l3-strap__v {
+      animation-range: cover 0vh cover calc(100% - 65vh);
+    }
+    .l3-strap__h {
+      animation: l3-left linear both;
+      animation-timeline: view();
+      animation-range: cover 34vh cover 48vh;
+    }
+    .l3-strap__h--right {
+      animation-name: l3-right;
+    }
+    .l3-id {
+      view-timeline: --walk;
+    }
+    .l3-id__walk img {
+      animation: l3-walk linear both;
+      animation-timeline: --walk;
+      animation-range: cover 10% cover 90%;
+    }
+  }
+}
+@keyframes l3-down {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes l3-left {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes l3-right {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes l3-walk {
+  from {
+    translate: 26vw 0;
+  }
+  to {
+    translate: -26vw 0;
+  }
+}

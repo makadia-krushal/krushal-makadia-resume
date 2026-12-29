@@ -73,7 +73,7 @@
 
 .xp__org {
   margin: 0;
-  font-size: clamp(32px, 4.6vw, 68px);
+  font-size: min(48px, 12.5vw); /* 48px; only phones under 384px wide go smaller, so long names fit */
   line-height: 0.98;
   color: var(--ink);
   text-wrap: balance;

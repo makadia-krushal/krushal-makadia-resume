@@ -54,15 +54,9 @@ A Web3Forms key is public by design: it can only send mail to its owner. Without
 - Resend’s free plan has daily and monthly sending limits; check your Resend dashboard.
 - The per-browser limit uses localStorage, so it is a courtesy against accidental repeats, not security.
 
-## Replacing temporary images
+## Images
 
-Every image is a key in `content/assets.ts`. Entries with `temp: true` are Unsplash stock photos used only for composition. They are not Krushal's work or client screenshots, and they render a small "temp image" tag.
-
-1. Put the file in `public/images/`.
-2. Point `src` at it (e.g. `/images/portrait.png`), update `width`, `height` and `alt`.
-3. Set `temp: false`. When none are left, set `SHOW_TEMP_BADGES = false` and remove the Unsplash host from `next.config.ts`.
-
-The portrait is turned into a halftone at runtime. A cut-out PNG with a transparent background gives the best silhouette. The current portrait is a stand-in stock photo.
+Project images are keys in `content/assets.ts`, with files in `public/images/work/`. Entries marked `concept: true` are illustrative mockups, not client screens, and stay out of the image sitemap. Replace them with real screens when they can be shared.
 
 ## Still to fill in
 

@@ -5,7 +5,7 @@
  *  Single source of truth: public/Krushal_Makadia_UIUX_4Years.pdf
  *  Nothing here is invented: every fact, date and number maps to the resume.
  *  Project case files are built only from what the resume says about each
- *  piece of work. Visuals are TEMPORARY stock photos (see content/assets.ts).
+ *  piece of work. Some visuals are concept mockups (see content/assets.ts).
  *
  *  Anything marked `placeholder: true` (or a "To add" note) is information
  *  that is NOT in the resume. It renders as a visible yellow "to add" note
@@ -112,7 +112,7 @@ export const faq = [
   },
   {
     q: "What are you doing now?",
-    a: "UI/UX, graphics and AI-assisted creative workflows, plus leading the visual identity for Laracon India 2026.",
+    a: "UI/UX, graphics and AI-assisted creative workflows. Most recently I led the visual identity for Laracon India 2026.",
   },
   {
     q: "How do you use AI?",
@@ -175,7 +175,6 @@ export const journey: Milestone[] = [
       "Work often earned direct client praise for creativity, attention to detail and timely delivery.",
     ],
     note: "promoted to team lead",
-    asset: "team",
   },
   {
     when: "Jun - Jul 2024",
@@ -215,7 +214,7 @@ export const journey: Milestone[] = [
     kind: "job",
     featured: {
       lead: "Creative Lead, Laracon India 2026.",
-      text: "Leading the complete visual identity for an international Laravel developer conference, from website to on-ground collateral.",
+      text: "Led the complete visual identity for an international Laravel developer conference, from website to on-ground collateral.",
     },
     points: [
       "UI/UX, product, visual, marketing, event and AI-assisted design for government and e-commerce clients.",
@@ -224,7 +223,6 @@ export const journey: Milestone[] = [
       "Claude, ChatGPT, Codex and Google Flow woven into ideation and design.",
     ],
     note: "where I am today",
-    asset: "office",
   },
 ];
 
@@ -258,7 +256,7 @@ export type Project = {
   /** Sector tag on the homepage card, when it differs from `sector` (used by the case pages). */
   workSector?: string;
   platform: string;
-  status: "Delivered" | "In progress";
+  status: "Delivered" | "In progress" | "Successfully Completed";
   role: string;
   /** Leave out when the resume does not name tools for the project. */
   tools?: string[];
@@ -292,16 +290,16 @@ const projectList: Omit<Project, "slug">[] = [
     client: "Laracon India",
     sector: "International Conference · Event design",
     platform: "Website, print & on-ground collateral",
-    status: "In progress",
+    status: "Successfully Completed",
     role: "Creative Lead: Design & Visual Identity",
     context:
-      "Laracon India is an international Laravel developer conference. I lead its complete visual identity, from the website through to what people wear, hold and walk past on the day.",
+      "Laracon India is an international Laravel developer conference. I led its complete visual identity, from the website through to what people wear, hold and walk past on the day.",
     problem:
       "A large, community-driven event lives on many surfaces at once. The identity had to feel like one experience across screens and the physical venue.",
     contribution: [
-      "Lead and execute the complete visual identity for Laracon India 2026",
-      "Own design across digital and physical touchpoints: T-shirts, badges, lanyards, stage backdrops and digital creatives",
-      "Partner with organisers and stakeholders from early concept through on-ground execution",
+      "Led and executed the complete visual identity for Laracon India 2026",
+      "Owned design across digital and physical touchpoints: T-shirts, badges, lanyards, stage backdrops and digital creatives",
+      "Partnered with organisers and stakeholders from early concept through on-ground execution",
     ],
     process: ["Concept", "Identity", "Website", "Event collateral", "On-ground"],
     outcomes: [
@@ -309,13 +307,14 @@ const projectList: Omit<Project, "slug">[] = [
       { value: 5, suffix: " touchpoints", label: "T-shirts, badges, lanyards, backdrops, digital" },
       { value: 1, suffix: " owner", label: "of the identity, end to end" },
     ],
-    outcomeNote: "To add: attendance, speaker count or press once the edition you want to show is public.",
-    images: { main: "laraconShowcase", detail: "laraconDetail", extra: "laraconExtra" },
+    outcomeNote: "To add: attendance, speaker count or press for the 2026 event.",
+    link: { label: "Visit Live Website", href: "https://laracon.in/laracon-2026/index.html" },
+    images: { main: "laraconShowcase", detail: "laraconDetail" },
     motif: "film",
     annotation: "one identity, screen to stage",
     blurb: {
       idea: "An international Laravel developer conference needed one identity that holds together from the website to the venue floor.",
-      part: "I lead the full visual identity: the website, T-shirts, badges, lanyards, stage backdrops and digital creatives, working with the organisers from first concept to on-ground execution.",
+      part: "I led the full visual identity: the website, T-shirts, badges, lanyards, stage backdrops and digital creatives, working with the organisers from first concept to on-ground execution.",
     },
   },
   {
@@ -401,7 +400,7 @@ const projectList: Omit<Project, "slug">[] = [
       { value: 6, suffix: " views", label: "sky-high, apartments, interiors, amenities, layouts, environments" },
     ],
     outcomeNote: "Client accounts: Global & Co., Casagrand, Skyi, Rajyash, Sora & Saki, Sattva Lummina, Centroid - Sanghavi Realty and Legal Discovery.",
-    images: { main: "vistaMain", detail: "vistaDetail" },
+    images: { main: "legalMain", detail: "legalDetail" },
     motif: "map",
     annotation: "walk it before you visit it",
     blurb: {
@@ -430,7 +429,7 @@ const projectList: Omit<Project, "slug">[] = [
     process: ["Workflows", "Order flow", "Software UI", "Hardware touchpoints", "Consistency"],
     outcomes: [{ value: 2, suffix: " surfaces", label: "software interfaces and hardware touchpoints" }],
     outcomeNote: "To add: screens and the result for staff (speed, fewer errors) if you can share them.",
-    images: { main: "posMain", detail: "posDetail" },
+    images: { main: "realtyMain", detail: "realtyDetail" },
     motif: "wizard",
     annotation: "fast for staff under pressure",
     blurb: {

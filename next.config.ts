@@ -13,9 +13,6 @@ const nextConfig: NextConfig = {
   // Inline the (small) stylesheet into the HTML, so no CSS file blocks the first paint.
   experimental: { inlineCss: true },
   images: {
-    // Temporary imagery is served from Unsplash. Remove this host once
-    // every entry in content/assets.ts points at a local /public file.
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }],
     formats: ["image/avif", "image/webp"],
     // 75 is the default for every image; 90 is for the Highgrove case study hero.
     qualities: [75, 90],

@@ -57,8 +57,8 @@ export const highgrove = {
       ["Platform", "Web dashboard, desktop"],
     ] as [string, string][],
     image: {
-      src: "/images/highgrove/hero.webp",
-      alt: "The Highgrove Beds ordering portal on a tablet held in both hands, under the Highgrove logo: the Add New Order screen with photo tiles for Mattress, Base, HeadBoard and Full Set beside the dark sidebar.",
+      src: "/images/work/highgrove-hero.webp",
+      alt: "The Highgrove Beds ordering screens on a laptop and a tablet on a wooden desk: new order tiles and the full set configurator.",
       width: 2000,
       height: 1125,
     },

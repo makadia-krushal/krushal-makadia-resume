@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { CaseVideo } from "@/components/site/CaseVideo";
 import { CollabCta } from "@/components/site/CollabCta";
 import { HighgroveCase } from "@/components/site/HighgroveCase";
+import { LaraconCase } from "@/components/site/LaraconCase";
 import { Contact } from "@/components/site/Sections";
 import { Img } from "@/components/site/Img";
 import { PxButton } from "@/components/site/PxButton";
@@ -183,7 +184,10 @@ export default async function WorkPage({ params }: Params) {
         ])}
       />
       <main id="main" className="case">
-        {project.id === "credentialing" ? (
+        {project.id === "laracon" ? (
+          // Laracon India 2026 is hung as an exhibition of the event's own designs
+          <LaraconCase study={study} project={project} />
+        ) : project.id === "credentialing" ? (
           // Highgrove Beds has its own layout, with real screens in mockups
           <HighgroveCase />
         ) : (

@@ -9,7 +9,7 @@
  *
  *  Slugs match `projects[].id` in profile.ts. The facts strip (role,
  *  platform, status) and the outcome counts are read from there, so they
- *  stay in one place. Covers are TEMPORARY stock photos (content/assets.ts).
+ *  stay in one place. Covers live in content/assets.ts.
  */
 
 import type { AssetKey, VideoSpec } from "./assets";
@@ -54,7 +54,8 @@ export type CaseStudy = {
   blocks: Block[];
 };
 
-const TEMP = "Temporary stock photo. Replace with real work.";
+const MOCKUP = "Mockup made from the project's designs.";
+const CONCEPT = "Concept visual, not client screens.";
 
 export const caseStudies: CaseStudy[] = [
   /* ── 01 · Laracon India 2026 ───────────────────────────────── */
@@ -62,8 +63,8 @@ export const caseStudies: CaseStudy[] = [
     slug: "laracon",
     headline: { before: "One identity,", mark: "from the website to the stage" },
     headlineLineEm: 18.6,
-    dek: "I lead the complete visual identity for Laracon India 2026, an international Laravel developer conference, across digital and on-ground touchpoints.",
-    cover: { asset: "laraconMain", caption: TEMP },
+    dek: "I led the complete visual identity for Laracon India 2026, an international Laravel developer conference, across digital and on-ground touchpoints.",
+    cover: { asset: "laraconMain", caption: MOCKUP },
     note: "screen → badge → stage",
     blocks: [
       {
@@ -71,13 +72,13 @@ export const caseStudies: CaseStudy[] = [
         heading: "The brief",
         body: [
           "Laracon India is an international Laravel developer conference. The job: lead and execute its complete visual identity, spanning website design through on-ground event collateral.",
-          "It is a large, community-driven event, so the identity has to work as one experience across everything people see and touch.",
+          "It is a large, community-driven event, so the identity had to work as one experience across everything people see and touch.",
         ],
         highlight: "one experience",
       },
       {
         type: "list",
-        heading: "What I own",
+        heading: "What I owned",
         items: [
           { title: "Digital.", body: "The website and digital creatives." },
           { title: "Physical.", body: "T-shirts, badges, lanyards and stage backdrops." },
@@ -120,8 +121,8 @@ export const caseStudies: CaseStudy[] = [
     slug: "ecommerce",
     headline: { before: "A full e-commerce site,", mark: "redesigned" },
     dek: "A full e-commerce site redesign, from user flows and wireframes to responsive, production-ready UI.",
-    cover: { asset: "shopMain", caption: TEMP },
-    note: "browse → choose → buy",
+    cover: { asset: "shopCover", caption: CONCEPT },
+    note: "browse → choose → buy · concept visual",
     blocks: [
       {
         type: "text",
@@ -151,8 +152,8 @@ export const caseStudies: CaseStudy[] = [
     slug: "vista60",
     headline: { before: "Walk the property", mark: "before you visit it" },
     dek: "Immersive Vista 360° virtual property experiences that let prospective buyers explore real-estate projects digitally before visiting the site.",
-    cover: { asset: "vistaMain", caption: TEMP },
-    note: "sky-high → interiors → amenities",
+    cover: { asset: "vistaCover", caption: CONCEPT },
+    note: "sky-high → interiors → amenities · concept visual",
     blocks: [
       {
         type: "text",
@@ -188,8 +189,8 @@ export const caseStudies: CaseStudy[] = [
     slug: "restaurant-pos",
     headline: { before: "Order management", mark: "that keeps up with a kitchen" },
     dek: "UI/UX workflows for an international restaurant order-management and POS product, across software interfaces and hardware touchpoints.",
-    cover: { asset: "posMain", caption: TEMP },
-    note: "fast for staff under pressure",
+    cover: { asset: "posCover", caption: CONCEPT },
+    note: "fast for staff under pressure · concept visual",
     blocks: [
       {
         type: "text",
