@@ -45,3 +45,29 @@ desktop.ini
 
 # ── Claude Code: keep the shared launch config, ignore personal settings ─
 .claude/settings.local.json
+
+# ── Laracon India Versions 2 and 3: local only ────────────────
+# Drafts for comparison. Do not publish without explicit approval.
+/app/work/laracon-india-2026/
+/components/site/laracon-v2/
+/components/site/laracon-v3/
+/public/images/laracon/certificate.webp
+/public/images/laracon/curtain.webp
+/public/images/laracon/lanyard.webp
+/public/images/laracon/mousepad.webp
+/public/images/laracon/passport.webp
+/public/images/laracon/speaker-1.webp
+/public/images/laracon/speaker-2.webp
+/public/images/laracon/speaker-3.webp
+/public/images/laracon/speaker-4.webp
+/public/images/laracon/speaker-5.webp
+/public/images/laracon/speaker-6.webp
+/public/images/laracon/stage-audience.webp
+/public/images/laracon/strap-h.webp
+/public/images/laracon/strap-v.webp
+/public/images/laracon/tee-crew.webp
+/public/images/laracon/tee-ship.webp
+/public/images/laracon/tee-volunteer.webp
+/public/images/laracon/tote-elephant.webp
+/public/images/laracon/tote-story.webp
+/public/images/laracon/website.webp
