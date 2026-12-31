@@ -3724,25 +3724,25 @@ html.px-cursor :is(a[href], button, [role="button"], summary, label, select) * {
     column-gap: var(--gutter);
     max-width: none;
   }
-  /* meta, then "The idea" | "My contributions" side by side, then the link */
+  /* name, meta, then "The idea" | "My contributions" side by side, then the link */
   .xh__cap > * {
     grid-column: 1 / -1;
   }
-  .xh__cap > :nth-child(2),
-  .xh__cap > :nth-child(3) {
+  .xh__cap > :nth-child(3),
+  .xh__cap > :nth-child(4) {
     grid-column: 1;
   }
-  .xh__cap > :nth-child(4),
-  .xh__cap > :nth-child(5) {
+  .xh__cap > :nth-child(5),
+  .xh__cap > :nth-child(6) {
     grid-column: 2;
-  }
-  .xh__cap > :nth-child(2),
-  .xh__cap > :nth-child(4) {
-    grid-row: 2;
   }
   .xh__cap > :nth-child(3),
   .xh__cap > :nth-child(5) {
     grid-row: 3;
+  }
+  .xh__cap > :nth-child(4),
+  .xh__cap > :nth-child(6) {
+    grid-row: 4;
   }
   .xh__cap > .pxb {
     justify-self: start;

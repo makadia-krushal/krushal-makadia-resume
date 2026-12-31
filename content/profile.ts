@@ -339,7 +339,7 @@ const projectList: Omit<Project, "slug">[] = [
     process: ["Information architecture", "User flows", "High-fidelity interfaces"],
     outcomes: [{ value: 700000, suffix: "+ products", label: "managed from one dashboard" }],
     outcomeNote: "To add: launch results, once you can share them.",
-    images: { main: "highgroveMain", detail: "credentialDetail" },
+    images: { main: "highgroveMain", detail: "credentialDetail", home: "highgroveHome" },
     motif: "forms",
     annotation: "700,000+ products, made simple",
     blurb: {
@@ -368,7 +368,7 @@ const projectList: Omit<Project, "slug">[] = [
     process: ["Flows", "Wireframes", "High-fidelity", "Responsive", "Delivery"],
     outcomes: [{ value: 1, suffix: " full redesign", label: "of an e-commerce site, delivered" }],
     outcomeNote: "To add: the client's name, before/after screens and results (conversion, load time, etc.).",
-    images: { main: "shopMain", detail: "shopDetail" },
+    images: { main: "shopMain", detail: "shopDetail", home: "shopHome" },
     motif: "steps",
     annotation: "browse → choose → buy",
     blurb: {
@@ -401,7 +401,7 @@ const projectList: Omit<Project, "slug">[] = [
       { value: 6, suffix: " views", label: "sky-high, apartments, interiors, amenities, layouts, environments" },
     ],
     outcomeNote: "Client accounts: Global & Co., Casagrand, Skyi, Rajyash, Sora & Saki, Sattva Lummina, Centroid - Sanghavi Realty and Legal Discovery.",
-    images: { main: "realtyMain", detail: "realtyDetail" },
+    images: { main: "realtyMain", detail: "realtyDetail", home: "realtyHome" },
     motif: "map",
     annotation: "walk it before you visit it",
     blurb: {
@@ -455,7 +455,7 @@ const cardsOnly: WorkCard[] = [
     id: "legal-discovery",
     workTitle: "Legal Discovery",
     sector: "Legal tech · Information design",
-    images: { main: "legalMain", detail: "legalDetail" },
+    images: { main: "legalMain", detail: "legalDetail", home: "legalHome" },
     blurb: {
       idea: "A legal platform designed to make complex information easier to navigate through a clear, structured, and intuitive digital experience.",
       part: "I worked on user journey mapping, information architecture, and interface design, focusing on simplifying navigation, improving visual hierarchy, and making the overall experience more accessible and user-friendly.",
