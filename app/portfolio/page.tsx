@@ -8,7 +8,6 @@ import { FollowLink } from "@/components/site/Client";
 import { CollabCta } from "@/components/site/CollabCta";
 import { Img } from "@/components/site/Img";
 import { PixelMask } from "@/components/site/PixelMask";
-import { PortfolioIndex } from "@/components/site/Portfolio";
 import { PxButton } from "@/components/site/PxButton";
 import { Contact } from "@/components/site/Sections";
 import { portfolio, type Exhibit } from "@/content/portfolio";
@@ -31,9 +30,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /*
  * Portfolio: a small exhibition in nine rooms.
  *
- * The opening is the wall text: the title, a line on the range of the work,
- * and an index of every project (point at one to see it). Then the rooms, in
- * the index's order. A project with a full description gets a room of its own,
+ * The opening is the wall text: the title and a line on the range of the
+ * work. Then the rooms, in the order of content/portfolio.ts. A project with a full description gets a room of its own,
  * and no two rooms are hung the same way (the five layouts are .ex--a to
  * .ex--e). A project that has no description yet passes as a single ruled line
  * between the rooms, with a way to ask about it. Pictures are uncovered by a
@@ -139,11 +137,6 @@ export default function PortfolioPage() {
           <p className="pf__lead" data-reveal>
             {portfolio.lead}
           </p>
-          <nav className="pf__index" aria-label="Projects" data-reveal>
-            <PortfolioIndex
-              items={exhibits.map((e) => ({ id: e.id, name: e.name, discipline: e.discipline, image: e.images?.[0] }))}
-            />
-          </nav>
         </header>
 
         <div className="pf__rooms">

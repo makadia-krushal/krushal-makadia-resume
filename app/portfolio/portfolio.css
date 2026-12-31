@@ -1,5 +1,5 @@
 /* ── Portfolio page (app/portfolio/page.tsx) ──────────────────────────────────
-   An exhibition: wall text and an index, then nine rooms. Five full rooms, each
+   An exhibition: wall text, then nine rooms. Five full rooms, each
    hung differently (.ex--a to .ex--e), and four one-line passages for projects
    without a description yet. Pictures are uncovered by a pixel mask. Project
    names are red everywhere. */
@@ -56,128 +56,6 @@
     align-self: end;
     max-width: 26em;
     margin: 0 0 0.5em;
-  }
-}
-
-/* ── The index ─────────────────────────────────────────────────────────────── */
-.pf__index {
-  margin-top: var(--c3);
-}
-.pfi {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
-.pfi li {
-  border-bottom: 1px solid var(--rule);
-}
-.pfi a {
-  display: grid;
-  grid-template-columns: 30px auto minmax(16px, 1fr) auto;
-  align-items: baseline;
-  column-gap: 12px;
-  padding: 12px 0 10px;
-  text-decoration: none;
-}
-.pfi__no {
-  font: 400 11px/1 var(--mono);
-  color: var(--grey);
-}
-.pfi__name {
-  font-family: var(--display);
-  text-transform: uppercase;
-  font-size: var(--h8);
-  line-height: 1;
-  color: var(--red-text);
-  transition: transform 0.4s var(--ease);
-}
-.pfi__dots {
-  align-self: end;
-  height: 2px;
-  margin-bottom: 0.45em;
-  background: linear-gradient(90deg, var(--grey-soft) 2px, transparent 2px) 0 0 / 6px 2px repeat-x;
-}
-.pfi__tag {
-  font: 400 11px/1.3 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--grey);
-  text-align: right;
-}
-@media (hover: hover) {
-  .pfi a:hover .pfi__name {
-    transform: translateX(10px);
-  }
-  .pfi a:hover .pfi__dots {
-    background-image: linear-gradient(90deg, var(--red) 2px, transparent 2px);
-    animation: pf-march 0.6s steps(3, end) infinite;
-  }
-  .pfi a:hover .pfi__tag {
-    color: var(--ink);
-  }
-}
-@keyframes pf-march {
-  to {
-    background-position: 6px 0;
-  }
-}
-/* Phones: the tag drops under the name. */
-@media (max-width: 599px) {
-  .pfi a {
-    grid-template-columns: 30px minmax(0, 1fr);
-    row-gap: 6px;
-  }
-  .pfi__dots {
-    display: none;
-  }
-  .pfi__tag {
-    grid-column: 2;
-    text-align: left;
-  }
-}
-@media (min-width: 1000px) {
-  .pfi {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(5, auto);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--gutter);
-  }
-}
-
-/* The pointer preview: one picture at a time, wiped in by pixel steps. */
-.pfi__peek {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 40;
-  width: clamp(200px, 20vw, 300px);
-  aspect-ratio: 16 / 10;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-.pfi__peek.is-on {
-  opacity: 1;
-}
-.pfi__shot {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 0.36s steps(6, end);
-}
-.pfi__shot.is-on {
-  clip-path: inset(0);
-}
-.pfi__shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-@media (hover: none) {
-  .pfi__peek {
-    display: none;
   }
 }
 
@@ -543,11 +421,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pf__tw > span,
-  .pfi a:hover .pfi__dots {
+  .pf__tw > span {
     animation: none;
   }
-  .pfi__shot,
   .ex__img .frame img {
     transition: none;
   }
