@@ -5,40 +5,19 @@ import { SocialIcon } from "./SocialIcon";
 
 /*
  * The visitor count at the end of the footer's links: a pixel eye that blinks,
- * and the total from app/api/visitors/route.ts. A browser is counted once (it
- * remembers that in localStorage); after that it only reads the total. Until
- * the number arrives, or if there is none, nothing is drawn.
+ * and Umami's total from app/api/visitors/route.ts. Until the number arrives,
+ * or if there is none, nothing is drawn.
  */
-
-const KEY = "km:visited";
 
 /** One request per page load, shared by every mount (and React's dev double mount). */
 let request: Promise<number | null> | null = null;
 
-const storage = {
-  has: () => {
-    try {
-      return localStorage.getItem(KEY) === "1";
-    } catch {
-      return false; // storage blocked: the server still counts one visit a day
-    }
-  },
-  set: () => {
-    try {
-      localStorage.setItem(KEY, "1");
-    } catch {}
-  },
-};
-
 async function load(): Promise<number | null> {
   try {
-    const known = storage.has();
-    const res = await fetch("/api/visitors", { method: known ? "GET" : "POST" });
+    const res = await fetch("/api/visitors");
     if (!res.ok) return null;
     const { count } = (await res.json()) as { count: unknown };
-    if (typeof count !== "number" || !Number.isFinite(count) || count < 1) return null;
-    if (!known) storage.set();
-    return count;
+    return typeof count === "number" && Number.isFinite(count) && count >= 1 ? count : null;
   } catch {
     return null; // offline or blocked: the footer simply goes without it
   }

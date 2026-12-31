@@ -1,86 +1,69 @@
-import { createHmac } from "node:crypto";
+import { analytics } from "@/content/site";
 
 /*
  * The footer's visitor count (components/site/Visitors.tsx).
  *
- *  GET  → { count }  reads the total.
- *  POST → { count }  counts this visitor (once), then reads the total.
+ *  GET → { count }  all visitors Umami has recorded for this site.
  *
- * The total lives in an Upstash Redis database, reached over its REST API with
- * credentials that stay on the server (see .env.example). `count` is null when
- * there is no database or it can't be reached: the footer then shows nothing,
- * never a made-up number.
+ * Read through the website's Umami Share URL, which stays on the server (see
+ * .env.example). `count` is null when the link is missing or Umami can't be
+ * reached: the footer then shows nothing, never a made-up number.
  *
- * Privacy: no cookie, and the IP address itself is never stored. A keyed hash
- * of it is kept for one day, only so that repeated requests from one place
- * can't push the number up.
+ * Umami does the counting (app/layout.tsx); nothing about a visitor is
+ * handled or stored here. On Umami's free plan old data expires, so the total
+ * covers the period Umami still keeps.
  */
 
 export const dynamic = "force-dynamic";
 
-const URL_ = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+/** Umami Cloud's API for the region this website's data is in. */
+const API = "https://cloud.umami.is/analytics/us/api";
 
-/** Visitors from before the counter existed (e.g. the total in Umami). */
-const START = Math.max(0, Math.trunc(Number(process.env.VISITORS_START)) || 0);
+/** The id at the end of https://cloud.umami.is/share/<id>. */
+const SHARE_ID = process.env.UMAMI_SHARE_URL?.trim().match(/\/share\/([A-Za-z0-9_-]+)/)?.[1];
 
-const TOTAL = "visitors:total";
-const DAY_S = 60 * 60 * 24;
-const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|node-fetch/i;
+/** Umami is asked at most once in this time, however many people visit. */
+const FRESH_S = 300;
+let last: { count: number; at: number } | null = null;
 
-/** `next dev` without a database: count in memory, so the footer can be worked on. */
-const devOnly = process.env.NODE_ENV === "development" && !(URL_ && TOKEN);
-let devTotal = 0;
-
-async function redis<T>(...command: (string | number)[]): Promise<T> {
-  if (!URL_ || !TOKEN) throw new Error("no database configured");
-  const res = await fetch(URL_, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(command),
-    cache: "no-store",
-    signal: AbortSignal.timeout(3000),
-  });
-  if (!res.ok) throw new Error(`database answered ${res.status}`);
-  return ((await res.json()) as { result: T }).result;
+async function umami<T>(path: string, headers?: HeadersInit): Promise<T> {
+  const res = await fetch(API + path, { headers, cache: "no-store", signal: AbortSignal.timeout(4000) });
+  if (!res.ok) throw new Error(`Umami answered ${res.status}`);
+  return (await res.json()) as T;
 }
 
-const total = async () => (devOnly ? devTotal : Number((await redis<string | null>("GET", TOTAL)) ?? 0));
+async function total(): Promise<number> {
+  const share = await umami<{ websiteId?: string; token?: string }>(`/share/${SHARE_ID}`);
+  if (share.websiteId !== analytics.umami.websiteId || !share.token) {
+    throw new Error("the Share URL is not for this website");
+  }
+  const { visitors } = await umami<{ visitors?: unknown }>(
+    `/websites/${share.websiteId}/stats?startAt=0&endAt=${Date.now()}`,
+    { "x-umami-share-token": share.token, "x-umami-share-context": "1" },
+  );
+  if (typeof visitors !== "number" || !Number.isFinite(visitors)) throw new Error("no visitor total in the answer");
+  return visitors;
+}
 
 const reply = (count: number | null, status = 200) =>
-  Response.json({ count }, { status, headers: { "Cache-Control": "no-store" } });
-
-const failed = (e: unknown) => {
-  // The message never holds the address or token of the database.
-  console.error("[visitors]", e instanceof Error ? e.message : "unknown error");
-  return reply(null, 503);
-};
+  Response.json(
+    { count },
+    {
+      status,
+      // A real number may be shared by the CDN; a missing one is asked for again.
+      headers: { "Cache-Control": count === null ? "no-store" : `public, max-age=0, s-maxage=${FRESH_S}` },
+    },
+  );
 
 export async function GET() {
-  if (!devOnly && !(URL_ && TOKEN)) return reply(null);
+  if (!SHARE_ID) return reply(null);
+  if (last && Date.now() - last.at < FRESH_S * 1000) return reply(last.count);
   try {
-    return reply(START + (await total()));
+    last = { count: await total(), at: Date.now() };
+    return reply(last.count);
   } catch (e) {
-    return failed(e);
-  }
-}
-
-export async function POST(req: Request) {
-  // Only this site's own pages may count a visit.
-  if (req.headers.get("sec-fetch-site") !== "same-origin") return reply(null, 403);
-  if (!devOnly && !(URL_ && TOKEN)) return reply(null);
-  try {
-    if (devOnly) return reply(START + ++devTotal);
-
-    // Preview deployments and crawlers see the total without adding to it.
-    const live = process.env.VERCEL_ENV === "production";
-    const ip = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-    if (!live || !ip || BOTS.test(req.headers.get("user-agent") ?? "bot")) return reply(START + (await total()));
-
-    const who = createHmac("sha256", TOKEN!).update(ip).digest("base64url");
-    const first = await redis<"OK" | null>("SET", `visitors:seen:${who}`, 1, "EX", DAY_S, "NX");
-    return reply(START + (first ? await redis<number>("INCR", TOTAL) : await total()));
-  } catch (e) {
-    return failed(e);
+    // These messages never hold the link or its token.
+    console.error("[visitors]", e instanceof Error ? e.message : "unknown error");
+    return last ? reply(last.count) : reply(null, 503);
   }
 }
