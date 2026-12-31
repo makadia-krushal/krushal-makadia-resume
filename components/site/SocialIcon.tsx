@@ -11,9 +11,10 @@
  *  - mail     : an envelope
  *  - resume   : a page with a folded corner and two lines of text
  *  - attach   : a paperclip (the contact form's link to files)
+ *  - eye      : an open eye, and eyeShut its blink (the footer's visitor count)
  */
 
-export type SocialIconName = "linkedin" | "dribbble" | "instagram" | "behance" | "mail" | "resume" | "attach";
+export type SocialIconName = "linkedin" | "dribbble" | "instagram" | "behance" | "mail" | "resume" | "attach" | "eye" | "eyeShut";
 
 const GLYPHS: Record<SocialIconName, string[]> = {
   linkedin: [
@@ -85,6 +86,26 @@ const GLYPHS: Record<SocialIconName, string[]> = {
     "..#...#.",
     "..#..#..",
     "...##...",
+  ],
+  eye: [
+    "........",
+    "..####..",
+    ".#....#.",
+    "#..##..#",
+    "#..##..#",
+    ".#....#.",
+    "..####..",
+    "........",
+  ],
+  eyeShut: [
+    "........",
+    "........",
+    "........",
+    "#......#",
+    ".######.",
+    "..#..#..",
+    "........",
+    "........",
   ],
 };
 

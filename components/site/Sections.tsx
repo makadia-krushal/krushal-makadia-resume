@@ -16,6 +16,7 @@ import { Drawers, FollowLink, SceneFrame } from "./Client";
 import { PxButton } from "./PxButton";
 import { Signoff } from "./Signoff";
 import { SocialIcon, type SocialIconName } from "./SocialIcon";
+import { Visitors } from "./Visitors";
 import { CaseVideo } from "./CaseVideo";
 import { Img } from "./Img";
 import { PixelPortrait } from "./PixelPortrait";
@@ -321,6 +322,7 @@ export function Contact() {
                 <span className="soc__t">{s.label}</span>
               </a>
             ))}
+            <Visitors />
           </div>
         </div>
         {/* The pages of the site, the same list as the menu. */}

@@ -2793,7 +2793,8 @@ a {
 }
 .contact__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* The links and the visitor count share one row, so their side is the wider. */
+  grid-template-columns: 2fr 1fr;
   gap: var(--gutter);
   margin-top: 30px;
 }
@@ -2886,6 +2887,59 @@ a {
   }
   .soc__t::after {
     transition: none;
+  }
+}
+/*
+ * The visitor count that closes the row (components/site/Visitors.tsx). Set
+ * like the links beside it, but quieter, as it isn't one: the word in grey and
+ * a red pixel eye that blinks now and then.
+ */
+.visitors {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 400 13px/16px var(--mono);
+  text-transform: uppercase;
+  color: var(--grey);
+  animation: visitors-in 0.4s steps(4, end) both;
+}
+.visitors b {
+  font-weight: 400;
+  color: var(--ink);
+}
+/* Two frames, open above shut, in a window one frame high. One animation moves
+   the strip, so an eye is always showing. */
+.visitors__eye {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  color: var(--red);
+}
+.visitors__strip {
+  display: block;
+  animation: visitors-blink 5s steps(1, end) infinite;
+}
+@keyframes visitors-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes visitors-blink {
+  0%,
+  96% {
+    transform: none;
+  }
+  92% {
+    transform: translateY(-16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visitors,
+  .visitors__strip {
+    animation: none;
   }
 }
 .fnav {
