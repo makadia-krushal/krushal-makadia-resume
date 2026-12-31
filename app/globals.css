@@ -2091,6 +2091,14 @@ a {
   --cj: end;
   --ca: start;
 }
+/* Small laptops: three columns are narrower than the caption's button, which
+   pushed the text off the left edge. One more column; the picture keeps its size. */
+@media (min-width: 1000px) and (max-width: 1279px) {
+  .xh--v5 {
+    --m: 5 / 13;
+    --c: 1 / 5;
+  }
+}
 /* When the last project's name hangs below the project (it sits 0.42em under
    its picture on desktop), make room for exactly that much, so the gap to the
    next section starts under the name. --tail is measured by <SectionGaps />. */
