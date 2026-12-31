@@ -35,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   });
 
   // Real project images: the homepage shows each project's main picture, the portfolio shows all of them.
-  const homeImages = real(projects.map((p) => p.images.main));
+  const homeImages = real(projects.map((p) => p.images.home ?? p.images.main));
   const workImages = real(projects.flatMap((p) => [p.images.main, p.images.detail, p.images.extra]));
   const portrait = real(["portraitSketch", "portrait"]);
 

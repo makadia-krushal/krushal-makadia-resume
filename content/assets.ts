@@ -48,6 +48,8 @@ export const assets = {
 
   // ── Projects ─────────────────────────────────────────────────────────
   laraconShowcase: img("laracon-main", 2000, 1250, "Mockup of the Laracon India 2026 identity: the event website on a laptop beside the passport, attendee badge, mouse pad and lanyard."),
+  // The homepage card only; the portfolio page and the case study keep laraconShowcase / laraconMain.
+  laraconHome: img("laracon-home", 1856, 1160, "Mockup of the Laracon India 2026 website on a desktop monitor, its hero showing the event title, dates and an orange elephant stamp, beside a small desktop computer."),
   laraconMain: img("laracon-main", 2000, 1250, "Mockup of the Laracon India 2026 identity: the event website on a laptop beside the passport, attendee badge, mouse pad and lanyard."),
   laraconDetail: img("laracon-detail", 1600, 1200, "Mockup of the Laracon India 2026 identity: an attendee badge on its lanyard next to the event passport."),
   highgroveMain: img("highgrove-main", 2000, 1250, "The Highgrove Beds ordering screens on a laptop and a tablet on a wooden desk."),

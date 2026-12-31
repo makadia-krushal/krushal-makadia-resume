@@ -4,12 +4,13 @@ import {
   faq,
   finale,
   hero,
+  homeWork,
   pages,
   profile,
-  projects,
   statement,
   thinking,
   toolkit,
+  type WorkCard,
 } from "@/content/profile";
 import { Drawers, FollowLink, SceneFrame } from "./Client";
 import { PxButton } from "./PxButton";
@@ -145,6 +146,14 @@ export function Statement() {
 /** Where each plate's image, caption and name sit (see .xh--v1 to .xh--v5 in the CSS). */
 const PLATE = ["xh--v1", "xh--v2", "xh--v3", "xh--v4", "xh--v5"];
 
+function WorkPicture({ card }: { card: WorkCard }) {
+  return (
+    <div className="xh__img">
+      {card.video ? <CaseVideo className="xh__video" {...card.video} /> : <Img asset={card.images.home ?? card.images.main} sizes="(max-width: 1000px) 92vw, 62vw" />}
+    </div>
+  );
+}
+
 /**
  * The work section, set as a small exhibition: each project is a plate with
  * its image (shown whole, never cropped) and a wall-label caption headed by
@@ -157,17 +166,19 @@ export function Work() {
       <h2 id="work-title" className="display work__title" data-reveal>
         Work I&rsquo;m super proud of.
       </h2>
-      {projects.map((p, i) => (
+      {homeWork.map((p, i) => (
         <article key={p.id} className={"xh " + PLATE[i % PLATE.length]} data-mask>
           <div className="xh__media">
-            <FollowLink href={"/work/" + p.slug} className="xh__link" label={"Read the case file: " + p.workTitle}>
-              <div className="xh__img">
-                {p.video ? <CaseVideo className="xh__video" {...p.video} /> : <Img asset={p.images.main} sizes="(max-width: 1000px) 92vw, 62vw" />}
-              </div>
-              <span className="xh__cursor" aria-hidden="true">
-                View
-              </span>
-            </FollowLink>
+            {p.caseHref ? (
+              <FollowLink href={p.caseHref} className="xh__link" label={"Read the case file: " + p.workTitle}>
+                <WorkPicture card={p} />
+                <span className="xh__cursor" aria-hidden="true">
+                  View
+                </span>
+              </FollowLink>
+            ) : (
+              <WorkPicture card={p} />
+            )}
           </div>
           <div className="xh__cap">
             <h3 className="xh__name display">
@@ -181,8 +192,9 @@ export function Work() {
             <p className="xh__text">{p.blurb.idea}</p>
             <p className="xh__label">My contributions</p>
             <p className="xh__text">{p.blurb.part}</p>
-            <PxButton href={"/work/" + p.slug} icon="arrow-right">
-              read the case file
+            {/* No case study yet: the button offers a way to ask instead. */}
+            <PxButton href={p.caseHref ?? "/contact"} icon="arrow-right">
+              {p.caseHref ? "read the case file" : "ask me about it"}
             </PxButton>
           </div>
         </article>

@@ -44,20 +44,27 @@ const LAYOUTS = ["ex--a", "ex--b", "ex--c", "ex--d", "ex--e"];
 
 function Room({ ex, n, layout }: { ex: Exhibit; n: number; layout: string }) {
   const [main, ...rest] = ex.images ?? [];
-  const href = ex.caseHref!;
+  const href = ex.caseHref;
   const right = layout === "ex--b" || layout === "ex--d";
+  const picture = (
+    <div className="ex__img ex__img--main" data-reveal>
+      <Img asset={main} sizes="(max-width: 900px) 92vw, 64vw" />
+      <PixelMask from={right ? "tr" : "tl"} />
+    </div>
+  );
   return (
     <article id={ex.id} className={`ex ${layout}`} aria-labelledby={`${ex.id}-name`}>
       <div className="ex__media">
-        <FollowLink href={href} className="ex__link" label={`Read the case file: ${ex.name}`}>
-          <div className="ex__img ex__img--main" data-reveal>
-            <Img asset={main} sizes="(max-width: 900px) 92vw, 64vw" />
-            <PixelMask from={right ? "tr" : "tl"} />
-          </div>
-          <span className="ex__cue" aria-hidden="true">
-            View
-          </span>
-        </FollowLink>
+        {href ? (
+          <FollowLink href={href} className="ex__link" label={`Read the case file: ${ex.name}`}>
+            {picture}
+            <span className="ex__cue" aria-hidden="true">
+              View
+            </span>
+          </FollowLink>
+        ) : (
+          <div className="ex__link">{picture}</div>
+        )}
         {rest[0] && (
           <div className="ex__img ex__img--detail" data-reveal style={{ "--d": 2 } as CSSProperties}>
             <Img asset={rest[0]} sizes="(max-width: 900px) 60vw, 26vw" />
@@ -68,7 +75,7 @@ function Room({ ex, n, layout }: { ex: Exhibit; n: number; layout: string }) {
 
       <div className="ex__text">
         <h2 id={`${ex.id}-name`} className="display ex__name" data-reveal>
-          <a href={href}>{ex.name}</a>
+          {href ? <a href={href}>{ex.name}</a> : ex.name}
         </h2>
         <dl className="ex__copy" data-reveal style={{ "--d": 1 } as CSSProperties}>
           {ex.overview && (
@@ -85,8 +92,9 @@ function Room({ ex, n, layout }: { ex: Exhibit; n: number; layout: string }) {
           )}
         </dl>
         <p className="ex__cta" data-reveal style={{ "--d": 2 } as CSSProperties}>
-          <PxButton href={href} icon="arrow-right">
-            read the case file
+          {/* No case study yet: the button offers a way to ask instead. */}
+          <PxButton href={href ?? "/contact"} icon="arrow-right">
+            {href ? "read the case file" : "ask me about it"}
           </PxButton>
         </p>
       </div>
@@ -141,7 +149,7 @@ export default function PortfolioPage() {
 
         <div className="pf__rooms">
           {exhibits.map((ex, i) =>
-            ex.caseHref && ex.images?.length ? (
+            ex.images?.length ? (
               <Room key={ex.id} ex={ex} n={i + 1} layout={LAYOUTS[room++ % LAYOUTS.length]} />
             ) : (
               <Passage key={ex.id} ex={ex} n={i + 1} />

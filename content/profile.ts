@@ -268,7 +268,8 @@ export type Project = {
   outcomeNote?: string;
   quote?: { text: string; by: string };
   link?: { label: string; href: string };
-  images: { main: AssetKey; detail: AssetKey; extra?: AssetKey };
+  /** `home` is optional: shown on the homepage card in place of `main`. */
+  images: { main: AssetKey; detail: AssetKey; extra?: AssetKey; home?: AssetKey };
   /** Optional: a looping clip shown in the homepage work section in place of `images.main`. */
   video?: VideoSpec;
   motif: "forms" | "map" | "steps" | "film" | "wizard";
@@ -309,7 +310,7 @@ const projectList: Omit<Project, "slug">[] = [
     ],
     outcomeNote: "To add: attendance, speaker count or press for the 2026 event.",
     link: { label: "Visit Live Website", href: "https://laracon.in/laracon-2026/index.html" },
-    images: { main: "laraconShowcase", detail: "laraconDetail" },
+    images: { main: "laraconShowcase", detail: "laraconDetail", home: "laraconHome" },
     motif: "film",
     annotation: "one identity, screen to stage",
     blurb: {
@@ -378,10 +379,10 @@ const projectList: Omit<Project, "slug">[] = [
   {
     id: "vista60",
     name: "Vista 360° Virtual Property Experiences",
-    workTitle: "Legal Discovery",
+    workTitle: "Centroid - Sanghavi Realty",
     client: "Real-estate clients",
     sector: "Real estate · Immersive",
-    workSector: "Legal tech · Information design",
+    workSector: "Vista 360°",
     platform: "Interactive virtual experiences",
     status: "Delivered",
     role: "UI/UX Designer",
@@ -400,20 +401,20 @@ const projectList: Omit<Project, "slug">[] = [
       { value: 6, suffix: " views", label: "sky-high, apartments, interiors, amenities, layouts, environments" },
     ],
     outcomeNote: "Client accounts: Global & Co., Casagrand, Skyi, Rajyash, Sora & Saki, Sattva Lummina, Centroid - Sanghavi Realty and Legal Discovery.",
-    images: { main: "legalMain", detail: "legalDetail" },
+    images: { main: "realtyMain", detail: "realtyDetail" },
     motif: "map",
     annotation: "walk it before you visit it",
     blurb: {
-      idea: "A legal platform designed to make complex information easier to navigate through a clear, structured, and intuitive digital experience.",
-      part: "I worked on user journey mapping, information architecture, and interface design, focusing on simplifying navigation, improving visual hierarchy, and making the overall experience more accessible and user-friendly.",
+      idea: "An immersive real estate experience that helps prospective buyers explore and visualise a property digitally, making the journey from discovery to decision more intuitive.",
+      part: "I contributed to user journey mapping and UI/UX design, focusing on intuitive navigation, interactive property exploration, and visual storytelling to make the digital experience feel seamless and engaging.",
     },
   },
   {
     id: "restaurant-pos",
     name: "Restaurant Order-Management & POS",
-    workTitle: "Centroid - Sanghavi Realty",
+    workTitle: "Restaurant Order-Management & POS",
     client: "International restaurant-tech product",
-    sector: "Vista 360°",
+    sector: "Restaurant technology",
     platform: "Software interfaces & hardware touchpoints",
     status: "Delivered",
     role: "UI/UX Designer, Graphic Designer & Video Editor",
@@ -429,18 +430,52 @@ const projectList: Omit<Project, "slug">[] = [
     process: ["Workflows", "Order flow", "Software UI", "Hardware touchpoints", "Consistency"],
     outcomes: [{ value: 2, suffix: " surfaces", label: "software interfaces and hardware touchpoints" }],
     outcomeNote: "To add: screens and the result for staff (speed, fewer errors) if you can share them.",
-    images: { main: "realtyMain", detail: "realtyDetail" },
+    images: { main: "posCover", detail: "posCover" },
     motif: "wizard",
     annotation: "fast for staff under pressure",
     blurb: {
-      idea: "An immersive real estate experience that helps prospective buyers explore and visualise a property digitally, making the journey from discovery to decision more intuitive.",
-      part: "I contributed to user journey mapping and UI/UX design, focusing on intuitive navigation, interactive property exploration, and visual storytelling to make the digital experience feel seamless and engaging.",
+      idea: "Restaurant staff work fast and under pressure. The product needed to simplify order processing and stay consistent across software and hardware.",
+      part: "I designed UI/UX workflows for order management and POS, covering the software interfaces and the related hardware touchpoints.",
     },
   },
 ];
 
 /** Every project, with its address made from its name. A new project only needs a `name`. */
 export const projects: Project[] = projectList.map((p) => ({ ...p, slug: slugify(p.name) }));
+
+/** What a project card needs, on the homepage and the portfolio page. */
+export type WorkCard = Pick<Project, "id" | "workTitle" | "sector" | "workSector" | "images" | "video" | "blurb"> & {
+  /** The case study's address. Without one, the card offers a way to ask instead. */
+  caseHref?: string;
+};
+
+/** Projects shown as a card that have no case study page yet. */
+const cardsOnly: WorkCard[] = [
+  {
+    id: "legal-discovery",
+    workTitle: "Legal Discovery",
+    sector: "Legal tech · Information design",
+    images: { main: "legalMain", detail: "legalDetail" },
+    blurb: {
+      idea: "A legal platform designed to make complex information easier to navigate through a clear, structured, and intuitive digital experience.",
+      part: "I worked on user journey mapping, information architecture, and interface design, focusing on simplifying navigation, improving visual hierarchy, and making the overall experience more accessible and user-friendly.",
+    },
+  },
+];
+
+/** Finds a card by project id. Its link always goes to that same project's case study. */
+export function workCard(id: string): WorkCard {
+  const p = projects.find((x) => x.id === id);
+  const card = p ? { ...p, caseHref: `/work/${p.slug}` } : cardsOnly.find((x) => x.id === id);
+  if (!card) throw new Error(`Unknown project: ${id}`);
+  return card;
+}
+
+/**
+ * The homepage's Work section, in this order. The restaurant POS project has a
+ * case study but no card; add its id ("restaurant-pos") here to show one.
+ */
+export const homeWork: WorkCard[] = ["laracon", "credentialing", "ecommerce", "legal-discovery", "vista60"].map(workCard);
 
 /**
  * The case study page for a name in the ticker (hero.ticker), if it has one:

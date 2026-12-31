@@ -13,7 +13,7 @@
  */
 
 import type { AssetKey } from "./assets";
-import { projects } from "./profile";
+import { workCard } from "./profile";
 
 export type Exhibit = {
   id: string;
@@ -32,8 +32,7 @@ export type Exhibit = {
 
 /** Builds an exhibit from a project already on the homepage. */
 const fromProject = (id: string, name: string): Exhibit => {
-  const p = projects.find((x) => x.id === id);
-  if (!p) throw new Error(`Unknown project: ${id}`);
+  const p = workCard(id);
   return {
     id,
     name,
@@ -41,7 +40,7 @@ const fromProject = (id: string, name: string): Exhibit => {
     overview: p.blurb.idea,
     contribution: p.blurb.part,
     images: [p.images.main, p.images.detail, ...(p.images.extra ? [p.images.extra] : [])],
-    caseHref: `/work/${p.slug}`,
+    caseHref: p.caseHref,
   };
 };
 
@@ -59,7 +58,7 @@ export const portfolio = {
     fromProject("laracon", "Laracon India"),
     { id: "million-mind", name: "Million Mind Tech City" },
     fromProject("credentialing", "Highgrove Beds Ltd"),
-    fromProject("restaurant-pos", "Centroid - Sanghavi Realty"),
+    fromProject("vista60", "Centroid - Sanghavi Realty"),
     // Rajyash is one of the client accounts named in the Vista 360° work (resume).
     {
       id: "rajyash",
@@ -68,7 +67,7 @@ export const portfolio = {
     },
     { id: "ratna", name: "Ratna Group" },
     { id: "adani", name: "ADANI" },
-    fromProject("vista60", "Legal Discovery"),
+    fromProject("legal-discovery", "Legal Discovery"),
     fromProject("ecommerce", "Silvonar"),
   ] satisfies Exhibit[],
 };
